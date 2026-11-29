@@ -2,13 +2,17 @@ import {
 	OpenAiCompatibleModelInfo,
 	OpenRouterModelInfo,
 	ModelsApiConfiguration as ProtoApiConfiguration,
-	ApiProvider as ProtoApiProvider,
 	OcaModelInfo as ProtoOcaModelInfo,
 	ThinkingConfig,
 } from "@shared/proto/cline/models"
-import { ApiConfiguration, ApiProvider, OpenAiCompatibleModelInfo as AppOpenAiCompatibleModelInfo, ModelInfo } from "../../api"
+import { ApiConfiguration, OpenAiCompatibleModelInfo as AppOpenAiCompatibleModelInfo, ModelInfo } from "../../api"
 import { OpenaiReasoningEffort } from "../../storage/types"
+// provider 枚举双向转换拆到 api-provider-conversion.ts（KB 08 #281：本文件逼近 20KB 闸门）；
+// 原路径再导出保住既有 import 面（#233 model-info-proto-fields 同款拆法）。
+import { convertApiProviderToProto, convertProtoToApiProvider } from "./api-provider-conversion"
 import { fromProtobufModelInfo, fromProtobufOcaModelInfo } from "./typeConversion"
+
+export { convertApiProviderToProto, convertProtoToApiProvider } from "./api-provider-conversion"
 
 function convertThinkingConfigToProto(config: ModelInfo["thinkingConfig"]): ThinkingConfig | undefined {
 	if (!config) {
@@ -129,63 +133,6 @@ function convertProtoToOpenAiCompatibleModelInfo(
 	}
 }
 
-// Convert application ApiProvider to proto ApiProvider
-//
-// 注意：default 分支回落到 DEEPSEEK 是历史行为。新增 provider 必须同时在两个方向上补 case，
-// 否则它会被静默存成 DeepSeek（配置看起来“没生效”，但又不报错）。
-function convertApiProviderToProto(provider: string | undefined): ProtoApiProvider {
-	switch (provider) {
-		case "free":
-			return ProtoApiProvider.FREE
-		case "openai":
-			return ProtoApiProvider.OPENAI
-		case "deepseek":
-			return ProtoApiProvider.DEEPSEEK
-		case "mimo":
-			return ProtoApiProvider.MIMO
-		case "bigmodel":
-			return ProtoApiProvider.BIGMODEL
-		case "bigmodel-plan":
-			return ProtoApiProvider.BIGMODEL_PLAN
-		case "moonshot":
-			return ProtoApiProvider.MOONSHOT
-		// 腾讯云（2026-11-24，KB 08 #270）：TokenHub 按量与 Coding Plan 套餐两个 provider。
-		// 漏一个方向都会被静默存成 DeepSeek（见 default 分支的警告）。
-		case "tencent-tokenhub":
-			return ProtoApiProvider.TENCENT_TOKENHUB
-		case "tencent-coding-plan":
-			return ProtoApiProvider.TENCENT_CODING_PLAN
-		default:
-			return ProtoApiProvider.DEEPSEEK
-	}
-}
-
-// Convert proto ApiProvider to application ApiProvider
-export function convertProtoToApiProvider(provider: ProtoApiProvider): ApiProvider {
-	switch (provider) {
-		case ProtoApiProvider.FREE:
-			return "free"
-		case ProtoApiProvider.OPENAI:
-			return "openai"
-		case ProtoApiProvider.DEEPSEEK:
-			return "deepseek"
-		case ProtoApiProvider.MIMO:
-			return "mimo"
-		case ProtoApiProvider.BIGMODEL:
-			return "bigmodel"
-		case ProtoApiProvider.BIGMODEL_PLAN:
-			return "bigmodel-plan"
-		case ProtoApiProvider.MOONSHOT:
-			return "moonshot"
-		case ProtoApiProvider.TENCENT_TOKENHUB:
-			return "tencent-tokenhub"
-		case ProtoApiProvider.TENCENT_CODING_PLAN:
-			return "tencent-coding-plan"
-		default:
-			return "deepseek"
-	}
-}
-
 // Converts application ApiConfiguration to proto ApiConfiguration
 export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoApiConfiguration {
 	return {
@@ -207,6 +154,9 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		tencentTokenhubApiLine: config.tencentTokenhubApiLine,
 		tencentTokenhubReasoningEffort: config.tencentTokenhubReasoningEffort,
 		tencentCodingPlanApiKey: config.tencentCodingPlanApiKey,
+		// 硅基流动（2026-11-28，KB 08 #281）：与 moonshot/tencent 同构的 Key + 入口 + plan/act ModelInfo
+		siliconflowApiKey: config.siliconflowApiKey,
+		siliconflowApiLine: config.siliconflowApiLine,
 		// 「提示词增强 / 子代理」独立模型配置（跨厂商时的独立凭证与模型三元组）
 		enhanceApiProvider: config.enhanceApiProvider ? convertApiProviderToProto(config.enhanceApiProvider) : undefined,
 		enhanceApiKey: config.enhanceApiKey,
@@ -245,6 +195,7 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		planModeMoonshotModelInfo: convertModelInfoToProtoOpenRouter(config.planModeMoonshotModelInfo),
 		planModeTencentTokenhubModelInfo: convertModelInfoToProtoOpenRouter(config.planModeTencentTokenhubModelInfo),
 		planModeTencentCodingPlanModelInfo: convertModelInfoToProtoOpenRouter(config.planModeTencentCodingPlanModelInfo),
+		planModeSiliconflowModelInfo: convertModelInfoToProtoOpenRouter(config.planModeSiliconflowModelInfo),
 		planModeProviderModelIds: config.planModeProviderModelIds ?? {},
 
 		// Act mode configurations
@@ -260,6 +211,7 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		actModeMoonshotModelInfo: convertModelInfoToProtoOpenRouter(config.actModeMoonshotModelInfo),
 		actModeTencentTokenhubModelInfo: convertModelInfoToProtoOpenRouter(config.actModeTencentTokenhubModelInfo),
 		actModeTencentCodingPlanModelInfo: convertModelInfoToProtoOpenRouter(config.actModeTencentCodingPlanModelInfo),
+		actModeSiliconflowModelInfo: convertModelInfoToProtoOpenRouter(config.actModeSiliconflowModelInfo),
 		actModeProviderModelIds: config.actModeProviderModelIds ?? {},
 	}
 }
@@ -283,6 +235,8 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		tencentTokenhubApiLine: protoConfig.tencentTokenhubApiLine,
 		tencentTokenhubReasoningEffort: protoConfig.tencentTokenhubReasoningEffort,
 		tencentCodingPlanApiKey: protoConfig.tencentCodingPlanApiKey,
+		siliconflowApiKey: protoConfig.siliconflowApiKey,
+		siliconflowApiLine: protoConfig.siliconflowApiLine,
 		// 「提示词增强 / 子代理」独立模型配置（与 convertApiConfigurationToProto 一一对应）
 		enhanceApiProvider:
 			protoConfig.enhanceApiProvider !== undefined ? convertProtoToApiProvider(protoConfig.enhanceApiProvider) : undefined,
@@ -327,6 +281,7 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		planModeMoonshotModelInfo: convertProtoToModelInfo(protoConfig.planModeMoonshotModelInfo),
 		planModeTencentTokenhubModelInfo: convertProtoToModelInfo(protoConfig.planModeTencentTokenhubModelInfo),
 		planModeTencentCodingPlanModelInfo: convertProtoToModelInfo(protoConfig.planModeTencentCodingPlanModelInfo),
+		planModeSiliconflowModelInfo: convertProtoToModelInfo(protoConfig.planModeSiliconflowModelInfo),
 		planModeProviderModelIds: protoConfig.planModeProviderModelIds ?? {},
 
 		// Act mode configurations
@@ -343,6 +298,7 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		actModeMoonshotModelInfo: convertProtoToModelInfo(protoConfig.actModeMoonshotModelInfo),
 		actModeTencentTokenhubModelInfo: convertProtoToModelInfo(protoConfig.actModeTencentTokenhubModelInfo),
 		actModeTencentCodingPlanModelInfo: convertProtoToModelInfo(protoConfig.actModeTencentCodingPlanModelInfo),
+		actModeSiliconflowModelInfo: convertProtoToModelInfo(protoConfig.actModeSiliconflowModelInfo),
 		actModeProviderModelIds: protoConfig.actModeProviderModelIds ?? {},
 	}
 }

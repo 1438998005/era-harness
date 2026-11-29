@@ -1,11 +1,11 @@
 /**
  * 免费模型池：单一静态候选表 + Kilo listing 解析 + 候选链组装。
  *
- * 数据来源（2026-11-24 复核）：
+ * 数据来源（2026-11-28 复核，KB 08 #279）：
  * - Kilo 侧以运行时 listing `GET https://api.kilo.ai/api/gateway/models` 的 `isFree === true` 行为准
  *   （context_length / top_provider.max_completion_tokens / architecture.input_modalities）；
- *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster` 同样是免费行；反过来去掉
- *   `:free` 的付费行绝不能拿来补位。
+ *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster`、`reflection/beam-free`
+ *   同样是免费行；反过来去掉 `:free` 的付费行绝不能拿来补位。
  * - OVH 侧以端点 `GET /v1/models`（无 key 可拉）的 context_length **与 max_completion_tokens**
  *   为准（2026-11-24 起端点已登记输出上限，本批全部换实证值，不再保守估值）。
  *   **但目录存在 ≠ 推理端点可用**：退役生效日必须逐个 `POST /v1/chat/completions` 实测
@@ -13,20 +13,22 @@
  * - vision 判据：Kilo 条目按 listing `input_modalities` 含 `image`；OVH 端点无模态字段，
  *   只有带图探针（1×1 PNG data URL）通过才声明，未验证保守 false。
  *
- * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；此前版本见 git 与 KB 07 §7.9）：
+ * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；2026-11-28 渠道复核修订，KB 08 #279；此前版本见 git 与 KB 07 §7.9）：
  * DeepSeek-V4.1-Flash-1017(ovh) → Qwen3.8-27B(ovh) → Qwen3.6-27B(ovh) →
  * Nemotron 3.5 Super VL(kilo) → Qwen3.5-397B(ovh) → Qwen3.6-35B-A3B(ovh) →
- * Dots3-Note(kilo) → ERNIE 5.5 Flash Preview(kilo) → Particle-1(kilo) → Glyph Cluster(kilo) →
+ * ERNIE 5.5 Flash Preview(kilo) → Particle-1(kilo) → Glyph Cluster(kilo) →
  * Nemotron 3 Ultra(kilo) → Flint(kilo) → Nemotron3 Nano 30B(ovh) → gpt-oss-20b(ovh) →
  * gpt-oss-120b(ovh) → Laguna XS 2.1(ovh) → Mistral Small 3.2(ovh) → Llama 3.3 70B(ovh) →
  * Nemotron 3 Nano Omni(kilo) → Nemotron3 Omni 30B(ovh) → Qwen3-VL-30B(ovh，32K 链尾) →
  * Qwen2.5-VL-72B(ovh，32K 链尾) → Qwen3.5-9B(ovh) → Nemotron 3.5 Lightning(kilo) →
- * LFM3-1.7B(kilo)。
- * （共 25 项：OVH 15 + Kilo 10，池首 DeepSeek-V4.1-Flash-1017。本轮**新增 9 项**：
- *   DeepSeek-V4.1-Flash-1017 / qwen3.6-35b-a3b / nemotron3-nano-30b / laguna-xs-2.1 /
- *   nemotron3-omni-30b / qwen3-vl-30b-a3b（以上 OVH），ernie-5.5-flash-preview /
- *   particle-1 / flint-v1.0（以上 Kilo）；**移除 1 项**：cohere/north-mini-code:free
- *   （2026-11-23 起 Kilo listing 整行消失且 POST 404）。）
+ * LFM3-1.7B(kilo) → Beam 1.0(kilo，回归待实弹，池尾垫底)。
+ * （共 25 项：OVH 15 + Kilo 10，池首 DeepSeek-V4.1-Flash-1017。2026-11-24 扩池**新增 9 项**、
+ *   **移除 1 项** cohere/north-mini-code:free（明细见 git 与 KB 07 §7.9）。2026-11-28 复核
+ *   （KB 08 #279，三源完整清单 + POST 实证）：**移除** dots-studio/dots-3-note-preview:free
+ *   ——Kilo 与 OpenRouter 两源官方免费清单整行消失，POST 404 实证下线；**回归** reflection/beam-free
+ *   ——两源清单都在 + POST 200，按用户裁定重回池尾垫底（2026-11-11 因渠道下线 + v1.4 三次实弹
+ *   44 轮全无有效响应移除，能否用等实弹复测）；particle-1 登记输出上限按两源 listing 同步
+ *   131072 → 943718。）
  *
  * 排序口径（2026-11-24 用户裁定，取代 #241「三源并重」与 #229/#241 的位次裁定）：
  * **合成分 = 外部强度 × 70% + 实弹 × 30%**（有实弹分者）；无实弹分 = 外部强度 × 风险系数
@@ -34,12 +36,13 @@
  * 外部强度取自能力基准的横向归一（AA 智能指数 / Terminal-Bench / llm-stats 的 HLE·GPQA·
  * SWE-V 等；**Kilo 调用量榜不用**——它衡量被采用程度，不衡量能力），逐模型证据表见
  * KB 07 §7.9 修订块与工作区 `免费模型实弹打分表-v4.0.md`。两条位置硬规则：
- * ① 打分表 v4.1 A 组未合格三项（Qwen3.5-9B / Lightning / LFM3-1.7B）垫底；
+ * ① 打分表 v4.1 A 组未合格三项（Qwen3.5-9B / Lightning / LFM3-1.7B）与回归待实弹的 Beam 1.0 垫底；
  * ② 登记窗口 < 64K 的排到非失败组末尾（Qwen3-VL-30B / Qwen2.5-VL-72B，32K 窗口对工程任务
  *    太短，排分再高也不该挡在长上下文候选前面）。
  * 外部权重敏感性（2026-11-24 重算复核，#277）：70% 上下各取 60%/80% 重算——取 60% 时
  * 5/6、11/12、19/20 位相邻互换；取 80% 时 4/5 互换、#14 gpt-oss-20b（47.4）落到 #16（48.6）之后；
- * 前 3 位、7–10 位与两条硬规则不受影响。
+ * 前 3 位、7–10 位与两条硬规则不受影响。（位次号均指 #267 重排后、#279 复核前的池序；
+ * #279 移除 dots 后 dots 之后的位次各前移一位。）
  * 回升/复测判据不变：新入池 9 项零实弹，位置暂定；按打分表八连发逐个补测后复核
  * （建议第一发 DeepSeek-V4.1-Flash-1017）。带图链不单独定序，仍是 `filter(vision)`：
  * 首位 Super VL（池序 #4 顺延）。
@@ -110,7 +113,8 @@ export interface FreeCandidate {
 
 /**
  * 单一候选池：顺序 = 合成分降序（外部强度 70% + 实弹 30%，两条位置硬规则例外）。
- * 2026-11-24 全池重排并扩池 19 → 25 项（KB 08 #267：新增 9、移除 North Mini Code），池首 DeepSeek-V4.1-Flash-1017。
+ * 2026-11-24 全池重排并扩池 17 → 25 项（KB 08 #267：新增 9、移除 North Mini Code），池首 DeepSeek-V4.1-Flash-1017；
+ * 2026-11-28 渠道复核（KB 08 #279）：移除 dots-3-note（listing 消失 + POST 404）、Beam 1.0 回归池尾、particle-1 输出上限同步。
  */
 export const FREE_POOL: readonly FreeCandidate[] = [
 	{
@@ -179,16 +183,6 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// 厂商 SWE-V 73.4；零实弹，位置暂定。
 	},
 	{
-		id: "dots-studio/dots-3-note-preview:free",
-		lane: "kilo",
-		wire: "chat",
-		displayName: "Dots3-Note Preview",
-		contextWindow: 512_000, // Kilo listing 实证
-		maxOutput: 460_800,
-		vision: true, // listing 含 image；带图链第 2 位
-		// #7：合成分 76.0（实弹 76，无外部跑分 → 只用实弹分）。
-	},
-	{
 		id: "baidu/ernie-5.5-flash-preview:free",
 		lane: "kilo",
 		wire: "chat",
@@ -196,7 +190,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 1_024_000, // Kilo listing 实证
 		maxOutput: 921_600,
 		vision: false, // listing 仅 text
-		// #8：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。280B-A14B MoE、1M 窗口、
+		// #7：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。280B-A14B MoE、1M 窗口、
 		// 2026-11-11 上线的中转检查点；厂商自报 TB4.0 46.5 / DeepSWE 71.2，无独立榜单 entry。
 		// 零实弹，位置暂定；偶发 429（Kilo 上游限流，重试即过）。
 	},
@@ -206,9 +200,9 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		wire: "chat",
 		displayName: "Particle-1",
 		contextWindow: 1_048_576, // Kilo listing 实证
-		maxOutput: 131_072,
+		maxOutput: 943_718, // 2026-11-28 Kilo / OpenRouter 两源 listing 同步（原 131_072；请求侧仍受 FREE_REQUEST_MAX_OUTPUT 钳制）
 		vision: true, // listing 含 image（2026-11-24 带图请求 200 接受）
-		// #9：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。DeepSeek V4.1 Flash rank-64
+		// #8：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。DeepSeek V4.1 Flash rank-64
 		// agentic LoRA，GPQA 90.4；独立测试 28/30 ≈ GPT-6.1 SOL。零实弹，位置暂定。
 	},
 	{
@@ -220,7 +214,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		maxOutput: 256_000,
 		vision: false,
 		nativeTools: true, // 2026-11-09 实测：listing `supports_function_calling: true`，原生探针 `finish_reason=tool_calls`（KB 08 #254）
-		// #10：合成分 75.0（实弹 75，无外部跑分 → 只用实弹分；与 test/free/spec.ts 的
+		// #9：合成分 75.0（实弹 75，无外部跑分 → 只用实弹分；与 test/free/spec.ts 的
 		// BLENDED_SCORES 单源表一致）。stealth 槽位仍零基准分，位次靠实弹。
 	},
 	{
@@ -231,7 +225,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 1_000_000, // Kilo listing 实证
 		maxOutput: 65_536,
 		vision: false,
-		// #11：合成分 63.3（外部 66×0.7 + 实弹 57×0.3）。550B-A55B 超大 MoE，NVIDIA 家族第 2 位。
+		// #10：合成分 63.3（外部 66×0.7 + 实弹 57×0.3）。550B-A55B 超大 MoE，NVIDIA 家族第 2 位。
 	},
 	{
 		id: "recursive/flint-v1.0:free",
@@ -241,7 +235,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 262_144, // Kilo listing 实证
 		maxOutput: 235_929,
 		vision: false, // listing 仅 text
-		// #12：合成分 63.0（外部 70×0.7，方言不合规 ×0.90 → 63.0）。厂商自报 TB2.1 54.9 / SWE-V 74.2
+		// #11：合成分 63.0（外部 70×0.7，方言不合规 ×0.90 → 63.0）。厂商自报 TB2.1 54.9 / SWE-V 74.2
 		// / SWE-Pro v2 89.7，但社区对 agentic 场景评价负面；探针输出 Qwen `<tool_call>`+`arg_key`
 		// 方言（已由 parse-assistant-message 归一器还原，KB 08 #269）。零实弹，位置暂定。
 	},
@@ -253,7 +247,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 262_144, // OVH 端点实证
 		maxOutput: 65_536,
 		vision: false, // 纯文本 XML 探针通过（2026-11-23）
-		// #13：合成分 53.2（外部 56×0.7 ×0.95 探针通过 → 53.2）。30B-A3B（3.5B 活跃），
+		// #12：合成分 53.2（外部 56×0.7 ×0.95 探针通过 → 53.2）。30B-A3B（3.5B 活跃），
 		// 思考型、英文为主、有 parser bug 记录；零实弹，位置暂定。
 	},
 	{
@@ -264,7 +258,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072,
 		maxOutput: 65_536, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #14：合成分 49.1（外部 44×0.7 + 实弹 61×0.3）。
+		// #13：合成分 49.1（外部 44×0.7 + 实弹 61×0.3）。
 	},
 	{
 		id: "gpt-oss-120b",
@@ -274,7 +268,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072,
 		maxOutput: 131_072, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #15：合成分 49.1（外部 50×0.7 + 实弹 47×0.3）。AA II 3.8 明显低于 20b 的业界预期，
+		// #14：合成分 49.1（外部 50×0.7 + 实弹 47×0.3）。AA II 3.8 明显低于 20b 的业界预期，
 		// 与实弹分（47 < 61）同向 → 与 20b 并列，按外部稍高居前。
 	},
 	{
@@ -285,7 +279,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072, // OVH 端点实证
 		maxOutput: 65_536,
 		vision: false, // 纯文本探针输出 Qwen `arg_key` 方言（归一器已覆盖）；带图未验证
-		// #16：合成分 48.6（外部 54×0.7，方言不合规 ×0.90 → 48.6）。poolside 33B-A3B，
+		// #15：合成分 48.6（外部 54×0.7，方言不合规 ×0.90 → 48.6）。poolside 33B-A3B，
 		// 厂商自报 TB2.0 37.5，社区有 harness 过拟合报告；零实弹，位置暂定。
 	},
 	{
@@ -296,7 +290,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072,
 		maxOutput: 131_072, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #17：合成分 44.2（外部 52×0.7 ×0.85 未探 → 44.2）。旧 24B，编码中下；2026-11-05 同公告
+		// #16：合成分 44.2（外部 52×0.7 ×0.85 未探 → 44.2）。旧 24B，编码中下；2026-11-05 同公告
 		// 退役实测仍 200 保留的旧裁定继续有效（2026-11-24 listing 在列）。
 	},
 	{
@@ -307,7 +301,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072,
 		maxOutput: 131_072, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #18：合成分 30.4（外部 28×0.7 + 实弹 36×0.3）。TB2.1 4.9 / HLE 3.6，代际明显落后。
+		// #17：合成分 30.4（外部 28×0.7 + 实弹 36×0.3）。TB2.1 4.9 / HLE 3.6，代际明显落后。
 	},
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
@@ -316,8 +310,8 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		displayName: "Nemotron 3 Nano Omni (30B-A3B)",
 		contextWindow: 256_000, // Kilo listing 实证
 		maxOutput: 65_536,
-		vision: true, // listing 含 audio+image+video；带图链第 4 位
-		// #19：合成分 24.8（外部 26×0.7 + 实弹 22×0.3）。感知子代理定位，非主力编码链路。
+		vision: true, // listing 含 audio+image+video；带图链第 3 位
+		// #18：合成分 24.8（外部 26×0.7 + 实弹 22×0.3）。感知子代理定位，非主力编码链路。
 	},
 	{
 		id: "nemotron3-omni-30b",
@@ -327,7 +321,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072, // OVH 端点实证
 		maxOutput: 65_536,
 		vision: false, // 带图探针 2026-11-24 未完成（OVH 匿名限流），未验证不声明
-		// #20：合成分 24.7（外部 26×0.7 ×0.95 探针通过 → 24.7）。与 Kilo Nano Omni 同权重，
+		// #19：合成分 24.7（外部 26×0.7 ×0.95 探针通过 → 24.7）。与 Kilo Nano Omni 同权重，
 		// 官方口径英文为主；零实弹，位置暂定。
 	},
 	{
@@ -338,7 +332,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 32_768, // OVH 端点实证；<64K → 位置硬规则②排到非失败组末尾
 		maxOutput: 16_384,
 		vision: false, // Instruct 变体、多语 OCR 强（外部 34），但带图探针 2026-11-24 未完成，未验证不声明
-		// #21：合成分 32.3（外部 34×0.7 ×0.95 → 32.3），但 32K 窗口触发链尾规则，不按分数插队。
+		// #20：合成分 32.3（外部 34×0.7 ×0.95 → 32.3），但 32K 窗口触发链尾规则，不按分数插队。
 	},
 	{
 		id: "Qwen2.5-VL-72B-Instruct",
@@ -348,7 +342,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 32_768, // OVH 端点实证；<64K → 位置硬规则②
 		maxOutput: 32_768, // 2026-11-24 端点实证（原保守估值 8_192）
 		vision: true, // 早期带图实测通过；隐私开关下带图请求的唯一 OVH 候选
-		// #22：合成分 27.2（外部 32×0.7 ×0.85 未探 → 27.2）。代际最老的 VL；32K 窗口链尾，
+		// #21：合成分 27.2（外部 32×0.7 ×0.85 未探 → 27.2）。代际最老的 VL；32K 窗口链尾，
 		// 但隐私开关开启时仍是唯一 OVH 带图候选。
 	},
 	{
@@ -359,7 +353,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 262_144,
 		maxOutput: 65_536, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #23–25（A 组垫底，位置硬规则①）：v4.1 实弹 A 组未合格——Qwen3.5-9B（A1 9）、
+		// #22–24（A 组垫底，位置硬规则①）：v4.1 实弹 A 组未合格——Qwen3.5-9B（A1 9）、
 		// Lightning（A2 0，A=11）、LFM3-1.7B（A=9）。合成分不参与排序，保持三者原有相对序。
 	},
 	{
@@ -370,7 +364,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 1_000_000, // Kilo listing 实证
 		maxOutput: 65_536,
 		vision: false, // listing 仅 text
-		// #24：A 组未合格（A2 0，A=11）垫底；NVIDIA 官方定位「执行层 / 低延迟」快速模型。
+		// #23：A 组未合格（A2 0，A=11）垫底；NVIDIA 官方定位「执行层 / 低延迟」快速模型。
 	},
 	{
 		id: "liquid/lfm-3-1.7b:free",
@@ -380,8 +374,22 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 262_144, // Kilo listing 实证
 		maxOutput: 8_192,
 		vision: false, // listing 仅 text
-		// #25：A 组未合格（A=9）垫底。1.73B 三混合架构，官方「not recommended for agentic coding」、
+		// #24：A 组未合格（A=9）垫底。1.73B 三混合架构，官方「not recommended for agentic coding」、
 		// 强制推理不可关闭（reasoning:false → 400）。2026-11-24 探活复活（前两日 429）。
+	},
+	{
+		id: "reflection/beam-free",
+		lane: "kilo",
+		wire: "chat",
+		displayName: "Beam 1.0",
+		contextWindow: 1_048_576, // Kilo listing 实证（2026-11-28 回归复核，与移除前同值）
+		maxOutput: 131_072,
+		vision: false, // listing input_modalities 仅 text（2026-11-28 复核）
+		// #25（池尾，回归待实弹）：Reflection AI 501B-A23B（Apache 2.0），外部跑分不低（SWE-V 80.9~81.6、
+		// TB 2.1 80.1、SWE-Pro-Hard 77.2），但 2026-11-11 移除（KB 08 #255）的历史是渠道下线 +
+		// v1.4 三次实弹 44 轮全无有效响应；2026-11-28 两源清单回归 + POST 200，按用户裁定重回池尾垫底
+		// ——「在清单里」≠「能用」，位次等实弹复测定序。注意 id 无 `:free` 后缀但 isFree=true，
+		// Kilo listing 门控按逐字相等匹配。
 	},
 ]
 

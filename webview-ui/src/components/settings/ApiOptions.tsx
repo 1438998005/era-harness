@@ -17,6 +17,7 @@ import { FreeModelProvider } from "./providers/FreeModelProvider"
 import { MimoProvider } from "./providers/MimoProvider"
 import { MoonshotProvider } from "./providers/MoonshotProvider"
 import { OpenAICompatibleProvider } from "./providers/OpenAICompatible"
+import { SiliconflowProvider } from "./providers/SiliconflowProvider"
 import { TencentCodingPlanProvider } from "./providers/TencentCodingPlanProvider"
 import { TencentTokenhubProvider } from "./providers/TencentTokenhubProvider"
 import { useApiConfigurationHandlers } from "./utils/useApiConfigurationHandlers"
@@ -358,6 +359,10 @@ const ApiOptions = ({
 			)}
 			{apiConfiguration && selectedProvider === "tencent-coding-plan" && (
 				<TencentCodingPlanProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
+			)}
+
+			{apiConfiguration && selectedProvider === "siliconflow" && (
+				<SiliconflowProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
 			{apiConfiguration && selectedProvider === "openai" && (

@@ -61,6 +61,10 @@
 		"enhancePromptBusy": "正在增强提示词…",
 		"enhancePromptUndo": "撤销增强，还原原文",
 		"enhancePromptFailed": "提示词增强暂时不可用，原文已保留",
+		"explainApproval": "解释",
+		"explainApprovalHint": "让 AI 用白话解释这一步做什么、有什么影响（不会执行任何操作）",
+		"explainApprovalBusy": "正在解释…",
+		"explainApprovalFailed": "解释暂时不可用，请稍后再试",
 		"imageDimensionError": "图片尺寸超过 7500 像素",
 		"unsupportedFileError": "目前仅支持图片文件"
 	},

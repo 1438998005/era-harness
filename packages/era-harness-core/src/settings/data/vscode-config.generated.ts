@@ -22,4 +22,13 @@ export const VSCODE_CONFIG_SETTINGS: SettingRecord[] = [
     storage: 'vscode-config:eraHarness.erabasic.autoTakeover',
     source: 'vscode-config',
   },
+  {
+    key: 'eraHarness.ui.hideBuiltinChatOnStartup',
+    title: 'hideBuiltinChatOnStartup',
+    summary: '每次 era harness 启动时自动关闭右侧辅助侧栏（VS Code 内置 Copilot 聊天默认停靠处）。注意会关闭整个辅助侧栏，若把其他视图放在右栏请关闭本项。',
+    valueType: 'boolean',
+    category: 'erabasic',
+    storage: 'vscode-config:eraHarness.ui.hideBuiltinChatOnStartup',
+    source: 'vscode-config',
+  },
 ];

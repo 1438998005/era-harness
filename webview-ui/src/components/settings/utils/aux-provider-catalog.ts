@@ -6,6 +6,7 @@ import {
 	type ModelInfo,
 	mimoModels,
 	moonshotModels,
+	siliconflowModels,
 	tencentCodingPlanModels,
 	tencentTokenhubModels,
 } from "@shared/api"
@@ -31,6 +32,7 @@ export const AUX_PROVIDER_LABELS: Record<string, string> = {
 	moonshot: "Kimi (Moonshot)",
 	"tencent-tokenhub": "腾讯云 TokenHub",
 	"tencent-coding-plan": "腾讯云 Coding Plan",
+	siliconflow: "硅基流动 SiliconFlow",
 	free: "免费模型",
 }
 
@@ -42,6 +44,7 @@ export const AUX_PROVIDER_MODELS: Partial<Record<ApiProvider, Record<string, Mod
 	moonshot: moonshotModels as Record<string, ModelInfo>,
 	"tencent-tokenhub": tencentTokenhubModels as Record<string, ModelInfo>,
 	"tencent-coding-plan": tencentCodingPlanModels as Record<string, ModelInfo>,
+	siliconflow: siliconflowModels as Record<string, ModelInfo>,
 	// free 无内置清单（在线池），与面板「选了 free 不出模型下拉」的既有行为一致
 }
 

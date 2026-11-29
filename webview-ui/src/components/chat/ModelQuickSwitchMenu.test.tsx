@@ -74,6 +74,20 @@ describe("ModelQuickSwitchMenu 含 Kimi 条目", () => {
 		expect(values.modelId).toBe("kimi-k3.1-pro")
 	})
 
+	it("点硅基流动条目写入 siliconflow + 默认档 DeepSeek-V4.1-Flash，价格行按标准价（KB 08 #281）", async () => {
+		// kimi-k3 属于 moonshot 清单且不在硅基流动清单里 → 触发归属纠正落默认档
+		state.currentModelId = "kimi-k3"
+		render(<ModelQuickSwitchMenu mode={"act" as never} trigger={<button type="button">model</button>} />)
+		expect(screen.getByText("硅基流动")).toBeTruthy()
+		// 默认档标准价：输入命中 0.04 / 未命中 2 / 输出 8（谷段半价不进代码）
+		expect(screen.getByText("输入 ¥0.04–2 / 输出 ¥8")).toBeTruthy()
+		fireEvent.click(screen.getByText("硅基流动"))
+		await waitFor(() => expect(mocks.handleModeFieldsChange).toHaveBeenCalledTimes(1))
+		const [, values] = mocks.handleModeFieldsChange.mock.calls[0]
+		expect(values.provider).toBe("siliconflow")
+		expect(values.modelId).toBe("deepseek-ai/DeepSeek-V4.1-Flash")
+	})
+
 	it("点腾讯云 TokenHub 条目写入 tencent-tokenhub + 默认档 hy3，价格行按闲时价（峰谷在设置页交代，#277）", async () => {
 		// deepseek-flash 属于 deepseek 清单且不在 TokenHub 在售 16 款里 → 触发归属纠正落默认档
 		state.currentModelId = "deepseek-flash"

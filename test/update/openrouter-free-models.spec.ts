@@ -39,9 +39,9 @@ beforeEach(() => {
 	resetOpenRouterListingCache()
 })
 
-test("清单快照：12 项实测、全为 :free 变体、不含虚拟路由器", () => {
+test("清单快照：10 项实测（2026-11-28 刷新，KB 08 #279）、全为 :free 变体、不含虚拟路由器", () => {
 	const ids = OPENROUTER_FREE_MODELS_SNAPSHOT.map((model) => model.id)
-	assert.equal(ids.length, 12)
+	assert.equal(ids.length, 10)
 	assert.equal(new Set(ids).size, ids.length)
 	assert.ok(ids.every((id) => id.endsWith(":free")))
 	assert.ok(!ids.includes("openrouter/free"))

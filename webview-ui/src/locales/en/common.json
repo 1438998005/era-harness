@@ -61,6 +61,10 @@
 		"enhancePromptBusy": "Enhancing prompt…",
 		"enhancePromptUndo": "Undo enhancement",
 		"enhancePromptFailed": "Prompt enhancement is unavailable — your text is unchanged",
+		"explainApproval": "Explain",
+		"explainApprovalHint": "Ask the AI to explain what this step will do and its impact, in plain words (nothing is executed)",
+		"explainApprovalBusy": "Explaining…",
+		"explainApprovalFailed": "Explanation is unavailable right now, please try again later",
 		"imageDimensionError": "Image dimensions exceed 7500px",
 		"unsupportedFileError": "Files other than images are currently disabled"
 	},

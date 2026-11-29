@@ -299,4 +299,7 @@ service UiService {
 
   // 输入框「增强提示词」：单次文本改写，契约见 src/shared/enhancePrompt.ts
   rpc enhancePrompt(StringRequest) returns (String);
+
+  // 审批卡片「解释」：单次白话解释当前待审批操作，契约见 src/shared/explainApproval.ts
+  rpc explainApproval(StringRequest) returns (String);
 }

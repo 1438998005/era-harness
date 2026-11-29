@@ -2,6 +2,7 @@ import type { ClineMessage } from "@shared/ExtensionMessage"
 import type React from "react"
 import { useMemo } from "react"
 import ChatRow from "@/components/chat/ChatRow"
+import { ExplainApproval } from "@/components/chat/ExplainApproval"
 import { KnowledgeBaseUpdateRow } from "@/components/chat/KnowledgeBaseUpdateRow"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { cn } from "@/lib/utils"
@@ -112,6 +113,8 @@ export const MessageRenderer: React.FC<MessageRendererProps> = ({
 			/>
 			{/* 08 #175：只在最后一条、且 AI 已经回复完等你时给「更新知识库」入口 */}
 			{isLastMessage && <KnowledgeBaseUpdateRow message={messageOrGroup} onHeightChange={onHeightChange} />}
+			{/* 08 #280：待审批卡片下方的「解释」按钮（只在最后一条、可解释的 ask 上出现） */}
+			{isLastMessage && <ExplainApproval message={messageOrGroup} onHeightChange={onHeightChange} />}
 		</div>
 	)
 }

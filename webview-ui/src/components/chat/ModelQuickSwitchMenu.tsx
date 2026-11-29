@@ -10,6 +10,8 @@ import {
 	moonshotDefaultModelId,
 	moonshotModels,
 	shouldResetModelForProvider,
+	siliconflowDefaultModelId,
+	siliconflowModels,
 	tencentTokenhubDefaultModelId,
 	tencentTokenhubModels,
 } from "@shared/api"
@@ -41,6 +43,7 @@ interface QuickSwitchEntry {
 		| "moonshot"
 		| "tencent-tokenhub"
 		| "tencent-coding-plan"
+		| "siliconflow"
 		| "openai"
 	label: string
 	icon: React.ReactNode
@@ -105,6 +108,12 @@ export const ModelQuickSwitchMenu: React.FC<ModelQuickSwitchMenuProps> = ({ mode
 		(tencentTokenhubModels as Record<string, ModelInfo>)[rememberedIds?.["tencent-tokenhub"] ?? ""] ??
 		tencentTokenhubModels[tencentTokenhubDefaultModelId]
 	const tencentTokenhubPrice = `输入 ¥${tencentTokenhubInfo.cacheReadsPrice}–${tencentTokenhubInfo.cacheWritesPrice} / 输出 ¥${tencentTokenhubInfo.outputPrice}`
+
+	// 硅基流动（KB 08 #281）：字段口径与 Kimi/BigModel 相同（标准价静态估算，谷段半价不进代码）。
+	const siliconflowInfo =
+		(siliconflowModels as Record<string, ModelInfo>)[rememberedIds?.siliconflow ?? ""] ??
+		siliconflowModels[siliconflowDefaultModelId]
+	const siliconflowPrice = `输入 ¥${siliconflowInfo.cacheReadsPrice}–${siliconflowInfo.cacheWritesPrice} / 输出 ¥${siliconflowInfo.outputPrice}`
 
 	// KB 08 #242（用户裁定）：快捷切换菜单**不显示**指定模型、不参与 per-provider 记忆。
 	// pinnedModelId 是免费池内部的一份全局配置，切换主 provider 不该把它当作一个独立
@@ -202,6 +211,17 @@ export const ModelQuickSwitchMenu: React.FC<ModelQuickSwitchMenuProps> = ({ mode
 			badgeFg: "#FFFFFF",
 			priceText: "套餐内不计费",
 			priceColor: "var(--vscode-descriptionForeground, #9D9D9D)",
+		},
+		{
+			// 硅基流动（KB 08 #281）：菜单价格行按标准价显示；免费档（星尘系）切换后价格行显示 ¥0
+			provider: "siliconflow",
+			label: "硅基流动",
+			icon: <Sparkles size={13} />,
+			iconColor: "var(--vscode-charts-purple, #A371F7)",
+			badgeBg: "transparent",
+			badgeFg: "inherit",
+			priceText: siliconflowPrice,
+			priceColor: "var(--vscode-foreground, #E7E7E7)",
 		},
 		{
 			provider: "openai",

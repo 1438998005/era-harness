@@ -30,6 +30,7 @@ export type ApiProvider =
 	| "moonshot"
 	| "tencent-tokenhub"
 	| "tencent-coding-plan"
+	| "siliconflow"
 	| "nebius"
 	| "fireworks"
 	| "asksage"
@@ -1068,6 +1069,18 @@ import {
 	tencentTokenhubDefaultModelId,
 } from "./tencent-models"
 
+// 硅基流动（2026-11-28，KB 08 #281）：模型清单拆到 ./siliconflow-models（同 tencent 拆法，
+// 归属注册与 re-export 在 api.ts），请求侧拆到 ./siliconflow-request。
+export {
+	getSiliconflowModelInfo,
+	resolveSiliconflowModelId,
+	type SiliconflowModelId,
+	siliconflowDefaultModelId,
+	siliconflowModels,
+} from "./siliconflow-models"
+
+import { resolveSiliconflowModelId, siliconflowDefaultModelId } from "./siliconflow-models"
+
 /**
  * 该 id 是否明显属于某家**有内置清单**的 provider。
  * 用来处理「切到无清单的 OpenAI 兼容端点时，别家的模型 id 会被原样发出去」。
@@ -1083,7 +1096,8 @@ export function modelIdBelongsToKnownCatalog(modelId: string | undefined): boole
 		resolveBigmodelModelId(modelId) !== undefined ||
 		resolveMoonshotModelId(modelId) !== undefined ||
 		resolveTencentTokenhubModelId(modelId) !== undefined ||
-		resolveTencentCodingPlanModelId(modelId) !== undefined
+		resolveTencentCodingPlanModelId(modelId) !== undefined ||
+		resolveSiliconflowModelId(modelId) !== undefined
 	)
 }
 
@@ -1107,6 +1121,8 @@ export function apiProviderDefaultModelId(provider: string | undefined): string 
 			return tencentTokenhubDefaultModelId
 		case "tencent-coding-plan":
 			return tencentCodingPlanDefaultModelId
+		case "siliconflow":
+			return siliconflowDefaultModelId
 		default:
 			return undefined
 	}
@@ -1132,6 +1148,8 @@ export function isBuiltinModelId(provider: string | undefined, modelId: string |
 			return resolveTencentTokenhubModelId(modelId) !== undefined
 		case "tencent-coding-plan":
 			return resolveTencentCodingPlanModelId(modelId) !== undefined
+		case "siliconflow":
+			return resolveSiliconflowModelId(modelId) !== undefined
 		default:
 			return true
 	}

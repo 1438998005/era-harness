@@ -33,6 +33,7 @@ export const MODEL_INFO_FIELD_PROTO_TYPE = {
 	planModeOcaModelInfo: "OcaModelInfo",
 	planModeAihubmixModelInfo: "OpenAiCompatibleModelInfo",
 	planModeClineModelInfo: "OpenRouterModelInfo",
+	planModeSiliconflowModelInfo: "OpenRouterModelInfo",
 	// Act mode（proto 208–247 区段，与 plan 完全镜像）
 	actModeOpenRouterModelInfo: "OpenRouterModelInfo",
 	actModeOpenAiModelInfo: "OpenAiCompatibleModelInfo",
@@ -51,6 +52,7 @@ export const MODEL_INFO_FIELD_PROTO_TYPE = {
 	actModeOcaModelInfo: "OcaModelInfo",
 	actModeAihubmixModelInfo: "OpenAiCompatibleModelInfo",
 	actModeClineModelInfo: "OpenRouterModelInfo",
+	actModeSiliconflowModelInfo: "OpenRouterModelInfo",
 	// 全局辅助配置
 	enhanceModelInfo: "OpenRouterModelInfo",
 	subagentModelInfo: "OpenRouterModelInfo",

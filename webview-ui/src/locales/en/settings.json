@@ -515,6 +515,28 @@
 			"reasoningDescription": "Official tiers via reasoning_effort: low / medium / high (the official default for hy4-flash / hy4 / hy3 is high); \"Off\" sends thinking:{type:\"disabled\"}. Only Hunyuan models (hy3 / hy4 / hy4-flash) read this setting; when no tier is set the parameter is omitted and Hunyuan runs at the official default (high). Third-party models (DeepSeek, GLM, Kimi…) keep their own defaults and the extension sends no unknown parameters. Hunyuan requests also carry preserved_thinking as officially required when tool definitions live in the system prompt instead of the tools array (this extension's XML protocol).",
 			"priceNote": "Prices are official pay-as-you-go rates (CNY / million tokens): input is split into cache-hit / cache-miss tiers. DeepSeek models use peak/valley pricing: weekdays 9:00–12:00 and 14:00–18:00 (Beijing time) are billed at 2×, otherwise valley rates apply."
 		},
+		"siliconflow": {
+			"lineLabel": "Site",
+			"lineChina": "China (api.siliconflow.cn)",
+			"lineIntl": "International (api.siliconflow.com)",
+			"lineHint": "The China site and the international site are separate consoles with separate API keys; switching sites requires a new key. The invite block below only shows when the China site is selected.",
+			"consoleButton": "Open console to create API key",
+			"docsButton": "Open docs",
+			"syncOk": "Synced {{count}} models",
+			"syncFail": "Sync failed (auto-retries once a key is set)",
+			"syncIdle": "Enter an API key to sync the model list",
+			"refresh": "Refresh",
+			"refreshing": "Syncing…",
+			"unknownModel": "The selected model is not in the built-in catalog (a newly synced model): pricing is treated as unknown (no cost estimate) and request params use conservative defaults.",
+			"priceNote": "Cost is estimated from official standard prices (CNY per 1M tokens): input = cache-hit–cache-miss bands, output listed separately. The two DeepSeek models have a ~50% off-peak price (02:00-08:00 Beijing time), but estimates here always use standard prices (overestimate, never underestimate). max_tokens is clamped with a 10k buffer per official advice.",
+			"inviteTitle": "Referral (Referrer program, until 2026-12-31)",
+			"inviteHint": "Sign up with the link below and complete identity verification: both sides get a CNY 16 voucher (China-site only program, vouchers valid 180 days). If the signup page asks for an invite code, use the one below.",
+			"inviteLinkButton": "Sign up with invite link",
+			"inviteCodeLabel": "Invite code",
+			"inviteCopyCode": "Copy invite code",
+			"qrToggleHint": "Click to enlarge/shrink the QR code",
+			"qrHint": "Scan to sign up with invite code WhUsC4yx; click the code to toggle sizes."
+		},
 		"tencentCodingPlan": {
 			"name": "Tencent Cloud Coding Plan",
 			"apiKeyLabel": "Coding Plan dedicated API Key (sk-sp-)",

@@ -9,7 +9,7 @@ import { type FreeCandidate, OPENROUTER_FREE_ROUTER_CONTEXT_WINDOW, OPENROUTER_F
 
 /**
  * 请求级输出上限（整个免费 handler 共用；handler 发送时再取 min 截断兜底）。
- * 免费池个别模型登记的 maxOutput 极大（dots-3-note 460800），上游 provider 会直接 400 拒绝
+ * 免费池个别模型登记的 maxOutput 极大（particle-1 943718），上游 provider 会直接 400 拒绝
  * （2026-10-19 实测）；agent 单轮输出很少超过 32K，统一截到 32768（已验证可用）。
  */
 export const FREE_REQUEST_MAX_OUTPUT = 32_768

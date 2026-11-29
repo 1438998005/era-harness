@@ -10,6 +10,7 @@ import {
 	getDeepSeekModelInfo,
 	getMimoModelInfo,
 	getMoonshotModelInfo,
+	getSiliconflowModelInfo,
 	getTencentCodingPlanModelInfo,
 	getTencentTokenhubModelInfo,
 	ModelInfo,
@@ -22,8 +23,10 @@ import {
 	resolveCatalogModelId,
 	resolveMimoModelId,
 	resolveMoonshotModelId,
+	resolveSiliconflowModelId,
 	resolveTencentCodingPlanModelId,
 	resolveTencentTokenhubModelId,
+	siliconflowDefaultModelId,
 	tencentCodingPlanDefaultModelId,
 	tencentTokenhubDefaultModelId,
 } from "@shared/api"
@@ -193,6 +196,22 @@ export function normalizeApiConfiguration(
 				selectedModelInfo: getTencentCodingPlanModelInfo(resolvedModelId, tencentCodingPlanModelInfo),
 			}
 		}
+		case "siliconflow": {
+			// 与 tencent-tokenhub 分支同构（KB 08 #281）：小写归一 + 未知 id 保留（在线同步回新 id 不丢）
+			const requestedModelId = modelId?.trim()
+			const resolvedModelId = requestedModelId
+				? (resolveSiliconflowModelId(requestedModelId) ?? requestedModelId)
+				: siliconflowDefaultModelId
+			const siliconflowModelInfo =
+				currentMode === "plan"
+					? apiConfiguration?.planModeSiliconflowModelInfo
+					: apiConfiguration?.actModeSiliconflowModelInfo
+			return {
+				selectedProvider: provider,
+				selectedModelId: resolvedModelId,
+				selectedModelInfo: getSiliconflowModelInfo(resolvedModelId, siliconflowModelInfo),
+			}
+		}
 		case "openai":
 			const openAiModelId =
 				currentMode === "plan" ? apiConfiguration?.planModeOpenAiModelId : apiConfiguration?.actModeOpenAiModelId
@@ -213,74 +232,10 @@ export function normalizeApiConfiguration(
 	}
 }
 
-/**
- * Gets mode-specific field values from API configuration
- * @param apiConfiguration The API configuration object
- * @param mode The current mode ("plan" or "act")
- * @returns Object containing mode-specific field values for clean destructuring
- *
- * era harness: 保留完整输出键形状以兼容既有消费方；仅 DeepSeek / OpenAI 兼容相关的值有效，
- * 其余 provider 字段恒为 undefined（其对应的配置字段已随减法剥离）。
- */
-export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undefined, mode: Mode) {
-	if (!apiConfiguration) {
-		return {
-			// Core fields
-			apiProvider: undefined,
-			apiModelId: undefined,
+export { getModeSpecificFields } from "./mode-specific-fields"
 
-			// Provider-specific model IDs
-			openAiModelId: undefined,
-
-			// Model info objects
-			openAiModelInfo: undefined,
-			deepSeekModelInfo: undefined,
-			mimoModelInfo: undefined,
-			bigmodelModelInfo: undefined,
-			bigmodelPlanModelInfo: undefined,
-			moonshotModelInfo: undefined,
-			tencentTokenhubModelInfo: undefined,
-			tencentCodingPlanModelInfo: undefined,
-
-			// Other mode-specific fields
-			thinkingBudgetTokens: undefined,
-			reasoningEffort: undefined,
-		}
-	}
-
-	return {
-		// Core fields
-		apiProvider: mode === "plan" ? apiConfiguration.planModeApiProvider : apiConfiguration.actModeApiProvider,
-		apiModelId: mode === "plan" ? apiConfiguration.planModeApiModelId : apiConfiguration.actModeApiModelId,
-
-		// Provider-specific model IDs (era harness: 仅 OpenAI 兼容保留)
-		openAiModelId: mode === "plan" ? apiConfiguration.planModeOpenAiModelId : apiConfiguration.actModeOpenAiModelId,
-
-		// Model info objects (era harness: 仅 OpenAI 兼容 / DeepSeek 保留)
-		openAiModelInfo: mode === "plan" ? apiConfiguration.planModeOpenAiModelInfo : apiConfiguration.actModeOpenAiModelInfo,
-		deepSeekModelInfo:
-			mode === "plan" ? apiConfiguration.planModeDeepSeekModelInfo : apiConfiguration.actModeDeepSeekModelInfo,
-		mimoModelInfo: mode === "plan" ? apiConfiguration.planModeMimoModelInfo : apiConfiguration.actModeMimoModelInfo,
-		bigmodelModelInfo:
-			mode === "plan" ? apiConfiguration.planModeBigmodelModelInfo : apiConfiguration.actModeBigmodelModelInfo,
-		bigmodelPlanModelInfo:
-			mode === "plan" ? apiConfiguration.planModeBigmodelPlanModelInfo : apiConfiguration.actModeBigmodelPlanModelInfo,
-		moonshotModelInfo:
-			mode === "plan" ? apiConfiguration.planModeMoonshotModelInfo : apiConfiguration.actModeMoonshotModelInfo,
-		tencentTokenhubModelInfo:
-			mode === "plan"
-				? apiConfiguration.planModeTencentTokenhubModelInfo
-				: apiConfiguration.actModeTencentTokenhubModelInfo,
-		tencentCodingPlanModelInfo:
-			mode === "plan"
-				? apiConfiguration.planModeTencentCodingPlanModelInfo
-				: apiConfiguration.actModeTencentCodingPlanModelInfo,
-
-		// Other mode-specific fields (thinking budget 随非目标 provider 已剥离)
-		thinkingBudgetTokens: undefined,
-		reasoningEffort: mode === "plan" ? apiConfiguration.planModeReasoningEffort : apiConfiguration.actModeReasoningEffort,
-	}
-}
+// syncModeConfigurations 内部还要调它（export-from 不产生本地绑定，单独 import）
+import { getModeSpecificFields } from "./mode-specific-fields"
 
 /**
  * Synchronizes mode configurations by copying the source mode's settings to both modes
@@ -361,6 +316,14 @@ export async function syncModeConfigurations(
 			updates.actModeApiModelId = sourceFields.apiModelId
 			updates.planModeTencentCodingPlanModelInfo = sourceFields.tencentCodingPlanModelInfo
 			updates.actModeTencentCodingPlanModelInfo = sourceFields.tencentCodingPlanModelInfo
+			break
+
+		// 硅基流动（KB 08 #281）：与 moonshot/tencent 同构，模式联动时 ModelInfo 随 apiModelId 一起同步
+		case "siliconflow":
+			updates.planModeApiModelId = sourceFields.apiModelId
+			updates.actModeApiModelId = sourceFields.apiModelId
+			updates.planModeSiliconflowModelInfo = sourceFields.siliconflowModelInfo
+			updates.actModeSiliconflowModelInfo = sourceFields.siliconflowModelInfo
 			break
 
 		default:

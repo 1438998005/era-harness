@@ -89,6 +89,8 @@ message OpenAiModelsRequest {
   Metadata metadata = 1;
   string base_url = 2;
   string api_key = 3;
+  // 供应商侧的模型类型过滤（如硅基流动 sub_type=chat 只取对话模型）；留空 = 不加过滤（旧行为）
+  optional string sub_type = 4;
 }
 
 // Request for fetching SAP AI Core models
@@ -162,6 +164,8 @@ message ModelsApiSecrets {
   // 官方明示「不互通、请勿混用」，两个独立槽位
   optional string tencent_tokenhub_api_key = 43;
   optional string tencent_coding_plan_api_key = 44;
+  // era harness（2026-11-28，KB 08 #281）：硅基流动 Key（国内/国际两站独立建钥，同一槽位、入口换站须换 Key）
+  optional string siliconflow_api_key = 45;
 }
 
 // API configuration options (non-secret settings)
@@ -439,6 +443,9 @@ enum ApiProvider {
   // 腾讯云（2026-11-24，KB 08 #270）：TokenHub 按量 + Coding Plan 套餐（sk- 与 sk-sp- 两把 Key 不互通）
   TENCENT_TOKENHUB = 47;
   TENCENT_CODING_PLAN = 48;
+  // 硅基流动（2026-11-28，KB 08 #281）：OpenAI 兼容，国内/国际双入口（api.siliconflow.cn/.com），
+  // 入口由 siliconflow_api_line 决定；上游 Cline / Cline 中文版均无此 provider
+  SILICONFLOW = 49;
 }
 
 enum ApiFormat {
@@ -719,6 +726,11 @@ message ModelsApiConfiguration {
   optional OpenRouterModelInfo act_mode_tencent_tokenhub_model_info = 282;
   optional OpenRouterModelInfo plan_mode_tencent_coding_plan_model_info = 283;
   optional OpenRouterModelInfo act_mode_tencent_coding_plan_model_info = 284;
+  // era harness（2026-11-28，KB 08 #281）：硅基流动（OpenAI 兼容；无思维强度槽，v1 不发思考参数）
+  optional string siliconflow_api_key = 285;
+  optional string siliconflow_api_line = 286;
+  optional OpenRouterModelInfo plan_mode_siliconflow_model_info = 287;
+  optional OpenRouterModelInfo act_mode_siliconflow_model_info = 288;
   optional string deep_seek_reasoning_effort = 270;
   optional string mimo_reasoning_effort = 271;
   optional string bigmodel_reasoning_effort = 272;

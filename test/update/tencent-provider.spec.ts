@@ -174,10 +174,16 @@ describe("腾讯云接线（proto / 存储 / 转换 / 归属 / 诊断）", () =>
 
 	it("转换双向各两个 provider case（漏一个方向会被静默存成 DeepSeek）", () => {
 		const conv = readRepo("src/shared/proto-conversions/models/api-configuration-conversion.ts")
-		assert.equal((conv.match(/tencent-tokenhub/g) ?? []).length >= 2, true, "to/from 双向至少各一次")
-		assert.equal((conv.match(/tencent-coding-plan/g) ?? []).length >= 2, true)
-		assert.match(conv, /ProtoApiProvider\.TENCENT_TOKENHUB/)
-		assert.match(conv, /ProtoApiProvider\.TENCENT_CODING_PLAN/)
+		// 字段映射双向：camelCase 字段名在写侧 / 读侧各一次（#281 后枚举 case 已迁走）
+		assert.equal((conv.match(/tencentTokenhubApiKey:/g) ?? []).length, 2, "to/from 双向各一次")
+		assert.equal((conv.match(/tencentCodingPlanApiKey:/g) ?? []).length, 2)
+		// #281（2026-11-28）：provider 枚举双向转换抽到 api-provider-conversion.ts（原路径再导出），
+		// 枚举 case 断言随迁移指向新文件；字段映射仍在本文件
+		const enumConv = readRepo("src/shared/proto-conversions/models/api-provider-conversion.ts")
+		assert.equal((enumConv.match(/tencent-tokenhub/g) ?? []).length, 2, "to/from 双向各一次")
+		assert.equal((enumConv.match(/tencent-coding-plan/g) ?? []).length, 2)
+		assert.match(enumConv, /ProtoApiProvider\.TENCENT_TOKENHUB/)
+		assert.match(enumConv, /ProtoApiProvider\.TENCENT_CODING_PLAN/)
 		// 四个 ModelInfo 字段在写侧转换中出现（读侧走 MODEL_INFO_FIELD_PROTO_TYPE 通用分派）
 		for (const field of [
 			"planModeTencentTokenhubModelInfo",

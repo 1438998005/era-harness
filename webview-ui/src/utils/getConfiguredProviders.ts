@@ -56,6 +56,11 @@ export function getConfiguredProviders(
 		configured.push("tencent-coding-plan")
 	}
 
+	// 硅基流动（KB 08 #281）：入口由 siliconflowApiLine 决定，key 本身即可判已配置
+	if (apiConfiguration.siliconflowApiKey) {
+		configured.push("siliconflow")
+	}
+
 	// OpenAI Compatible - requires base URL and API key, OR has model configured
 	if (
 		(apiConfiguration.openAiBaseUrl && apiConfiguration.openAiApiKey) ||

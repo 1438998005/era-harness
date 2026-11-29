@@ -23,6 +23,8 @@ export interface ButtonConfig {
 	secondaryTextKey?: string
 	primaryAction?: ButtonActionType
 	secondaryAction?: ButtonActionType
+	/** 08 #280：待审批操作可以点「解释」让 AI 用白话说明这一步做什么（只标在批准+拒绝卡片上） */
+	explainable?: boolean
 }
 
 /**
@@ -56,6 +58,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 	tool_save: {
 		sendingDisabled: false,
@@ -64,6 +67,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 
 	// Command execution states
@@ -74,6 +78,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 	command_output: {
 		sendingDisabled: false,
@@ -92,6 +97,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 	use_mcp_server: {
 		sendingDisabled: false,
@@ -100,6 +106,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 	use_subagents: {
 		sendingDisabled: false,
@@ -108,6 +115,7 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		secondaryTextKey: "buttons.reject",
 		primaryAction: "approve",
 		secondaryAction: "reject",
+		explainable: true,
 	},
 	followup: {
 		sendingDisabled: false,
@@ -208,6 +216,18 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 }
 
 const errorTypes = ["api_req_failed", "mistake_limit_reached"]
+
+/**
+ * 08 #280：当前消息是否该显示「解释」按钮。
+ * 只看 BUTTON_CONFIGS 的 explainable 位——partial（流式半截）与非审批卡片自然为 false，
+ * 宿主侧解释请求是纯旁路（不碰任务消息流，KB 12 §12.37）。
+ */
+export function isExplainableAsk(message: ClineMessage | undefined): boolean {
+	if (!message) {
+		return false
+	}
+	return getButtonConfig(message).explainable === true
+}
 
 /**
  * Determines button configuration based on message type and state

@@ -134,6 +134,7 @@ const API_HANDLER_SETTINGS_FIELDS = {
 	planModeMoonshotModelInfo: { default: undefined as ModelInfo | undefined },
 	planModeTencentTokenhubModelInfo: { default: undefined as ModelInfo | undefined },
 	planModeTencentCodingPlanModelInfo: { default: undefined as ModelInfo | undefined },
+	planModeSiliconflowModelInfo: { default: undefined as ModelInfo | undefined },
 	// #52（2026-10-28）：per-provider 模型记忆。deepseek/mimo/bigmodel 共用 planModeApiModelId
 	// 一个槽位，快速切换切走再切回就被覆盖成默认档——按 provider 各记一份，读侧仍过归属校验
 	//（记忆 id 不属本家清单 → 兑底默认档，KB 18 §18.11 教训不得绕过）。
@@ -151,6 +152,7 @@ const API_HANDLER_SETTINGS_FIELDS = {
 	actModeMoonshotModelInfo: { default: undefined as ModelInfo | undefined },
 	actModeTencentTokenhubModelInfo: { default: undefined as ModelInfo | undefined },
 	actModeTencentCodingPlanModelInfo: { default: undefined as ModelInfo | undefined },
+	actModeSiliconflowModelInfo: { default: undefined as ModelInfo | undefined },
 	actModeProviderModelIds: { default: {} as Record<string, string> },
 
 	// Model-specific settings
@@ -162,6 +164,10 @@ const API_HANDLER_SETTINGS_FIELDS = {
 	// 腾讯云 TokenHub 双线：china（tokenhub.tencentmaas.com，默认广州）/ intl（tokenhub-intl，
 	// 新加坡）。判据单一来源在 @shared/tencent-request（同款防漂移口径；两地密钥不通用）。
 	tencentTokenhubApiLine: { default: undefined as string | undefined },
+	// 硅基流动双入口（2026-11-28，KB 08 #281）：china（api.siliconflow.cn，默认国内站）/
+	// intl（api.siliconflow.com）。判据单一来源在 @shared/siliconflow-request；
+	// 官方未下「密钥不通用」明文，但两站独立建钥，换站必须换 Key。
+	siliconflowApiLine: { default: undefined as string | undefined },
 
 	// 「提示词增强 / 子代理」独立模型配置（2026-11-04 建立；2026-11-05 KB 08 #237 修订）。
 	// 平铺而不是嵌套 message：与 planMode*/actMode* 范式同构，state.proto 生成器与转换层都不用
@@ -269,6 +275,9 @@ const SECRETS_KEYS = [
 	// ⛔ 只登记在 SECRETS_KEYS，不进 API_HANDLER_SETTINGS_FIELDS（覆盖坑同上方 enhance/subagent）
 	"tencentTokenhubApiKey",
 	"tencentCodingPlanApiKey",
+	// 硅基流动（2026-11-28，KB 08 #281）：入口由 siliconflowApiLine 决定；同款纪律——
+	// ⛔ 只登记在 SECRETS_KEYS，不进 API_HANDLER_SETTINGS_FIELDS
+	"siliconflowApiKey",
 	// 「提示词增强 / 子代理」旧独立凭证（KB 08 #237 起**保留但不读**）。
 	// 只在这里注册，绝不能同时进 API_HANDLER_SETTINGS_FIELDS：setApiConfiguration 按
 	// isSecretKey 优先写 secretsCache，而 constructApiConfigurationFromCache 是

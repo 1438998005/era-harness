@@ -6,11 +6,11 @@
  * **不按优先级依次尝试、结果不可复现**。这里列出的只是「可能被选中的模型」，
  * 不是路由顺序，也不保证一定命中清单内（采样 35% 命中池外独有免费模型）。
  *
- * 数据来源：2026-11-24 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 12 项，
- * KB 08 #268 快照刷新；上一版为 2026-11-08）。`cohere/north-mini-code:free`、
- * `xingchen-agi/xing4.0-29b-a4b:free`、`liquid/lfm-2.5-2.6b:free` 已从官方免费清单消失，
- * 由 `inclusionai/ling-3.2-flash:free`、`baidu/ernie-5.5-flash-preview:free`、
- * `particle-ai/particle-1:free` 顶替。零价但无 `:free` 后缀的条目（两个 Lyria 音乐生成模型、
+ * 数据来源：2026-11-28 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 10 项，
+ * KB 08 #279 快照刷新；上一版为 2026-11-24 共 12 项）。本轮 `dots-studio/dots-3-note-preview:free`
+ * 与 `inclusionai/ling-3.2-flash:free` 从官方免费清单消失（无新增顶替）；更早的
+ * `cohere/north-mini-code:free`、`xingchen-agi/xing4.0-29b-a4b:free`、`liquid/lfm-2.5-2.6b:free`
+ * 已于 2026-11-24 刷新时移除。零价但无 `:free` 后缀的条目（两个 Lyria 音乐生成模型、
  * 虚拟路由器 `openrouter/free` 本身）不纳入展示——音乐模型不参与聊天路由，
  * 虚拟路由器只是请求 ID、不是真实权重。
  */
@@ -32,7 +32,7 @@ export const OPENROUTER_UNKNOWN_CONTEXT_WINDOW = 0
 export const OPENROUTER_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/models"
 
 /**
- * 内置静态快照（2026-11-24 实测 12 项，按 id 稳定排序）。
+ * 内置静态快照（2026-11-28 实测 10 项，按 id 稳定排序）。
  * 只用于展示与失败回落，⛔ 绝不进 `FREE_POOL`、不参与候选链。
  */
 export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = Object.freeze([
@@ -43,24 +43,12 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 		vision: false,
 	},
 	{
-		id: "dots-studio/dots-3-note-preview:free",
-		name: "Dots Studio: Dots3-Note Preview (free)",
-		contextWindow: 512_000,
-		vision: true,
-	},
-	{
 		id: "google/gemma-4-26b-a4b-it:free",
 		name: "Google: Gemma 4 26B A4B  (free)",
 		contextWindow: 262_144,
 		vision: true,
 	},
 	{ id: "google/gemma-4-31b-it:free", name: "Google: Gemma 4 31B (free)", contextWindow: 262_144, vision: true },
-	{
-		id: "inclusionai/ling-3.2-flash:free",
-		name: "inclusionAI: Ling 3.2 Flash (free)",
-		contextWindow: 1_048_576,
-		vision: true,
-	},
 	{ id: "liquid/lfm-3-1.7b:free", name: "LiquidAI: LFM3-1.7B (free)", contextWindow: 262_144, vision: false },
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",

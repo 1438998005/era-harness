@@ -85,6 +85,10 @@ export async function updateApiConfigurationProto(
 			planModeTencentCodingPlanModelInfo: protoApiConfiguration.planModeTencentCodingPlanModelInfo
 				? fromProtobufModelInfo(protoApiConfiguration.planModeTencentCodingPlanModelInfo)
 				: undefined,
+			// 硅基流动（2026-11-28，KB 08 #281）：漏转会让「切走再切回」丢模型元数据（#52 同款缺口）
+			planModeSiliconflowModelInfo: protoApiConfiguration.planModeSiliconflowModelInfo
+				? fromProtobufModelInfo(protoApiConfiguration.planModeSiliconflowModelInfo)
+				: undefined,
 			// #233：lite_llm 一直漏转（靠 spread 原样透传 proto 形状）；LiteLLM 与 OpenAiCompatible
 			// 同构（tiers/temperature/apiFormat），按 OpenAiCompatible 形状还原不丢字段
 			planModeLiteLlmModelInfo: protoApiConfiguration.planModeLiteLlmModelInfo
@@ -153,6 +157,9 @@ export async function updateApiConfigurationProto(
 				: undefined,
 			actModeTencentCodingPlanModelInfo: protoApiConfiguration.actModeTencentCodingPlanModelInfo
 				? fromProtobufModelInfo(protoApiConfiguration.actModeTencentCodingPlanModelInfo)
+				: undefined,
+			actModeSiliconflowModelInfo: protoApiConfiguration.actModeSiliconflowModelInfo
+				? fromProtobufModelInfo(protoApiConfiguration.actModeSiliconflowModelInfo)
 				: undefined,
 			// #233：lite_llm 漏转，同 planModeLiteLlmModelInfo
 			actModeLiteLlmModelInfo: protoApiConfiguration.actModeLiteLlmModelInfo

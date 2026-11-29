@@ -122,7 +122,7 @@ const AuxiliaryModelSettings = () => (
 			</div>
 		</div>
 		<AuxModelCard
-			description="输入框旁「增强提示词」按钮使用的模型。改写失败时保留原文。密钥与思维强度跟随该服务的主配置。"
+			description="输入框旁「增强提示词」按钮与审批卡片「解释」按钮共用的模型。改写/解释失败不影响审批流程。密钥与思维强度跟随该服务的主配置。"
 			prefix="enhance"
 			title="提示词增强"
 		/>

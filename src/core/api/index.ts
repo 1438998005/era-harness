@@ -11,6 +11,7 @@ import { FreeModelHandler } from "./providers/free"
 import { MimoHandler } from "./providers/mimo"
 import { MoonshotHandler } from "./providers/moonshot"
 import { OpenAiHandler } from "./providers/openai"
+import { SiliconflowHandler } from "./providers/siliconflow"
 import { TencentHandler } from "./providers/tencent"
 import { ApiStream, ApiStreamUsageChunk } from "./transform/stream"
 
@@ -156,6 +157,17 @@ function createHandlerForProvider(
 				tencentCodingPlanModelInfo:
 					mode === "plan" ? options.planModeTencentCodingPlanModelInfo : options.actModeTencentCodingPlanModelInfo,
 				billingMode: "plan",
+			})
+		case "siliconflow":
+			// 硅基流动（2026-11-28，KB 08 #281）：OpenAI 兼容，基址由入口下拉（siliconflowApiLine，
+			// 默认国内站）决定；v1 不发思考参数、不回传 reasoning_content（取舍见 handler 头注）。
+			return new SiliconflowHandler({
+				onRetryAttempt: options.onRetryAttempt,
+				siliconflowApiKey: options.siliconflowApiKey?.trim(),
+				apiModelId,
+				siliconflowModelInfo:
+					mode === "plan" ? options.planModeSiliconflowModelInfo : options.actModeSiliconflowModelInfo,
+				apiLine: options.siliconflowApiLine,
 			})
 		default:
 			// 未配置或历史配置里的未知 provider：回落 DeepSeek（产品默认预设）

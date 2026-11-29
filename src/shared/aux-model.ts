@@ -22,7 +22,7 @@ import type { Mode } from "./storage/types"
  * 但解析、请求配置、诊断摘要、UI 四处一律不读——见 extractAuxiliaryOverride 的屏蔽注释。
  */
 
-/** 辅助配置支持的 provider：七家预设 + 免费池。OpenAI 兼容需要自定义 baseUrl，暂不纳入。 */
+/** 辅助配置支持的 provider：八家预设 + 免费池。OpenAI 兼容需要自定义 baseUrl，暂不纳入。 */
 export const AUXILIARY_SUPPORTED_PROVIDERS = [
 	"deepseek",
 	"mimo",
@@ -31,6 +31,7 @@ export const AUXILIARY_SUPPORTED_PROVIDERS = [
 	"moonshot",
 	"tencent-tokenhub",
 	"tencent-coding-plan",
+	"siliconflow",
 	"free",
 ] as const satisfies readonly ApiProvider[]
 
@@ -150,6 +151,8 @@ const PROVIDER_SECRET_KEY: Partial<Record<ApiProvider, keyof ApiConfiguration>> 
 	// 腾讯云（KB 08 #270）：按量 sk- 与套餐 sk-sp- 两把 Key 官方明示不互通，分槽
 	"tencent-tokenhub": "tencentTokenhubApiKey",
 	"tencent-coding-plan": "tencentCodingPlanApiKey",
+	// 硅基流动（KB 08 #281）：国内/国际两站独立建钥，入口由 siliconflowApiLine 决定，同一 Key 槽位
+	siliconflow: "siliconflowApiKey",
 }
 
 /**
@@ -201,6 +204,7 @@ const PROVIDER_MODEL_INFO_KEY: Partial<Record<ApiProvider, { plan: keyof ApiConf
 	moonshot: { plan: "planModeMoonshotModelInfo", act: "actModeMoonshotModelInfo" },
 	"tencent-tokenhub": { plan: "planModeTencentTokenhubModelInfo", act: "actModeTencentTokenhubModelInfo" },
 	"tencent-coding-plan": { plan: "planModeTencentCodingPlanModelInfo", act: "actModeTencentCodingPlanModelInfo" },
+	siliconflow: { plan: "planModeSiliconflowModelInfo", act: "actModeSiliconflowModelInfo" },
 }
 
 /** 一套辅助配置的值包（从 ApiConfiguration 平铺字段抽取，见 extractAuxiliaryOverride）。 */

@@ -33,6 +33,10 @@
 			"label": "腾讯云 Coding Plan"
 		},
 		{
+			"value": "siliconflow",
+			"label": "硅基流动 SiliconFlow"
+		},
+		{
 			"value": "openai",
 			"label": "OpenAI Compatible"
 		}

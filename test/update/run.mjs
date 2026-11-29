@@ -141,6 +141,12 @@ const SPECS = [
 	"tencent-handler.spec.ts",
 	// KB 08 #272：辅助模型面板 provider 目录覆盖支持清单（新增 provider 漏补标签/模型表会红）
 	"aux-provider-catalog.spec.ts",
+	// KB 08 #280：审批卡片「解释」按钮（契约 + 接线；组件交互在 vitest）
+	"explain-approval.spec.ts",
+	// KB 08 #281：硅基流动 provider（请求侧判据 / 接线与归属注册 / handler 级行为）
+	"siliconflow-request.spec.ts",
+	"siliconflow-provider.spec.ts",
+	"siliconflow-handler.spec.ts",
 ]
 
 const aliasResolverPlugin = {

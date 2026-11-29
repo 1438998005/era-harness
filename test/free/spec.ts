@@ -120,9 +120,11 @@ beforeEach(() => {
 })
 
 // ---------------------------------------------------------------------------
-// KB 08 #267 定稿池序（2026-11-24，**单一常量表**）：本文件里任何顺序/位置断言都必须从它派生，
+// KB 08 #267 定稿池序（2026-11-24 重排；2026-11-28 复核修订 KB 08 #279，**单一常量表**）：
+// 本文件里任何顺序/位置断言都必须从它派生，
 // ⛔ 禁止再抄第二份顺序（§4.25 结构性要求）。合成分 = 外部强度×70% + 实弹×30%（无实弹用
-// 外部×风险系数），两条位置硬规则例外：32K 窗口两项排非失败组末尾、A 组未合格三项垫底。
+// 外部×风险系数），两条位置硬规则例外：32K 窗口两项排非失败组末尾、A 组未合格三项与回归
+// 待实弹的 Beam 垫底。
 // #241 的「前 14 项相对序不动 / NVIDIA 家族四项」约束随本轮全池重排废止（新证据推翻旧裁定）。
 // ---------------------------------------------------------------------------
 
@@ -135,7 +137,6 @@ const EXPECTED_POOL_ORDER = [
 	"nvidia/nemotron-3.5-super-vl:free",
 	"Qwen3.5-397B-A17B",
 	"qwen3.6-35b-a3b",
-	"dots-studio/dots-3-note-preview:free",
 	"baidu/ernie-5.5-flash-preview:free",
 	"particle-ai/particle-1:free",
 	"stealth/glyph-cluster",
@@ -154,12 +155,13 @@ const EXPECTED_POOL_ORDER = [
 	"Qwen3.5-9B",
 	"nvidia/nemotron-3.5-lightning:free",
 	LFM3_ID,
+	"reflection/beam-free", // 2026-11-28 回归（KB 08 #279），池尾垫底待实弹
 ] as const
 
 /**
  * 合成分表（**测试内唯一一份**，⛔ 不在别处再抄）：与 free-pools.ts 头注释的口径一致。
- * 只覆盖非失败组前 20 项；32K 链尾两项与 A 组垫底三项的分数不参与顺序断言（硬规则例外），
- * 逐模型外部证据与权重推导见 KB 07 §7.9 修订块。
+ * 只覆盖非失败组前 19 项；32K 链尾两项与 A 组垫底四项（含回归待实弹的 Beam）的分数不参与
+ * 顺序断言（硬规则例外），逐模型外部证据与权重推导见 KB 07 §7.9 修订块。
  */
 const BLENDED_SCORES: Record<string, number> = {
 	"DeepSeek-V4.1-Flash-1017": 95.0,
@@ -168,7 +170,6 @@ const BLENDED_SCORES: Record<string, number> = {
 	"nvidia/nemotron-3.5-super-vl:free": 79.5,
 	"Qwen3.5-397B-A17B": 78.1,
 	"qwen3.6-35b-a3b": 77.9,
-	"dots-studio/dots-3-note-preview:free": 76.0,
 	"baidu/ernie-5.5-flash-preview:free": 76.0,
 	"particle-ai/particle-1:free": 76.0,
 	"stealth/glyph-cluster": 75.0,
@@ -191,14 +192,16 @@ const expectedVisionOrder = (ids: readonly string[]) =>
 		.map((c) => c.id)
 
 // ---------------------------------------------------------------------------
-// 候选链组装（共 25 项；2026-11-24 全池重排并扩池 19 → 25，KB 08 #267：新增 9、移除 North Mini Code）
+// 候选链组装（共 25 项；2026-11-24 全池重排并扩池 17 → 25（KB 08 #267）；2026-11-28 复核：
+// 移除 Dots3-Note、Beam 1.0 回归池尾（KB 08 #279））
 // ---------------------------------------------------------------------------
 
 test("单一池：无 listing 时 25 个候选（全部精确 ID）且逐字等于定稿序", () => {
 	const chain = buildFreeCandidateChain({ hasImages: false })
 	assert.equal(chain.length, 25) // OVH 15 + Kilo 10（全部精确 ID，无 listingMatch 条目）
-	// 渠道分布：OVH 15 + Kilo 10；Zen 已移出池；Beam（#255）、Crouton Alpha（#256）、
-	// North Mini Code（#267，2026-11-23 listing 消失 + POST 404）均已移除
+	// 渠道分布：OVH 15 + Kilo 10；Zen 已移出池；Dots3-Note（#279，2026-11-28 listing 消失 + POST 404）、
+	// Crouton Alpha（#256）、North Mini Code（#267，2026-11-23 listing 消失 + POST 404）均已移除
+	// （Beam 1.0 曾于 #255 移除，2026-11-28 复核回归池尾）
 	assert.equal(chain.filter((c) => c.lane === "zen").length, 0)
 	assert.equal(chain.filter((c) => c.lane === "ovh").length, 15)
 	assert.equal(chain.filter((c) => c.lane === "kilo").length, 10)
@@ -216,8 +219,8 @@ test("#267 结构性：FREE_POOL 与单一常量表一致，非失败组合成�
 		EXPECTED_POOL_ORDER,
 	)
 	assert.equal(new Set(EXPECTED_POOL_ORDER).size, 25, "期望表自身不得有重复/漏项")
-	// 硬规则主断言：非失败组（前 20 项）合成分非递增（分数表 = 本文件唯一一份 BLENDED_SCORES）
-	const nonFailed = EXPECTED_POOL_ORDER.slice(0, 20)
+	// 硬规则主断言：非失败组（前 19 项）合成分非递增（分数表 = 本文件唯一一份 BLENDED_SCORES）
+	const nonFailed = EXPECTED_POOL_ORDER.slice(0, 19)
 	for (let i = 1; i < nonFailed.length; i++) {
 		const prev = BLENDED_SCORES[nonFailed[i - 1]]
 		const cur = BLENDED_SCORES[nonFailed[i]]
@@ -225,15 +228,16 @@ test("#267 结构性：FREE_POOL 与单一常量表一致，非失败组合成�
 		assert.ok(prev >= cur, `合成分必须非递增：#${i} ${nonFailed[i - 1]}(${prev}) → #${i + 1} ${nonFailed[i]}(${cur})`)
 	}
 	// 硬规则②：登记窗口 <64K 排非失败组末尾——qwen3-vl(32.3) / Qwen2.5-VL(27.2) 分数都高于
-	// #20 nemotron3-omni(24.7) 也不许插队（把这两个字面量写死，表错即红）
-	assert.equal(FREE_POOL[20].id, "qwen3-vl-30b-a3b")
-	assert.equal(FREE_POOL[21].id, "Qwen2.5-VL-72B-Instruct")
+	// #19 nemotron3-omni(24.7) 也不许插队（把这两个字面量写死，表错即红）
+	assert.equal(FREE_POOL[19].id, "qwen3-vl-30b-a3b")
+	assert.equal(FREE_POOL[20].id, "Qwen2.5-VL-72B-Instruct")
 	assert.ok(BLENDED_SCORES["qwen3-vl-30b-a3b"] === undefined, "32K 链尾项不进分数表（不参与顺序断言）")
-	assert.ok(32.3 > 24.7 && 27.2 > 24.7, "链尾两项分数确实高于 #20：若不成立说明本规则已无意义")
-	// 硬规则①：A 组未合格三项垫底（v4.1：Qwen3.5-9B A1=9、Lightning A2=0、LFM3 A=9）
+	assert.ok(32.3 > 24.7 && 27.2 > 24.7, "链尾两项分数确实高于 #19：若不成立说明本规则已无意义")
+	// 硬规则①：A 组未合格三项 + 回归待实弹的 Beam 垫底（v4.1：Qwen3.5-9B A1=9、Lightning A2=0、
+	// LFM3 A=9；Beam 2026-11-28 listing 回归 + POST 200 后按用户裁定重回池尾，KB 08 #279）
 	assert.deepEqual(
-		FREE_POOL.slice(22).map((c) => c.id),
-		["Qwen3.5-9B", "nvidia/nemotron-3.5-lightning:free", LFM3_ID],
+		FREE_POOL.slice(21).map((c) => c.id),
+		["Qwen3.5-9B", "nvidia/nemotron-3.5-lightning:free", LFM3_ID, "reflection/beam-free"],
 	)
 })
 
@@ -264,9 +268,10 @@ test("#267 元测试：池首窗口与设置页同源，带图链不单独定序
 	assert.equal(pools.includes("visionOrder"), false, "不得新增带图链专属顺序")
 })
 
-// 防同类回归（KB 08 #229）：2026-11-04 深夜全渠道存活复核的 7 个死项（含 11-11 增补的 Beam，KB 08 #255）、付费行与 2 个虚拟路由器，
+// 防同类回归（KB 08 #229）：2026-11-04 深夜全渠道存活复核的 7 个死项、付费行与 2 个虚拟路由器，
 // 任何一个重新出现在 FREE_POOL 都应让本测试变红。清单判据见 KB 07 §7.8/§7.9。
-// 2026-11-11 增补：Beam 1.0 渠道下线（KB 08 #255）。
+// 2026-11-11 增补：Beam 1.0 渠道下线（KB 08 #255）；2026-11-28 复核：Beam listing 回归 + POST 200，
+// 按用户裁定出清本清单、重回池尾垫底（KB 08 #279）——「回归待实弹」≠死项。
 // 2026-11-13 增补：Crouton Alpha 从 Kilo listing 消失（KB 08 #256，登记时实测复核 382 项中缺失）。
 // 2026-11-24 增补：North Mini Code 从 Kilo listing 消失（KB 08 #266，listing 缺行 + POST 404）；
 //   recursive/flint-v1.0:free 移出死项清单——它在 2026-11-23 listing 回归且 POST 200，本轮入池（#267）。
@@ -274,9 +279,9 @@ test("存活复核回归：死项、付费行与 2 个虚拟路由器 ID 均不�
 	const ids = FREE_POOL.map((c) => c.id)
 	const dead = [
 		"thinkingmachines/inkling:free", // Kilo 免费行整行消失（仅剩付费行）
-		"reflection/beam-free", // 2026-11-11 渠道下线（KB 08 #255）：v1.4 三次实弹 44 轮全无有效响应
 		"stealth/crouton-alpha", // 2026-11-13 渠道下线（KB 08 #256）：Kilo listing 382 项中缺失
 		"cohere/north-mini-code:free", // 2026-11-24 增补（KB 08 #266）：listing 缺行 + POST 404
+		"dots-studio/dots-3-note-preview:free", // 2026-11-28 增补（KB 08 #279）：两源 listing 缺行 + POST 404
 		"xingchen-agi/xing4.0-29b-a4b:free",
 		"google/gemma-4-31b-it:free",
 		"liquid/lfm-2.5-2.6b:free",
@@ -334,15 +339,15 @@ test("#254 generic variant：原生开关打开才产出 tools（含 search_file
 })
 
 test("单一池：listing 行元数据覆盖静态表（exact-ID 解析）", () => {
-	// 只给 dots 一行（其余 Kilo 条目不在清单 → 门控剔除），窗口/上限/vision 均以 listing 为准
-	const rows = [{ id: "dots-studio/dots-3-note-preview:free", contextWindow: 999_000, maxOutput: 8_192, vision: false }]
+	// 只给 Super VL 一行（其余 Kilo 条目不在清单 → 门控剔除），窗口/上限/vision 均以 listing 为准
+	const rows = [{ id: "nvidia/nemotron-3.5-super-vl:free", contextWindow: 999_000, maxOutput: 8_192, vision: false }]
 	const chain = buildFreeCandidateChain({ hasImages: false, kiloFreeRows: rows })
 	assert.equal(chain.length, 16) // 15 OVH + 1 Kilo（其余 9 个 Kilo 条目不在清单 → 门控剔除）
-	const dots = chain.find((candidate) => candidate.id === "dots-studio/dots-3-note-preview:free")
-	assert.ok(dots, "dots 条目应被 listing 解析出来")
-	assert.equal(dots?.contextWindow, 999_000)
-	assert.equal(dots?.maxOutput, 8_192)
-	assert.equal(dots?.vision, false)
+	const superVl = chain.find((candidate) => candidate.id === "nvidia/nemotron-3.5-super-vl:free")
+	assert.ok(superVl, "Super VL 条目应被 listing 解析出来")
+	assert.equal(superVl?.contextWindow, 999_000)
+	assert.equal(superVl?.maxOutput, 8_192)
+	assert.equal(superVl?.vision, false)
 })
 
 test("代理标记：原需代理候选（Muse Spark 1.3/1.2、Cat Jam）随 Zen 移出池，当前池内无 needsProxy", () => {
@@ -388,10 +393,9 @@ test("上下文窗口：OVH 端点 / Kilo 静态实证表的权威值", () => {
 	assert.equal(byId("qwen3-vl-30b-a3b")?.contextWindow, 32_768)
 	assert.equal(byId("qwen3-vl-30b-a3b")?.maxOutput, 16_384)
 	assert.equal(byId("Qwen2.5-VL-72B-Instruct")?.contextWindow, 32_768)
-	// Kilo 侧以静态实证表为准（2026-11-24 listing 复核）
+	// Kilo 侧以静态实证表为准（2026-11-24 listing 复核；2026-11-28 复核增补 Beam、移除 Dots3）
 	assert.equal(byId("nvidia/nemotron-3.5-super-vl:free")?.contextWindow, 1_000_000)
 	assert.equal(byId("stealth/glyph-cluster")?.contextWindow, 256_000)
-	assert.equal(byId("dots-studio/dots-3-note-preview:free")?.contextWindow, 512_000)
 	assert.equal(byId("nvidia/nemotron-3.5-lightning:free")?.contextWindow, 1_000_000)
 	assert.equal(byId("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free")?.contextWindow, 256_000)
 	// 2026-11-08 新增行：262144/8192、纯文本（listing input_modalities 仅 text）
@@ -405,9 +409,13 @@ test("上下文窗口：OVH 端点 / Kilo 静态实证表的权威值", () => {
 	assert.equal(byId("baidu/ernie-5.5-flash-preview:free")?.contextWindow, 1_024_000)
 	assert.equal(byId("baidu/ernie-5.5-flash-preview:free")?.maxOutput, 921_600)
 	assert.equal(byId("particle-ai/particle-1:free")?.contextWindow, 1_048_576)
-	assert.equal(byId("particle-ai/particle-1:free")?.maxOutput, 131_072)
+	assert.equal(byId("particle-ai/particle-1:free")?.maxOutput, 943_718) // 2026-11-28 两源 listing 同步（原 131_072）
 	assert.equal(byId("recursive/flint-v1.0:free")?.contextWindow, 262_144)
 	assert.equal(byId("recursive/flint-v1.0:free")?.maxOutput, 235_929)
+	// #279 回归行（2026-11-28 listing 复核，元数据与移除前一致）
+	assert.equal(byId("reflection/beam-free")?.contextWindow, 1_048_576)
+	assert.equal(byId("reflection/beam-free")?.maxOutput, 131_072)
+	assert.equal(byId("reflection/beam-free")?.vision, false, "listing 仅 text")
 	// #267 vision 判据：Kilo 按 listing 模态；OVH 带图探针未通过前不声明
 	assert.equal(byId("particle-ai/particle-1:free")?.vision, true, "Kilo listing text+image → 声明")
 	assert.equal(byId("baidu/ernie-5.5-flash-preview:free")?.vision, false, "listing 仅 text")
@@ -416,9 +424,9 @@ test("上下文窗口：OVH 端点 / Kilo 静态实证表的权威值", () => {
 	assert.equal(byId("qwen3-vl-30b-a3b")?.vision, false, "OVH 带图探针未完成，未验证不声明")
 })
 
-test("带图链只含 vision 候选，首位 Super VL（#267 池序 #4，由 filter(vision) 自然得出）", () => {
+test("带图链只含 vision 候选，首位 Super VL（池序 #4，由 filter(vision) 自然得出）", () => {
 	const chain = buildFreeCandidateChain({ hasImages: true })
-	assert.equal(chain.length, 5, "池内 vision 候选恰好 5 个：SuperVL / Dots3 / Particle-1 / NanoOmni / Qwen2.5-VL")
+	assert.equal(chain.length, 4, "池内 vision 候选恰好 4 个：SuperVL / Particle-1 / NanoOmni / Qwen2.5-VL（#279 移除 Dots3 后）")
 	assert.ok(chain.every((candidate) => candidate.vision))
 	assert.ok(!chain.some((candidate) => candidate.id === "gpt-oss-120b"), "纯文本候选应被过滤")
 	// 期望顺序从单一常量表派生，而不是再抄一份 vision 名单
@@ -431,8 +439,8 @@ test("带图链只含 vision 候选，首位 Super VL（#267 池序 #4，由 fil
 		"nvidia/nemotron-3.5-super-vl:free",
 		"Super VL 按池序 #4 成为带图链首位（#241 隔离已被 v4.x 复测推翻）",
 	)
-	assert.equal(chain[4].id, "Qwen2.5-VL-72B-Instruct", "带图链末位 = Qwen2.5-VL")
-	// Glyph/Lightning 免费行仅 text → 不在带图链（Beam #255 / Crouton Alpha #256 已下线移除）
+	assert.equal(chain[3].id, "Qwen2.5-VL-72B-Instruct", "带图链末位 = Qwen2.5-VL")
+	// Glyph/Lightning/Beam 免费行仅 text → 不在带图链（Crouton Alpha #256 / Dots3-Note #279 已下线移除）
 	assert.ok(!chain.some((candidate) => candidate.id === "stealth/glyph-cluster"), "Glyph 仅 text 不应进带图链")
 	assert.ok(!chain.some((candidate) => candidate.id === "nvidia/nemotron-3.5-lightning:free"), "Lightning 仅 text 不应进带图链")
 	assert.ok(!chain.some((candidate) => candidate.id === "baidu/ernie-5.5-flash-preview:free"), "ERNIE 仅 text 不应进带图链")
@@ -458,7 +466,7 @@ test("隐私开关：excludeCollecting 剔除收集渠道（Kilo），仅剩 OVH
 		"链上应只剩 OVH 候选",
 	)
 	// 即使 listing 给了 Kilo 免费行，收集渠道也必须被剔除（隐私开关先于 listing 门控）
-	const rows = [{ id: "dots-studio/dots-3-note-preview:free", contextWindow: 512_000, maxOutput: 460_800, vision: true }]
+	const rows = [{ id: "nvidia/nemotron-3.5-super-vl:free", contextWindow: 1_000_000, maxOutput: 131_072, vision: true }]
 	const chainWithRows = buildFreeCandidateChain({ hasImages: false, kiloFreeRows: rows, excludeCollecting: true })
 	assert.ok(!chainWithRows.some((candidate) => candidate.lane === "kilo"))
 	// OVH 内部顺序保持池序：池首 DeepSeek → … → Qwen2.5-VL（#13）→ Qwen3.5-9B（A 组垫底，末位）
@@ -479,7 +487,7 @@ test("Kilo listing 拉取失败时只放行已实证精确 ID 的条目", () => 
 	assert.equal(
 		kilo.length,
 		10,
-		"10 个已实证 Kilo 条目应全部放行（池内已无待解析条目；Beam #255 / Crouton Alpha #256 / North Mini Code #266 已下线移除）",
+		"10 个已实证 Kilo 条目应全部放行（池内已无待解析条目；Dots3-Note #279 / Crouton Alpha #256 / North Mini Code #266 已下线移除）",
 	)
 })
 
@@ -666,13 +674,13 @@ test("已吐内容后失败：报错而不是拼上另一个模型的开头", as
 	assert.deepEqual(callsOf(ovh).chat, ["DeepSeek-V4.1-Flash-1017"], "不能换模型接着写（会拼成两段回复）")
 })
 
-test("带图请求：listing 只给 dots 行时落 dots（其余 Kilo vision 不在清单 → 门控剔除，dots 仍是链首 vision）", async () => {
+test("带图请求：listing 只给 Super VL 行时落 Super VL（其余 Kilo vision 不在清单 → 门控剔除，SuperVL 仍是链首 vision）", async () => {
 	const ovh = fakeClient({ chat: () => apiError(429, "rate limit") })
 	const kilo = fakeClient({ chat: () => textStream("OK") })
 	const handler = new FreeModelHandler({
 		ovhClient: ovh,
 		kiloClient: kilo,
-		kiloFreeRows: [{ id: "dots-studio/dots-3-note-preview:free", contextWindow: 512_000, maxOutput: 460_800, vision: true }],
+		kiloFreeRows: [{ id: "nvidia/nemotron-3.5-super-vl:free", contextWindow: 1_000_000, maxOutput: 131_072, vision: true }],
 	})
 	const imageMessages = [
 		{
@@ -692,10 +700,10 @@ test("带图请求：listing 只给 dots 行时落 dots（其余 Kilo vision 不
 	}
 
 	assert.equal(chunks.join(""), "OK")
-	assert.equal(handler.getModel().id, "dots-studio/dots-3-note-preview:free")
-	// vision 链顺序（该 listing 下）：dots-3-note（#267 池位 #7）→ Qwen2.5-VL 等（OVH 侧 vision）；dots 命中即返回
-	assert.deepEqual(callsOf(kilo).chat, ["dots-studio/dots-3-note-preview:free"])
-	assert.equal(callsOf(ovh).chat, undefined, "dots 先命中，OVH 不应被调")
+	assert.equal(handler.getModel().id, "nvidia/nemotron-3.5-super-vl:free")
+	// vision 链顺序（该 listing 下）：SuperVL（池位 #4）→ Qwen2.5-VL 等（OVH 侧 vision）；SuperVL 命中即返回
+	assert.deepEqual(callsOf(kilo).chat, ["nvidia/nemotron-3.5-super-vl:free"])
+	assert.equal(callsOf(ovh).chat, undefined, "SuperVL 先命中，OVH 不应被调")
 })
 
 // ---------------------------------------------------------------------------
@@ -1320,16 +1328,12 @@ test("审查结构性：双语文案须说明请求仍经 Kilo 网关并含冲�
 // ---------------------------------------------------------------------------
 
 /**
- * OpenRouter 独有免费 ID（快照里有、FREE_POOL 不收）：2026-11-24 复核后剩 3 个。
- * Gemma 4 两项沿用「合成基准系统性高估 Gemma 系编码」裁定不入池；Ling 3.2 Flash 零外部证据
- * 且探针连续 429（KB 08 #267 不加清单）。flint-v1.0 / ernie / particle-1 本轮已入 FREE_POOL，
- * 不再是「独有」。
+ * OpenRouter 独有免费 ID（快照里有、FREE_POOL 不收）：2026-11-28 复核后剩 2 个。
+ * Gemma 4 两项沿用「合成基准系统性高估 Gemma 系编码」裁定不入池。flint-v1.0 / ernie /
+ * particle-1 已入 FREE_POOL，不再是「独有」；ling-3.2-flash 于 2026-11-28 从官方免费清单
+ * 消失（快照同步移除，KB 08 #279）。
  */
-const OPENROUTER_EXCLUSIVE_IDS = [
-	"google/gemma-4-26b-a4b-it:free",
-	"google/gemma-4-31b-it:free",
-	"inclusionai/ling-3.2-flash:free",
-]
+const OPENROUTER_EXCLUSIVE_IDS = ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free"]
 
 test("OpenRouter 清单解析：只收 :free 变体、映射窗口与视觉、按 id 稳定排序", () => {
 	const rows = parseOpenRouterFreeModels({
@@ -1400,9 +1404,9 @@ test("OpenRouter 清单解析：去重、非对象 payload 一律空数组", () 
 	assert.equal(parseOpenRouterFreeModels({ data: [{ id: "dup:free" }, { id: "dup:free" }] }).length, 1)
 })
 
-test("OpenRouter 清单快照：12 项实测（2026-11-24 刷新）、含 3 个独有 ID、⛔ 不污染 FREE_POOL", () => {
+test("OpenRouter 清单快照：10 项实测（2026-11-28 刷新）、含 2 个独有 ID、⛔ 不污染 FREE_POOL", () => {
 	const ids = OPENROUTER_FREE_MODELS_SNAPSHOT.map((model) => model.id)
-	assert.equal(OPENROUTER_FREE_MODELS_SNAPSHOT.length, 12)
+	assert.equal(OPENROUTER_FREE_MODELS_SNAPSHOT.length, 10)
 	assert.equal(new Set(ids).size, ids.length, "快照不得重复")
 	assert.ok(ids.every((id) => id.endsWith(":free")))
 	assert.ok(!ids.includes(OPENROUTER_FREE_ROUTER_ID))
@@ -1411,6 +1415,9 @@ test("OpenRouter 清单快照：12 项实测（2026-11-24 刷新）、含 3 个�
 	assert.ok(!ids.includes("cohere/north-mini-code:free"), "已从官方清单消失的条目不得留在快照")
 	assert.ok(!ids.includes("xingchen-agi/xing4.0-29b-a4b:free"))
 	assert.ok(!ids.includes("liquid/lfm-2.5-2.6b:free"))
+	// 2026-11-28 快照刷新（KB 08 #279）：dots-3-note / ling-3.2-flash 已从官方免费清单消失（无新增顶替）
+	assert.ok(!ids.includes("dots-studio/dots-3-note-preview:free"), "已从官方清单消失的条目不得留在快照")
+	assert.ok(!ids.includes("inclusionai/ling-3.2-flash:free"))
 	for (const id of OPENROUTER_EXCLUSIVE_IDS) {
 		assert.ok(ids.includes(id), `快照应含独有免费 ID：${id}`)
 		assert.ok(!FREE_POOL.some((candidate) => candidate.id === id), `独有 ID 不得进 FREE_POOL：${id}`)

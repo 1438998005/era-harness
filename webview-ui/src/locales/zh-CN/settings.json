@@ -515,6 +515,28 @@
 			"reasoningDescription": "官方档位 reasoning_effort：low / medium / high（hy4-flash、hy4、hy3 的官方默认档为 high）；「关闭」发送 thinking:{type:\"disabled\"}。只有混元系（hy3 / hy4 / hy4-flash）读取该设置，未设置档位时不发送该参数、由官方按默认 high 执行；DeepSeek、GLM、Kimi 等第三方模型走各自官方默认，插件不发明知参数。混元系会按官方要求附带 preserved_thinking（本插件的工具定义写在系统提示里，需要手动开启保留式思考）。",
 			"priceNote": "价格为官方按量计费单价（元 / 百万 tokens）：输入分缓存命中 / 未命中两档。DeepSeek 系按峰谷计价：工作日 9:00–12:00、14:00–18:00（北京时间）整单 ×2，其余时段闲时价。"
 		},
+		"siliconflow": {
+			"lineLabel": "入口",
+			"lineChina": "国内站（api.siliconflow.cn）",
+			"lineIntl": "国际站（api.siliconflow.com）",
+			"lineHint": "国内站与国际站是两套独立控制台、各自建钥；换站必须换 Key（下方控制台按钮跟随入口）。邀请链接与二维码只在入口=国内站时显示。",
+			"consoleButton": "打开控制台建钥",
+			"docsButton": "打开文档",
+			"syncOk": "已同步 {{count}} 个模型",
+			"syncFail": "同步失败（填好密钥后自动重试）",
+			"syncIdle": "填入密钥后自动同步模型清单",
+			"refresh": "刷新",
+			"refreshing": "同步中…",
+			"unknownModel": "当前模型不在内置清单里（在线同步的新模型）：价格按未知模型处理（不估费），请求参数按保守默认。",
+			"priceNote": "价格按官方标准价静态估算（元/百万 tokens）：输入 = 缓存命中–未命中两档，输出单列；DeepSeek 两款每天 2–8 点（北京时间）谷段约半价，此处与成本显示均按标准价计（宁可多算不算少算）。max_tokens 按官方建议预留 10k 缓冲自动夹紧。",
+			"inviteTitle": "注册邀请（推荐官计划，至 2026-12-31）",
+			"inviteHint": "用下面的链接注册并实名认证后，你和邀请人各得 16 元通用代金券（活动国内站专属、代金券有效期 180 天）。注册页如要求填写邀请码，可用下方邀请码。",
+			"inviteLinkButton": "用邀请链接注册",
+			"inviteCodeLabel": "邀请码",
+			"inviteCopyCode": "复制邀请码",
+			"qrToggleHint": "点击放大/缩小二维码",
+			"qrHint": "扫码注册时填写邀请码 WhUsC4yx；二维码点击可在两档大小间切换。"
+		},
 		"tencentCodingPlan": {
 			"name": "腾讯云 Coding Plan",
 			"apiKeyLabel": "Coding Plan 专属 API Key（sk-sp-）",

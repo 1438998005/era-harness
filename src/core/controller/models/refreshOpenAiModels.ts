@@ -28,7 +28,10 @@ export async function refreshOpenAiModels(_controller: Controller, request: Open
 			config["headers"] = { Authorization: `Bearer ${request.apiKey}` }
 		}
 
-		const response = await axios.get(`${request.baseUrl}/models`, {
+		// subType 非空时按供应商的类型参数过滤（如硅基流动 sub_type=chat 只取对话模型，08 #282）；
+		// 其余调用方不传该字段，URL 与旧行为一致
+		const subTypeQuery = request.subType ? `?sub_type=${encodeURIComponent(request.subType)}` : ""
+		const response = await axios.get(`${request.baseUrl}/models${subTypeQuery}`, {
 			...config,
 			...getAxiosSettings(),
 		})
