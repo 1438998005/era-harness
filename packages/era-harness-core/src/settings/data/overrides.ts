@@ -195,4 +195,5 @@ export const UNCOVERED_SETTINGS: Record<string, string> = {
   onboarding_models: '引导页用的模型清单缓存，不是使用者设置',
   oca_reasoning_effort: 'OCA 供应商专用推理强度，v1 不收录',
   opt_out_of_remote_config: '退出远端配置，文案内联在设置页 JSX，v1 不收录',
+  ai_approval_toggled: 'AI 审批开关（实验性，08 #289），文案内联在聊天审批弹窗 AutoApproveModal 的 JSX 里，v1 不收录',
 };

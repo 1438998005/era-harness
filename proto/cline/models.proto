@@ -731,6 +731,13 @@ message ModelsApiConfiguration {
   optional string siliconflow_api_line = 286;
   optional OpenRouterModelInfo plan_mode_siliconflow_model_info = 287;
   optional OpenRouterModelInfo act_mode_siliconflow_model_info = 288;
+  // era harness（2026-12-07，KB 08 #288）：MiniMax（OpenAI 兼容；国内 api.minimax.cn / 国际 api.minimax.io）。
+  // 复用上游基线残留字段号：Secrets minimax_api_key = 38、ModelsApiOptions minimax_api_line = 41、
+  // 本消息 minimax_api_key = 78 / minimax_api_line = 79（37 / 40/41 / 77-79 号段均不改不复用）。
+  // 思维强度官方取值 low|medium|high|xhigh|max（none 400，不发即默认 max）。
+  optional string minimax_reasoning_effort = 289;
+  optional OpenRouterModelInfo plan_mode_minimax_model_info = 290;
+  optional OpenRouterModelInfo act_mode_minimax_model_info = 291;
   optional string deep_seek_reasoning_effort = 270;
   optional string mimo_reasoning_effort = 271;
   optional string bigmodel_reasoning_effort = 272;

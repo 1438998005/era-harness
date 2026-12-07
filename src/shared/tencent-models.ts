@@ -7,12 +7,13 @@ import type { ModelInfo } from "./api"
  * 本批（KB 08 #270）一次性加 16 个模型 + Coding Plan 档，继续塞会把「归属注册」与
  * 「模型数据」搅在一起；这里只放数据，api.ts 保留归属注册与 re-export。
  *
- * 事实来源（官方文档，2026-11-24 逐页核对 cloud.tencent.com/document/product/1823）：
+ * 事实来源（官方文档，2026-11-24 逐页核对 cloud.tencent.com/document/product/1823；
+ * 2026-12-07 增补三款新模型并订正折扣注释）：
  * - 模型列表 /130051：上下文窗口、最大输入、最大输出、深度思考、视觉能力逐行核对；
  * - 模型价格 /130054（2026-11-23 核对）：元/百万 tokens；DeepSeek 系按峰谷双价
  *   （工作日 9:00–12:00、14:00–18:00 北京时间 ×2），其余单价；
- * - hy4-flash / hy4 现价含限时折扣（分别至 2026-11-30 / 2026-12-31 到期，到期后以官方页为准，
- *   实测对账时复核，见知识库 28）。
+ * - hy4-flash 的 5 折限时折扣已于 2026-11-30 到期（本表登记价即原价，无需再改）；
+ *   hy4 的 5 折至 2026-12-31 到期，实测对账时复核，见知识库 28。
  * - 不收录：hy4-preview（官方公告 2026-12-07 下线）、hy-mt2-*（翻译）、hy-role*（角色扮演）、
  *   旧代 / 重复端点（glm-5.2、kimi-k2.6 / k2.8-preview / k3.1-pro-highspeed、
  *   deepseek-v4-flash-0731、deepseek-v4.1-flash 无日期版、-0813/-202606 日期版）。
@@ -36,7 +37,7 @@ const hy4FlashBase: ModelInfo = {
 	// 官方模型列表：深度思考（保留式思考）
 	supportsReasoning: true,
 	inputPrice: 0,
-	cacheReadsPrice: 0.02, // 输入（缓存命中），元/百万 tokens（现价含 5 折，至 2026-11-30）
+	cacheReadsPrice: 0.02, // 输入（缓存命中），元/百万 tokens（5 折限时折扣 2026-11-30 已到期，此为原价）
 	cacheWritesPrice: 0.5, // 输入（缓存未命中）
 	outputPrice: 2,
 }
@@ -138,6 +139,21 @@ export const tencentTokenhubModels = {
 		cacheWritesPrice: 2,
 		outputPrice: 7,
 	},
+	"glm-5.4": {
+		// 2026-12-07 核对（官方模型列表 + 智谱迁移页）：1M 窗口 / 128K 输出 / 多模态。
+		// 第三方模型不发思考参数（tencentThinkingParam 按 isHunyuanModelId 门控），
+		// 智谱侧的「5.4 强制思考」约定由 bigmodel provider 处理，这里交给官方默认。
+		name: "GLM-5.4",
+		maxTokens: 131_072,
+		contextWindow: 1_048_576,
+		supportsImages: true,
+		supportsPromptCache: true,
+		supportsReasoning: true,
+		inputPrice: 0,
+		cacheReadsPrice: 2,
+		cacheWritesPrice: 8,
+		outputPrice: 28,
+	},
 	"kimi-k3.1-pro": {
 		name: "Kimi K3.1 Pro（TokenHub）",
 		maxTokens: 1_048_576,
@@ -186,6 +202,20 @@ export const tencentTokenhubModels = {
 		cacheWritesPrice: 1,
 		outputPrice: 4,
 	},
+	"minimax-m4": {
+		// 2026-12-07 核对（官方价格页）：1M 窗口 / 256K 输出，0.3 / 5 / 20。
+		// 视觉能力官方模型列表页未逐项核对到 → 保守 false（同 M3.1-Flash 上架时的先核对后声明口径）。
+		name: "MiniMax M4",
+		maxTokens: 262_144,
+		contextWindow: 1_048_576,
+		supportsImages: false,
+		supportsPromptCache: true,
+		supportsReasoning: true,
+		inputPrice: 0,
+		cacheReadsPrice: 0.3,
+		cacheWritesPrice: 5,
+		outputPrice: 20,
+	},
 	"mimo-v2.6-pro": {
 		name: "MiMo V2.6 Pro（TokenHub）",
 		maxTokens: 131_072,
@@ -219,6 +249,20 @@ export const tencentTokenhubModels = {
 		supportsReasoning: true,
 		inputPrice: 0,
 		cacheReadsPrice: 0.35,
+		cacheWritesPrice: 7,
+		outputPrice: 20,
+	},
+	"step-5": {
+		// 2026-12-07 核对（官方价格页）：1M 窗口 / 64K 输出，0.7 / 7 / 20；preview 款保留。
+		// 能力位同 step-5-preview（同系模型，视觉位沿袭 11-24 对 preview 的核对）。
+		name: "Step 5",
+		maxTokens: 65_536,
+		contextWindow: 1_048_576,
+		supportsImages: true,
+		supportsPromptCache: true,
+		supportsReasoning: true,
+		inputPrice: 0,
+		cacheReadsPrice: 0.7,
 		cacheWritesPrice: 7,
 		outputPrice: 20,
 	},
@@ -269,8 +313,11 @@ export function getTencentTokenhubModelInfo(modelId: string, modelInfo?: ModelIn
 /**
  * Coding Plan 唯一官方推荐 model 参数值：Auto（动态模型库，算法自动匹配，
  * 「通过配置 Model Name，切换模型」）。官方未公布窗口/输出上限 → 保守登记。
- * 套餐以请求次数计费（Lite 约 1,200 次/5h、9,000 次/周、18,000 次/月；Pro 约 6 倍），
+ * 套餐以请求次数计费（Lite 约 1,200 次/5h、9,000 次/周、18,000 次/月；
+ * Pro 约 6,000 次/5h——官方套餐页 2026-12-07 核对），
  * 「暂不支持多模态能力」（官方概述原文）。
+ * 另：官方现已提供 Anthropic 兼容端点 `https://api.lkeap.cloud.tencent.com/coding/anthropic`
+ * （供 Claude Code 系客户端接入；本插件走 OpenAI 兼容协议，不使用该端点，仅记档）。
  */
 export const tencentCodingPlanModels = {
 	"tc-code-latest": {

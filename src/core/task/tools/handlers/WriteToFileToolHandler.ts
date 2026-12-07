@@ -26,6 +26,7 @@ import type { ToolValidator } from "../ToolValidator"
 import type { TaskConfig } from "../types/TaskConfig"
 import type { StronglyTypedUIHelpers } from "../types/UIHelpers"
 import { captureAccepted, captureRejected, getModelInfo } from "../utils/AiOutputTelemetry"
+import { announceAiApprovalReferral, requestAiApproval, withAiApprovalLock } from "../utils/aiApproval"
 import { applyModelContentFixes } from "../utils/ModelContentProcessor"
 import { ToolResultUtils } from "../utils/ToolResultUtils"
 
@@ -312,7 +313,23 @@ export class WriteToFileToolHandler implements IFullyManagedTool {
 				// : undefined,
 			} satisfies ClineSayTool)
 
-			if (await config.callbacks.shouldAutoApproveToolWithPath(block.name, relPath)) {
+			// 08 #289：AI 审批——已勾的自动批准照旧直通（不花审查费）；未勾时送审。
+			// 跨身份范围的写入是硬人工闸：不送审，直接走下方人工分支。审查与转人工播报
+			// 在每任务锁内、先于 ask 完成（say 先于 ask，KB 12 §12.37 安全侧）。
+			const pathAutoApproved = await config.callbacks.shouldAutoApproveToolWithPath(block.name, relPath)
+			const aiVerdict = pathAutoApproved
+				? undefined
+				: await withAiApprovalLock(config, async () => {
+						const verdict = (await config.autoApprover.isWriteWithinScope(relPath))
+							? await requestAiApproval(config, "tool", completeMessage)
+							: undefined
+						if (verdict === "deny" || verdict === "failed") {
+							// #293：先摘半截编辑卡再播报（本 handler 的 partial ask 卡型是 "tool"）
+							await announceAiApprovalReferral(config, verdict, "tool")
+						}
+						return verdict
+					})
+			if (pathAutoApproved || aiVerdict === "allow") {
 				// Auto-approval flow
 				await config.callbacks.removeLastPartialMessageIfExistsWithType("ask", "tool")
 				await config.callbacks.say("tool", completeMessage, undefined, undefined, false)

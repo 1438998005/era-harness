@@ -157,6 +157,10 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		// 硅基流动（2026-11-28，KB 08 #281）：与 moonshot/tencent 同构的 Key + 入口 + plan/act ModelInfo
 		siliconflowApiKey: config.siliconflowApiKey,
 		siliconflowApiLine: config.siliconflowApiLine,
+		// MiniMax（2026-12-07，KB 08 #288）：同构三件套（Key 复用残留槽位）
+		minimaxApiKey: config.minimaxApiKey,
+		minimaxApiLine: config.minimaxApiLine,
+		minimaxReasoningEffort: config.minimaxReasoningEffort,
 		// 「提示词增强 / 子代理」独立模型配置（跨厂商时的独立凭证与模型三元组）
 		enhanceApiProvider: config.enhanceApiProvider ? convertApiProviderToProto(config.enhanceApiProvider) : undefined,
 		enhanceApiKey: config.enhanceApiKey,
@@ -196,6 +200,7 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		planModeTencentTokenhubModelInfo: convertModelInfoToProtoOpenRouter(config.planModeTencentTokenhubModelInfo),
 		planModeTencentCodingPlanModelInfo: convertModelInfoToProtoOpenRouter(config.planModeTencentCodingPlanModelInfo),
 		planModeSiliconflowModelInfo: convertModelInfoToProtoOpenRouter(config.planModeSiliconflowModelInfo),
+		planModeMinimaxModelInfo: convertModelInfoToProtoOpenRouter(config.planModeMinimaxModelInfo),
 		planModeProviderModelIds: config.planModeProviderModelIds ?? {},
 
 		// Act mode configurations
@@ -212,6 +217,7 @@ export function convertApiConfigurationToProto(config: ApiConfiguration): ProtoA
 		actModeTencentTokenhubModelInfo: convertModelInfoToProtoOpenRouter(config.actModeTencentTokenhubModelInfo),
 		actModeTencentCodingPlanModelInfo: convertModelInfoToProtoOpenRouter(config.actModeTencentCodingPlanModelInfo),
 		actModeSiliconflowModelInfo: convertModelInfoToProtoOpenRouter(config.actModeSiliconflowModelInfo),
+		actModeMinimaxModelInfo: convertModelInfoToProtoOpenRouter(config.actModeMinimaxModelInfo),
 		actModeProviderModelIds: config.actModeProviderModelIds ?? {},
 	}
 }
@@ -237,6 +243,9 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		tencentCodingPlanApiKey: protoConfig.tencentCodingPlanApiKey,
 		siliconflowApiKey: protoConfig.siliconflowApiKey,
 		siliconflowApiLine: protoConfig.siliconflowApiLine,
+		minimaxApiKey: protoConfig.minimaxApiKey,
+		minimaxApiLine: protoConfig.minimaxApiLine,
+		minimaxReasoningEffort: protoConfig.minimaxReasoningEffort,
 		// 「提示词增强 / 子代理」独立模型配置（与 convertApiConfigurationToProto 一一对应）
 		enhanceApiProvider:
 			protoConfig.enhanceApiProvider !== undefined ? convertProtoToApiProvider(protoConfig.enhanceApiProvider) : undefined,
@@ -282,6 +291,7 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		planModeTencentTokenhubModelInfo: convertProtoToModelInfo(protoConfig.planModeTencentTokenhubModelInfo),
 		planModeTencentCodingPlanModelInfo: convertProtoToModelInfo(protoConfig.planModeTencentCodingPlanModelInfo),
 		planModeSiliconflowModelInfo: convertProtoToModelInfo(protoConfig.planModeSiliconflowModelInfo),
+		planModeMinimaxModelInfo: convertProtoToModelInfo(protoConfig.planModeMinimaxModelInfo),
 		planModeProviderModelIds: protoConfig.planModeProviderModelIds ?? {},
 
 		// Act mode configurations
@@ -299,6 +309,7 @@ export function convertProtoToApiConfiguration(protoConfig: ProtoApiConfiguratio
 		actModeTencentTokenhubModelInfo: convertProtoToModelInfo(protoConfig.actModeTencentTokenhubModelInfo),
 		actModeTencentCodingPlanModelInfo: convertProtoToModelInfo(protoConfig.actModeTencentCodingPlanModelInfo),
 		actModeSiliconflowModelInfo: convertProtoToModelInfo(protoConfig.actModeSiliconflowModelInfo),
+		actModeMinimaxModelInfo: convertProtoToModelInfo(protoConfig.actModeMinimaxModelInfo),
 		actModeProviderModelIds: protoConfig.actModeProviderModelIds ?? {},
 	}
 }

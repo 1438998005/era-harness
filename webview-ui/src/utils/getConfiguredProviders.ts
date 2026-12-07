@@ -61,6 +61,11 @@ export function getConfiguredProviders(
 		configured.push("siliconflow")
 	}
 
+	// MiniMax（KB 08 #288）：入口由 minimaxApiLine 决定，key 本身即可判已配置
+	if (apiConfiguration.minimaxApiKey) {
+		configured.push("minimax")
+	}
+
 	// OpenAI Compatible - requires base URL and API key, OR has model configured
 	if (
 		(apiConfiguration.openAiBaseUrl && apiConfiguration.openAiApiKey) ||

@@ -156,7 +156,7 @@ export function buildTencentParams(input: TencentRequestInput): TencentChatParam
 /**
  * 该模型是否按「思考模型」处理（决定历史 reasoning_content 是否回传）。
  *
- * 判据是内置清单（在售 16 款全部深度思考）：未知 id（在线同步回来的新模型 / Coding Plan
+ * 判据是内置清单（在售 19 款全部深度思考）：未知 id（在线同步回来的新模型 / Coding Plan
  * 动态模型库）保守不附加——非思考模型收到 reasoning_content 可能直接 400（MiMo 同款坑）。
  */
 export function shouldAttachTencentReasoning(modelId: string): boolean {

@@ -75,6 +75,7 @@ message Secrets {
   optional string tencent_tokenhub_api_key = 52;
   optional string tencent_coding_plan_api_key = 53;
   optional string siliconflow_api_key = 54;
+  optional string minimax_api_key = 55;
 }
 
 // NOTE: Add new fields under API_HANDLER_SETTINGS_FIELDS or USER_SETTINGS_FIELDS
@@ -176,6 +177,11 @@ message Settings {
   optional OpenRouterModelInfo plan_mode_siliconflow_model_info = 227;
   optional OpenRouterModelInfo act_mode_siliconflow_model_info = 228;
   optional string siliconflow_api_line = 229;
+  optional string minimax_reasoning_effort = 230;
+  optional OpenRouterModelInfo plan_mode_minimax_model_info = 231;
+  optional OpenRouterModelInfo act_mode_minimax_model_info = 232;
+  optional string minimax_api_line = 233;
+  optional bool ai_approval_toggled = 234;
 }
 
 message State {
@@ -308,6 +314,8 @@ message UpdateSettingsRequest {
   optional bool double_check_completion_enabled = 41;
   optional bool show_feature_tips = 42;
   optional bool lazy_teammate_mode_enabled = 43;
+  // era harness（08 #289）：AI 审批开关（审批弹窗复选框 → setGlobalState("aiApprovalToggled")）
+  optional bool ai_approval_toggled = 44;
 }
 
 message UpdateTerminalConnectionTimeoutRequest {

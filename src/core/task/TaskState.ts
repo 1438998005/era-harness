@@ -124,6 +124,13 @@ export class TaskState {
 	// 审计时消费并清空（同 readToolAuditMeta 模式），避免把 meta 塞进给模型的 result 文本。
 	lastCommandMeta?: CommandExecutionMeta
 
+	// era harness（08 #289）：AI 审批判词——运行时写入、ToolExecutor 审计时消费并清空，
+	// 并入既有 tool 事件的 detail（不新增事件类：诊断包 summarizeModelHealth 把每条
+	// event:"tool" 记为一次工具调用，新增类会污染模型健康度计数）。
+	// reason = 模型自述理由 / 本仓自产中文原因（可上转人工提示行）；error = 请求失败
+	// 原始报错（08 #294：仅审计，不上聊天）。
+	lastAiApprovalMeta?: { verdict: "allow" | "deny" | "failed"; risk?: string; reason?: string; error?: string }
+
 	// Task Abort / Cancellation
 	abort = false
 	didFinishAbortingStream = false

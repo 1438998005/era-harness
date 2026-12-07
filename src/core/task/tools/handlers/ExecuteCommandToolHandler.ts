@@ -236,6 +236,9 @@ export class ExecuteCommandToolHandler implements IFullyManagedTool {
 				"command",
 				actualCommand + `${autoApproveSafe && requiresApprovalPerLLM ? COMMAND_REQ_APP_STRING : ""}`,
 				config,
+				// 08 #289：命令权限闸（requiresApprovalPerLLM）强制人工的操作不送 AI 审查
+				// ——审查放行不得成为绕过权限闸的通道；设置驱动的弹窗（未勾自动批准）才送审。
+				{ aiReview: !requiresApprovalPerLLM },
 			)
 			if (!didApprove) {
 				telemetryService.captureToolUsage(

@@ -206,6 +206,8 @@ export const ExtensionStateContextProvider: React.FC<{
 		mcpResponsesCollapsed: false, // Default value (expanded), will be overwritten by extension state
 		strictPlanModeEnabled: false,
 		yoloModeToggled: false,
+		// 08 #289：与 state-keys.ts 的单源默认保持一致（扩展回包前的占位值）
+		aiApprovalToggled: false,
 		customPrompt: undefined,
 		// 08 #176：与 state-keys.ts 的单源默认保持一致（扩展回包前的占位值）
 		useAutoCondense: true,

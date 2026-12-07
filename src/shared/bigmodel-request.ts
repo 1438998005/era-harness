@@ -83,7 +83,7 @@ export interface BigmodelRequestInput {
 	toolParams?: Pick<OpenAI.Chat.ChatCompletionCreateParamsStreaming, "tools" | "tool_choice" | "parallel_tool_calls">
 }
 
-/** 思考能力的三种形态：强制开启（5.3 系）/ 可开关（5.2）/ 不支持（其余 GLM 与未知 id）。 */
+/** 思考能力的三种形态：强制开启（5.3 系与 GLM-5.4）/ 可开关（5.2）/ 不支持（其余 GLM 与未知 id）。 */
 export type BigmodelThinkingKind = "forced" | "toggle" | "unsupported"
 
 export interface BigmodelThinkingCapability {
@@ -114,7 +114,9 @@ const NO_THINKING: BigmodelThinkingCapability = { kind: "unsupported", efforts: 
  */
 export function bigmodelThinkingCapability(modelId: string): BigmodelThinkingCapability {
 	const id = (modelId ?? "").trim().toLowerCase()
-	if (id === "glm-5.3" || id.startsWith("glm-5.3-")) return GLM53_THINKING
+	// GLM-5.4 与 5.3 系同口径：官方迁移页明示「强制默认支持深度思考（thinking={type:"enabled"}），
+	// 由 reasoning_effort 控制思考程度」（2026-12-07 核对）；档位表未单列，沿用 5.3 系 low/high/max。
+	if (id === "glm-5.4" || id === "glm-5.3" || id.startsWith("glm-5.3-")) return GLM53_THINKING
 	if (id === "glm-5.2") return GLM52_THINKING
 	return NO_THINKING
 }

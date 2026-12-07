@@ -34,6 +34,7 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			tencentTokenhubModelInfo: undefined,
 			tencentCodingPlanModelInfo: undefined,
 			siliconflowModelInfo: undefined,
+			minimaxModelInfo: undefined,
 
 			// Other mode-specific fields
 			thinkingBudgetTokens: undefined,
@@ -70,6 +71,7 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 				: apiConfiguration.actModeTencentCodingPlanModelInfo,
 		siliconflowModelInfo:
 			mode === "plan" ? apiConfiguration.planModeSiliconflowModelInfo : apiConfiguration.actModeSiliconflowModelInfo,
+		minimaxModelInfo: mode === "plan" ? apiConfiguration.planModeMinimaxModelInfo : apiConfiguration.actModeMinimaxModelInfo,
 
 		// Other mode-specific fields (thinking budget 随非目标 provider 已剥离)
 		thinkingBudgetTokens: undefined,

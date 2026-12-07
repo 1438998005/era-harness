@@ -35,7 +35,7 @@ import {
 	convertProtoToApiConfiguration,
 } from "../../src/shared/proto-conversions/models/api-configuration-conversion"
 
-test("内置清单符合官方定价：14 款 / 5.x 1M-128K / 免费款全 0", () => {
+test("内置清单符合官方定价：15 款 / 5.x 1M-128K / 免费款全 0", () => {
 	// 平价款四款必须在清单里（不锁总数：官方新增模型不该判红）
 	for (const id of ["glm-5.3-flash", "glm-5.3", "glm-5.3-flashx", "glm-5.2"] as const) {
 		assert.ok(id in bigmodelModels, `${id} 必须在内置清单里`)
@@ -50,6 +50,14 @@ test("内置清单符合官方定价：14 款 / 5.x 1M-128K / 免费款全 0", (
 	assert.equal(flash.outputPrice, 2.8)
 	assert.equal(flash.supportsImages, true)
 	assert.equal(bigmodelModels["glm-5.3"].outputPrice, 28)
+	// 2026-12-07 增补：GLM-5.4（1M/128K 同 5.3 基座，多模态开，价格同 5.3 档）
+	const glm54 = bigmodelModels["glm-5.4"]
+	assert.equal(glm54.contextWindow, 1_000_000)
+	assert.equal(glm54.maxTokens, 128_000)
+	assert.equal(glm54.supportsImages, true, "官方迁移页：原生多模态输入")
+	assert.equal(glm54.cacheReadsPrice, 2)
+	assert.equal(glm54.cacheWritesPrice, 8)
+	assert.equal(glm54.outputPrice, 28)
 	assert.equal(bigmodelModels["glm-5.2"].supportsReasoning, true, "官方 thinking 页实测示例")
 
 	// 阶梯款 ModelInfo 只存 ≥32K 高档（低档在 bigmodelPricing 精算）
@@ -122,10 +130,12 @@ test("请求体：thinking 只走开关、输出上限发 max_tokens（两字段
 	assert.equal("max_completion_tokens" in defaultParams, false, "不发 MiMo 式字段")
 })
 
-test("#81 能力位：5.3 系 forced / 5.2 toggle / 其余 unsupported", () => {
+test("#81 能力位：5.3 系与 GLM-5.4 forced / 5.2 toggle / 其余 unsupported", () => {
 	assert.equal(bigmodelThinkingCapability("glm-5.3-flash").kind, "forced")
 	assert.equal(bigmodelThinkingCapability("GLM-5.3").kind, "forced")
 	assert.equal(bigmodelThinkingCapability("glm-5.3-flashx").kind, "forced")
+	assert.equal(bigmodelThinkingCapability("glm-5.4").kind, "forced", "官方迁移页：5.4 强制默认深度思考")
+	assert.equal(bigmodelThinkingCapability("GLM-5.4").kind, "forced")
 	assert.equal(bigmodelThinkingCapability("glm-5.2").kind, "toggle")
 	assert.equal(bigmodelThinkingCapability("glm-5.1").kind, "unsupported")
 	assert.equal(bigmodelThinkingCapability("glm-4.5-flash").kind, "unsupported")
@@ -140,6 +150,9 @@ test("#81 思考参数：5.3 系强制思考，绝不发 disabled", () => {
 	assert.deepEqual(bigmodelThinkingParam("low", "glm-5.3-flash"), { reasoning_effort: "low" })
 	assert.deepEqual(bigmodelThinkingParam("high", "GLM-5.3"), { reasoning_effort: "high" })
 	assert.deepEqual(bigmodelThinkingParam("xhigh", "glm-5.3-flashx"), { reasoning_effort: "max" })
+	// GLM-5.4 同 5.3 系口径：none 不发、xhigh → max
+	assert.deepEqual(bigmodelThinkingParam("none", "glm-5.4"), {})
+	assert.deepEqual(bigmodelThinkingParam("xhigh", "GLM-5.4"), { reasoning_effort: "max" })
 	// 5.2 才有的 medium 在 5.3 上不合法 → 不发，交给官方默认 max
 	assert.deepEqual(bigmodelThinkingParam("medium", "glm-5.3"), {})
 })

@@ -2,10 +2,18 @@ import { ToolUse } from "@core/assistant-message"
 import { formatResponse } from "@core/prompts/responses"
 import { ToolResponse } from "@core/task"
 import { processFilesIntoText } from "@/integrations/misc/extract-text"
+import { shouldAnnounceAiApprovedAction } from "@/shared/aiApproval"
 import { ClineAsk } from "@/shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import type { ToolExecutorCoordinator } from "../ToolExecutorCoordinator"
-import { TaskConfig } from "../types/TaskConfig"
+import { TaskCallbacks, TaskConfig } from "../types/TaskConfig"
+import {
+	type AiApprovalRequestOptions,
+	announceAiApprovalReferral,
+	isAiApprovalEnabled,
+	requestAiApproval,
+	withAiApprovalLock,
+} from "./aiApproval"
 
 /**
  * Utility functions for handling tool results and feedback
@@ -121,12 +129,50 @@ export class ToolResultUtils {
 
 	/**
 	 * Handles tool approval flow and processes any user feedback
+	 *
+	 * 08 #289：开关打开时，「原本会弹审批」的操作先送 AI 审查——放行走下方自动批准流程
+	 * （摘半截卡 + 按 handler 惯例补 say）；拒绝 / 失败在卡片前播报一行理由再照常 ask
+	 * （say 先于 ask，KB 12 §12.37 安全侧）。审查、播报与 ask 整体在每任务锁内串行化。
+	 * `options.aiReview = false` 供命令权限闸等硬闸场景显式跳过送审（硬闸不交给 AI）。
 	 */
-	static async askApprovalAndPushFeedback(type: ClineAsk, completeMessage: string, config: TaskConfig) {
+	static async askApprovalAndPushFeedback(
+		type: ClineAsk,
+		completeMessage: string,
+		config: TaskConfig,
+		options?: AiApprovalRequestOptions,
+	) {
 		if (config.isSubagentExecution) {
 			return true
 		}
 
+		if (isAiApprovalEnabled(config)) {
+			return withAiApprovalLock(config, async () => {
+				const verdict = await requestAiApproval(config, type, completeMessage, options)
+				if (verdict === "allow") {
+					await config.callbacks.removeLastPartialMessageIfExistsWithType("ask", type)
+					// #297 B7：announceWhenAiApproved = 卡型是 readFile 而 handler 自动路径有播报时，
+					// AI 放行也补一条（log_diagnose 用）
+					if (options?.announceWhenAiApproved === true || shouldAnnounceAiApprovedAction(type, completeMessage)) {
+						// shouldAnnounceAiApprovedAction 只对 command / tool / use_mcp_server / use_subagents
+						// 返回 true——都是 ClineAsk ∩ ClineSay 的同名成员（契约上的合法交集）
+						const sayType = type as unknown as Parameters<TaskCallbacks["say"]>[0]
+						await config.callbacks.say(sayType, completeMessage, undefined, undefined, false)
+					}
+					return true
+				}
+				if (verdict === "deny" || verdict === "failed") {
+					// #293：先摘半截卡再播报（机制在 aiApprovalCore），随后 ask 才不会另起一张卡
+					await announceAiApprovalReferral(config, verdict, type)
+				}
+				return ToolResultUtils.doAskApprovalAndPushFeedback(type, completeMessage, config)
+			})
+		}
+
+		return ToolResultUtils.doAskApprovalAndPushFeedback(type, completeMessage, config)
+	}
+
+	/** 原有人工审批流程（AI 审批开与关共用；ask 之后的反馈处理不变）。 */
+	private static async doAskApprovalAndPushFeedback(type: ClineAsk, completeMessage: string, config: TaskConfig) {
 		const { response, text, images, files } = await config.callbacks.ask(type, completeMessage, false)
 
 		if (text || (images && images.length > 0) || (files && files.length > 0)) {

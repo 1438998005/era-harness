@@ -11,9 +11,10 @@ import type { ModelInfo } from "./api"
  * - 定价页 /pricing：模型 id、标准价（元/百万 tokens）、缓存价逐行核对；
  * - 模型页 /models：上下文窗口、视觉能力、少数模型的 max output 逐卡核对；
  * - **深谷价不进静态表**：DeepSeek-V4.1-Flash / V4-Flash 每天 2–8 点（北京时间）谷段价约为
- *   标准价一半（V4.1-Flash 谷段 ¥1/¥4/缓存 ¥0.02；V4-Flash 谷段 ¥1.5/¥4.5/缓存 ¥0.15），
- *   官方定价页对该时段/口径无任何脚注 → 静态成本按标准价估算（宁可多算不少算），
- *   谷段口径只记知识库 29，等真实 Key 对账后再决定是否精算。
+ *   标准价一半（V4.1-Flash 谷段 ¥1/¥4/缓存 ¥0.02；V4-Flash 谷段 ¥1.5/¥4.5/缓存 ¥0.15）。
+ *   （修订 2026-12-07：定价页已有时段脚注「费用发生时段: 0点～2点/8点～24点」——即谷段 2–8 点
+ *   与上述读数互证；但缓存计价是否折半 / 时区口径仍无明文 → 静态成本维持按标准价估算
+ *   （宁可多算不少算），谷段口径只记知识库 29，等真实 Key 对账后再决定是否精算。）
  * - **maxTokens 保守**：官方只给 DeepSeek-V4-Flash（384K）与 Hy4-preview（64K）标了输出上限，
  *   其余一律 65,536 保守值；请求侧 buildSiliconflowParams 另按「窗口 − 预估输入 − 10k 余量」
  *   夹紧（官方明文「建议不要将 max_tokens 设置为窗口上限，为输入和系统开销预留约 10k token」）。
@@ -205,24 +206,15 @@ export const siliconflowModels = {
 		cacheWritesPrice: 1,
 		outputPrice: 4,
 	},
-	// 免费档（定价页「免费」）：0 基础用户先跑起来的零成本档；上下文按模型页登记
+	// 免费档（定价页「免费」）：0 基础用户先跑起来的零成本档；上下文按模型页登记。
+	// （XingChenAGI/Xing4.0-29B 已于 2026-12-07 复核时从定价页整行消失（Xing 家族页内仅剩
+	//  Xing4.1-Preview 与 ASR 系列）→ 按 #275 同口径移除；选中过旧 id 的用户走未知 id 兜底，
+	//  计价字段自动剥除。）
 	"XingChenAGI/Xing4.1-Preview": {
 		name: "星尘 Xing4.1 Preview（免费档）",
 		maxTokens: 65_536, // 官方页面未标注，保守值
 		contextWindow: 1_048_576, // 官方模型页：1024K（285B）
 		supportsImages: false, // ⚠️ 官方页面未标注
-		supportsPromptCache: false,
-		supportsReasoning: true,
-		inputPrice: 0,
-		cacheReadsPrice: 0,
-		cacheWritesPrice: 0,
-		outputPrice: 0,
-	},
-	"XingChenAGI/Xing4.0-29B": {
-		name: "星尘 Xing4.0 29B（免费档）",
-		maxTokens: 65_536, // 官方页面未标注，保守值
-		contextWindow: 262_144, // 官方模型页：256K（外推可达 512K，按标称登记）
-		supportsImages: false,
 		supportsPromptCache: false,
 		supportsReasoning: true,
 		inputPrice: 0,

@@ -32,6 +32,8 @@ export const AUXILIARY_SUPPORTED_PROVIDERS = [
 	"tencent-tokenhub",
 	"tencent-coding-plan",
 	"siliconflow",
+	// MiniMax（2026-12-07，KB 08 #288）：OpenAI 兼容内置清单，可作辅助模型
+	"minimax",
 	"free",
 ] as const satisfies readonly ApiProvider[]
 
@@ -153,6 +155,8 @@ const PROVIDER_SECRET_KEY: Partial<Record<ApiProvider, keyof ApiConfiguration>> 
 	"tencent-coding-plan": "tencentCodingPlanApiKey",
 	// 硅基流动（KB 08 #281）：国内/国际两站独立建钥，入口由 siliconflowApiLine 决定，同一 Key 槽位
 	siliconflow: "siliconflowApiKey",
+	// MiniMax（KB 08 #288）：国内/国际两站独立建钥，入口由 minimaxApiLine 决定，同一 Key 槽位
+	minimax: "minimaxApiKey",
 }
 
 /**
@@ -171,6 +175,9 @@ export const PROVIDER_REASONING_EFFORT_KEY: Partial<Record<ApiProvider, keyof Ap
 	moonshot: "moonshotReasoningEffort",
 	// 腾讯云（KB 08 #270）：思考档只对混元系生效（请求侧门控）；Coding Plan 动态库无槽
 	"tencent-tokenhub": "tencentTokenhubReasoningEffort",
+	// MiniMax（KB 08 #288）：官方档 low|medium|high|xhigh|max（none 400）；仅内置清单发送，
+	// 判据单源 @shared/minimax-request
+	minimax: "minimaxReasoningEffort",
 }
 
 /**
@@ -205,6 +212,7 @@ const PROVIDER_MODEL_INFO_KEY: Partial<Record<ApiProvider, { plan: keyof ApiConf
 	"tencent-tokenhub": { plan: "planModeTencentTokenhubModelInfo", act: "actModeTencentTokenhubModelInfo" },
 	"tencent-coding-plan": { plan: "planModeTencentCodingPlanModelInfo", act: "actModeTencentCodingPlanModelInfo" },
 	siliconflow: { plan: "planModeSiliconflowModelInfo", act: "actModeSiliconflowModelInfo" },
+	minimax: { plan: "planModeMinimaxModelInfo", act: "actModeMinimaxModelInfo" },
 }
 
 /** 一套辅助配置的值包（从 ApiConfiguration 平铺字段抽取，见 extractAuxiliaryOverride）。 */

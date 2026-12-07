@@ -28,8 +28,8 @@ function readRepo(relative: string): string {
 }
 
 describe("腾讯云模型常量与归属注册", () => {
-	it("TokenHub 在售 16 款 + 默认 hy3；已下线 / 翻译 / 角色款与上游过时默认档不收录", () => {
-		assert.equal(Object.keys(tencentTokenhubModels).length, 16)
+	it("TokenHub 在售 19 款 + 默认 hy3；已下线 / 翻译 / 角色款与上游过时默认档不收录", () => {
+		assert.equal(Object.keys(tencentTokenhubModels).length, 19)
 		assert.equal(tencentTokenhubDefaultModelId, "hy3")
 		assert.equal(resolveTencentTokenhubModelId("hy4-preview"), undefined, "官方公告 2026-12-07 下线")
 		assert.equal(resolveTencentTokenhubModelId("hy-mt2-pro"), undefined, "翻译款不收录")
@@ -74,6 +74,23 @@ describe("腾讯云模型常量与归属注册", () => {
 		assert.equal(tencentTokenhubModels["glm-5.3"].outputPrice, 28)
 		assert.equal(tencentTokenhubModels["kimi-k3"].outputPrice, 100)
 		assert.equal(tencentTokenhubModels["mimo-v2.6-flash"].cacheReadsPrice, 0.02)
+	})
+
+	it("2026-12-07 增补三款：glm-5.4 / minimax-m4 / step-5 的窗口、输出与价格", () => {
+		assert.equal(tencentTokenhubModels["glm-5.4"].contextWindow, 1_048_576)
+		assert.equal(tencentTokenhubModels["glm-5.4"].maxTokens, 131_072)
+		assert.equal(tencentTokenhubModels["glm-5.4"].outputPrice, 28)
+		assert.equal(tencentTokenhubModels["minimax-m4"].contextWindow, 1_048_576)
+		assert.equal(tencentTokenhubModels["minimax-m4"].maxTokens, 262_144)
+		assert.equal(tencentTokenhubModels["minimax-m4"].outputPrice, 20)
+		assert.equal(tencentTokenhubModels["minimax-m4"].cacheReadsPrice, 0.3)
+		assert.equal(tencentTokenhubModels["step-5"].contextWindow, 1_048_576)
+		assert.equal(tencentTokenhubModels["step-5"].maxTokens, 65_536)
+		assert.equal(tencentTokenhubModels["step-5"].cacheReadsPrice, 0.7)
+		// hy4-flash 5 折到期（2026-11-30）：登记价即原价，缓存命中 0.02 / 未命中 0.5 / 输出 2
+		assert.equal(tencentTokenhubModels["hy4-flash"].cacheReadsPrice, 0.02)
+		assert.equal(tencentTokenhubModels["hy4-flash"].cacheWritesPrice, 0.5)
+		assert.equal(tencentTokenhubModels["hy4-flash"].outputPrice, 2)
 	})
 
 	it("getTencentTokenhubModelInfo：已知 id 以官方数据为准，未知 id 保留用户元数据 + 默认档保守值", () => {

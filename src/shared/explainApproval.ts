@@ -40,6 +40,12 @@ export const EXPLAIN_APPROVAL_MAX_FIELD_CHARS = 1500
 export const EXPLAIN_APPROVAL_MAX_DETAILS_CHARS = 4000
 
 /**
+ * 截断标记（08 #291 单源）：两个截断函数的产出都以它结尾，AI 审批靠它识别
+ * 「这次送审的内容是缺尾的」——识别出即转人工，绝不把盲批机会交给审查者。
+ */
+export const EXPLAIN_TRUNCATED_MARK = "…（已截断）"
+
+/**
  * 工具名 → 中文展示名。键集合必须与 `ClineSayTool["tool"]` 联合一字不差
  * （`test/update/explain-approval.spec.ts` 从源码抽取联合守门，新增工具漏补会红）。
  */
@@ -59,23 +65,37 @@ export const EXPLAIN_TOOL_LABELS: Record<ClineSayTool["tool"], string> = {
 	runGame: "启动游戏",
 }
 
-function truncateField(value: unknown, max = EXPLAIN_APPROVAL_MAX_FIELD_CHARS): string {
+function truncateField(value: unknown, max: number = EXPLAIN_APPROVAL_MAX_FIELD_CHARS): string {
 	const text = typeof value === "string" ? value.trim() : ""
 	if (text.length <= max) {
 		return text
 	}
-	return `${text.slice(0, max)}…（已截断）`
+	return `${text.slice(0, max)}${EXPLAIN_TRUNCATED_MARK}`
 }
 
-function clampDetails(value: string): string {
-	if (value.length <= EXPLAIN_APPROVAL_MAX_DETAILS_CHARS) {
+function clampDetails(value: string, max: number = EXPLAIN_APPROVAL_MAX_DETAILS_CHARS): string {
+	if (value.length <= max) {
 		return value
 	}
-	return `${value.slice(0, EXPLAIN_APPROVAL_MAX_DETAILS_CHARS)}…（已截断）`
+	return `${value.slice(0, max)}${EXPLAIN_TRUNCATED_MARK}`
 }
 
-function buildToolInput(tool: ClineSayTool): ExplainApprovalInput {
+/** 截断限额（08 #289：AI 审批复用本构造器但用更宽限额；缺省值 = 解释按钮现值，零行为变化）。 */
+export interface ExplainApprovalLimits {
+	fieldChars?: number
+	detailsChars?: number
+	/**
+	 * true = read 类卡片（读文件 / 列目录 / 搜索）跳过 `content`——那是工具**结果**
+	 * （文件清单、命中行、读取正文），不是待审操作；传了这个标志的调用方（AI 审批）
+	 * 不要它，审查者只看「读取 / 搜索 / 列出：X」（08 #292 用户裁定）。
+	 */
+	omitReadContent?: boolean
+}
+
+function buildToolInput(tool: ClineSayTool, limits?: ExplainApprovalLimits): ExplainApprovalInput {
 	const label = EXPLAIN_TOOL_LABELS[tool.tool]
+	const fieldMax = limits?.fieldChars ?? EXPLAIN_APPROVAL_MAX_FIELD_CHARS
+	const detailsMax = limits?.detailsChars ?? EXPLAIN_APPROVAL_MAX_DETAILS_CHARS
 	const kind =
 		tool.tool.startsWith("listFiles") ||
 		tool.tool === "readFile" ||
@@ -91,29 +111,39 @@ function buildToolInput(tool: ClineSayTool): ExplainApprovalInput {
 	const title = truncateField(target ? `${label}：${target}` : label)
 	const parts: string[] = []
 	if (tool.diff) {
-		parts.push(`diff：${truncateField(tool.diff)}`)
+		parts.push(`diff：${truncateField(tool.diff, fieldMax)}`)
 	}
 	if (tool.content) {
-		parts.push(`内容：${truncateField(tool.content)}`)
+		// #292：read 类的 content 是工具结果，不送审；file 类（写入内容）与 web 类照旧带
+		if (!(limits?.omitReadContent === true && kind === "read")) {
+			parts.push(`内容：${truncateField(tool.content, fieldMax)}`)
+		}
 	}
 	if (tool.regex) {
-		parts.push(`匹配式：${truncateField(tool.regex)}`)
+		parts.push(`匹配式：${truncateField(tool.regex, fieldMax)}`)
 	}
 	if (tool.filePattern) {
-		parts.push(`范围：${truncateField(tool.filePattern)}`)
+		parts.push(`范围：${truncateField(tool.filePattern, fieldMax)}`)
 	}
 	if (tool.note) {
-		parts.push(`说明：${truncateField(tool.note)}`)
+		parts.push(`说明：${truncateField(tool.note, fieldMax)}`)
 	}
-	return { kind, title, details: clampDetails(parts.join("\n") || "（无附加参数）") }
+	return { kind, title, details: clampDetails(parts.join("\n") || "（无附加参数）", detailsMax) }
 }
 
 /**
  * 从一条待审批消息（ask + 文本）构造解释请求的三段输入。
  * 只看这一步操作本身，不带对话历史；任何解析失败都兜底成 `other`，绝不抛错。
+ * `limits`（08 #289）可放宽截断限额（AI 审批用）；不传 = 解释按钮现值。
  */
-export function buildExplainApprovalInput(ask: string | undefined, text: string | undefined): ExplainApprovalInput {
+export function buildExplainApprovalInput(
+	ask: string | undefined,
+	text: string | undefined,
+	limits?: ExplainApprovalLimits,
+): ExplainApprovalInput {
 	const raw = typeof text === "string" ? text.trim() : ""
+	const fieldMax = limits?.fieldChars ?? EXPLAIN_APPROVAL_MAX_FIELD_CHARS
+	const detailsMax = limits?.detailsChars ?? EXPLAIN_APPROVAL_MAX_DETAILS_CHARS
 	if (ask === "tool") {
 		let parsed: unknown
 		try {
@@ -124,18 +154,18 @@ export function buildExplainApprovalInput(ask: string | undefined, text: string 
 		const toolName = (parsed as { tool?: unknown } | undefined)?.tool
 		// Object.hasOwn（#287）：`in` 会命中 Object.prototype 的 constructor 等原型键
 		if (typeof toolName === "string" && Object.hasOwn(EXPLAIN_TOOL_LABELS, toolName)) {
-			return buildToolInput({ ...(parsed as ClineSayTool), tool: toolName as ClineSayTool["tool"] })
+			return buildToolInput({ ...(parsed as ClineSayTool), tool: toolName as ClineSayTool["tool"] }, limits)
 		}
-		return { kind: "other", title: "工具调用", details: truncateField(raw) }
+		return { kind: "other", title: "工具调用", details: truncateField(raw, detailsMax) }
 	}
 	if (ask === "command") {
-		return { kind: "command", title: "执行终端命令", details: truncateField(raw) }
+		return { kind: "command", title: "执行终端命令", details: truncateField(raw, detailsMax) }
 	}
 	if (ask === "browser_action_launch") {
-		return { kind: "browser", title: "启动内置浏览器", details: truncateField(raw) }
+		return { kind: "browser", title: "启动内置浏览器", details: truncateField(raw, detailsMax) }
 	}
 	if (ask === "use_mcp_server") {
-		let details = truncateField(raw)
+		let details = truncateField(raw, detailsMax)
 		try {
 			const parsed = raw
 				? (JSON.parse(raw) as { serverName?: unknown; toolName?: unknown; uri?: unknown; arguments?: unknown })
@@ -154,10 +184,10 @@ export function buildExplainApprovalInput(ask: string | undefined, text: string 
 					lines.push(`服务：${parsed.serverName}`)
 				}
 				if (typeof parsed.arguments === "string" && parsed.arguments.trim()) {
-					lines.push(`参数：${truncateField(parsed.arguments)}`)
+					lines.push(`参数：${truncateField(parsed.arguments, fieldMax)}`)
 				}
 				if (lines.length > 0) {
-					details = truncateField(lines.join("\n"), EXPLAIN_APPROVAL_MAX_DETAILS_CHARS)
+					details = truncateField(lines.join("\n"), detailsMax)
 				}
 			}
 		} catch {
@@ -170,17 +200,17 @@ export function buildExplainApprovalInput(ask: string | undefined, text: string 
 		try {
 			const parsed = raw ? (JSON.parse(raw) as { prompts?: unknown }) : undefined
 			if (Array.isArray(parsed?.prompts)) {
-				details = (parsed as { prompts: unknown[] }).prompts.map((p) => truncateField(p)).join("\n")
+				details = (parsed as { prompts: unknown[] }).prompts.map((p) => truncateField(p, fieldMax)).join("\n")
 			}
 		} catch {
 			// 原文兜底
 		}
 		if (!details) {
-			details = truncateField(raw)
+			details = truncateField(raw, detailsMax)
 		}
-		return { kind: "subagents", title: "派发子代理", details: truncateField(details, EXPLAIN_APPROVAL_MAX_DETAILS_CHARS) }
+		return { kind: "subagents", title: "派发子代理", details: truncateField(details, detailsMax) }
 	}
-	return { kind: "other", title: ask ? `待确认：${ask}` : "待确认操作", details: truncateField(raw) }
+	return { kind: "other", title: ask ? `待确认：${ask}` : "待确认操作", details: truncateField(raw, detailsMax) }
 }
 
 /** 宿主侧解析 webview 传来的 JSON；任何形状不合法都给可展示的中文原因。 */

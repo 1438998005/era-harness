@@ -7,6 +7,8 @@ import {
 	type ModelInfo,
 	mimoDefaultModelId,
 	mimoModels,
+	minimaxDefaultModelId,
+	minimaxModels,
 	moonshotDefaultModelId,
 	moonshotModels,
 	shouldResetModelForProvider,
@@ -44,6 +46,7 @@ interface QuickSwitchEntry {
 		| "tencent-tokenhub"
 		| "tencent-coding-plan"
 		| "siliconflow"
+		| "minimax"
 		| "openai"
 	label: string
 	icon: React.ReactNode
@@ -114,6 +117,11 @@ export const ModelQuickSwitchMenu: React.FC<ModelQuickSwitchMenuProps> = ({ mode
 		(siliconflowModels as Record<string, ModelInfo>)[rememberedIds?.siliconflow ?? ""] ??
 		siliconflowModels[siliconflowDefaultModelId]
 	const siliconflowPrice = `输入 ¥${siliconflowInfo.cacheReadsPrice}–${siliconflowInfo.cacheWritesPrice} / 输出 ¥${siliconflowInfo.outputPrice}`
+
+	// MiniMax（KB 08 #288）：字段口径与 Kimi/BigModel 相同（国内人民币静态价，国际入口同价估算）。
+	const minimaxInfo =
+		(minimaxModels as Record<string, ModelInfo>)[rememberedIds?.minimax ?? ""] ?? minimaxModels[minimaxDefaultModelId]
+	const minimaxPrice = `输入 ¥${minimaxInfo.cacheReadsPrice}–${minimaxInfo.cacheWritesPrice} / 输出 ¥${minimaxInfo.outputPrice}`
 
 	// KB 08 #242（用户裁定）：快捷切换菜单**不显示**指定模型、不参与 per-provider 记忆。
 	// pinnedModelId 是免费池内部的一份全局配置，切换主 provider 不该把它当作一个独立
@@ -221,6 +229,17 @@ export const ModelQuickSwitchMenu: React.FC<ModelQuickSwitchMenuProps> = ({ mode
 			badgeBg: "transparent",
 			badgeFg: "inherit",
 			priceText: siliconflowPrice,
+			priceColor: "var(--vscode-foreground, #E7E7E7)",
+		},
+		{
+			// MiniMax（KB 08 #288）：菜单价格行按国内人民币价显示
+			provider: "minimax",
+			label: "MiniMax",
+			icon: <Sparkles size={13} />,
+			iconColor: "var(--vscode-charts-purple, #A371F7)",
+			badgeBg: "transparent",
+			badgeFg: "inherit",
+			priceText: minimaxPrice,
 			priceColor: "var(--vscode-foreground, #E7E7E7)",
 		},
 		{

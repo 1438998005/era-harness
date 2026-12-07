@@ -276,7 +276,10 @@
 		"identity": "身份",
 		"enableNotifications": "启用通知",
 		"notifications": "通知",
-		"notificationsDescription": "为保障安全和隐私，通知可能显示缩略的工具详情。"
+		"notificationsDescription": "为保障安全和隐私，通知可能显示缩略的工具详情。",
+		"aiApprovalToggle": "AI 审批（实验性）",
+		"aiApprovalShort": "AI 审批",
+		"aiApprovalDescription": "打开后，原本会弹审批的操作先交给 AI 审查：可行就自动放行（不弹窗），有风险或审查失败仍转人工并在卡片前说明理由。减少弹窗但不保证安全；每次审查多一次模型请求（跟随「提示词增强」辅助模型）。启动游戏 / 验证、跨身份范围写入、命令权限闸、MCP 服务器信任始终人工确认。"
 	},
 	"buttons": {
 		"retry": "重试",

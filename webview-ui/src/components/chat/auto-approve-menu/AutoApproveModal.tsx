@@ -5,6 +5,7 @@ import { useClickAway } from "react-use"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useAutoApproveActions } from "@/hooks/useAutoApproveActions"
 import { getAsVar, VSC_DESCRIPTION_FOREGROUND, VSC_TITLEBAR_INACTIVE_FOREGROUND } from "@/utils/vscStyles"
+import { updateSetting } from "../../settings/utils/settingsHandlers"
 import AutoApproveMenuItem from "./AutoApproveMenuItem"
 import { updateAutoApproveSettings } from "./AutoApproveSettingsAPI"
 import { ActionMetadata } from "./types"
@@ -20,7 +21,7 @@ interface AutoApproveModalProps {
 
 const AutoApproveModal: React.FC<AutoApproveModalProps> = ({ isVisible, setIsVisible, buttonRef, ACTION_METADATA }) => {
 	const { t } = useTranslation("common")
-	const { autoApprovalSettings } = useExtensionState()
+	const { autoApprovalSettings, aiApprovalToggled } = useExtensionState()
 	const { isChecked, updateAction } = useAutoApproveActions()
 	const modalRef = useRef<HTMLDivElement>(null)
 	const itemsContainerRef = useRef<HTMLDivElement>(null)
@@ -135,6 +136,22 @@ const AutoApproveModal: React.FC<AutoApproveModalProps> = ({ isVisible, setIsVis
 					</VSCodeCheckbox>
 				</div>
 				<div className="mt-1 text-xs text-muted-foreground">{t("autoApprove.notificationsDescription")}</div>
+
+				{/* AI 审批开关（08 #289）：与勾选项同面板，经 updateSetting 写全局设置位 */}
+				<div
+					style={{ height: "0.5px", background: getAsVar(VSC_DESCRIPTION_FOREGROUND), opacity: 0.1, margin: "8px 0" }}
+				/>
+				<div className="flex items-center gap-2">
+					<VSCodeCheckbox
+						checked={aiApprovalToggled === true}
+						onChange={async (e: any) => {
+							const checked = e.target.checked === true
+							await updateSetting("aiApprovalToggled", checked)
+						}}>
+						<span className="text-sm">{t("autoApprove.aiApprovalToggle")}</span>
+					</VSCodeCheckbox>
+				</div>
+				<div className="mt-1 text-xs text-muted-foreground">{t("autoApprove.aiApprovalDescription")}</div>
 			</div>
 		</div>
 	)

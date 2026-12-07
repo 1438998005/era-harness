@@ -39,13 +39,15 @@ beforeEach(() => {
 	resetOpenRouterListingCache()
 })
 
-test("清单快照：10 项实测（2026-11-28 刷新，KB 08 #279）、全为 :free 变体、不含虚拟路由器", () => {
+test("清单快照：12 项实测（2026-12-07 刷新）、全为 :free 变体、不含虚拟路由器", () => {
 	const ids = OPENROUTER_FREE_MODELS_SNAPSHOT.map((model) => model.id)
-	assert.equal(ids.length, 10)
+	assert.equal(ids.length, 12)
 	assert.equal(new Set(ids).size, ids.length)
 	assert.ok(ids.every((id) => id.endsWith(":free")))
 	assert.ok(!ids.includes("openrouter/free"))
 	assert.ok(!ids.includes("kilo-auto/free"))
+	assert.ok(!ids.includes("recursive/flint-v1.0:free"), "2026-12-07 换代后旧 id 不留快照")
+	assert.ok(ids.includes("recursive/flint-v1.1:free"))
 })
 
 test("清单解析：只收 :free、排除付费与坏数据、缺失字段给保守值", () => {

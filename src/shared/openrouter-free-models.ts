@@ -6,13 +6,16 @@
  * **不按优先级依次尝试、结果不可复现**。这里列出的只是「可能被选中的模型」，
  * 不是路由顺序，也不保证一定命中清单内（采样 35% 命中池外独有免费模型）。
  *
- * 数据来源：2026-11-28 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 10 项，
- * KB 08 #279 快照刷新；上一版为 2026-11-24 共 12 项）。本轮 `dots-studio/dots-3-note-preview:free`
- * 与 `inclusionai/ling-3.2-flash:free` 从官方免费清单消失（无新增顶替）；更早的
- * `cohere/north-mini-code:free`、`xingchen-agi/xing4.0-29b-a4b:free`、`liquid/lfm-2.5-2.6b:free`
- * 已于 2026-11-24 刷新时移除。零价但无 `:free` 后缀的条目（两个 Lyria 音乐生成模型、
- * 虚拟路由器 `openrouter/free` 本身）不纳入展示——音乐模型不参与聊天路由，
- * 虚拟路由器只是请求 ID、不是真实权重。
+ * 数据来源：2026-12-07 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 12 项，
+ * 程序化全量拉取比对；上一版为 2026-11-28 共 10 项）。本轮变动：`recursive/flint-v1.0:free`
+ * 由换代 `recursive/flint-v1.1:free`（slug 20261202）顶替；新增 `~recursive/flint-latest:free`
+ * （官方「latest」别名变体行，与 v1.1 同权重同窗口）与 `scaledown/toolcall:free`
+ * （ScaleDown 约束解码模型：只回工具调用、不产正文，不是通用聊天模型）。
+ * `dots-studio/dots-3-note-preview:free` 与 `inclusionai/ling-3.2-flash:free` 维持 11-28 的
+ * 「已消失」结论（付费行 ling-3.2-air 在列但无 :free 变体）；更早的 `cohere/north-mini-code:free`、
+ * `xingchen-agi/xing4.0-29b-a4b:free`、`liquid/lfm-2.5-2.6b:free` 已于 2026-11-24 刷新时移除。
+ * 零价但无 `:free` 后缀的条目（两个 Lyria 音乐生成模型、虚拟路由器 `openrouter/free` 本身）
+ * 不纳入展示——音乐模型不参与聊天路由，虚拟路由器只是请求 ID、不是真实权重。
  */
 
 export interface OpenRouterFreeModel {
@@ -32,7 +35,7 @@ export const OPENROUTER_UNKNOWN_CONTEXT_WINDOW = 0
 export const OPENROUTER_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/models"
 
 /**
- * 内置静态快照（2026-11-28 实测 10 项，按 id 稳定排序）。
+ * 内置静态快照（2026-12-07 实测 12 项，按 id 稳定排序）。
  * 只用于展示与失败回落，⛔ 绝不进 `FREE_POOL`、不参与候选链。
  */
 export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = Object.freeze([
@@ -75,7 +78,9 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 		vision: true,
 	},
 	{ id: "particle-ai/particle-1:free", name: "Particle AI: Particle-1 (free)", contextWindow: 1_048_576, vision: true },
-	{ id: "recursive/flint-v1.0:free", name: "Recursive: Flint (free)", contextWindow: 262_144, vision: false },
+	{ id: "recursive/flint-v1.1:free", name: "Recursive: Flint 1.1 (free)", contextWindow: 262_144, vision: false },
+	{ id: "scaledown/toolcall:free", name: "ScaleDown: Toolcall (free)", contextWindow: 1_000_000, vision: false },
+	{ id: "~recursive/flint-latest:free", name: "Recursive: Flint Latest (free)", contextWindow: 262_144, vision: false },
 ])
 
 type UnknownRecord = Record<string, unknown>

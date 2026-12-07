@@ -62,4 +62,7 @@ export const MODEL_INFO_FIELD_PROTO_TYPE = {
 	actModeTencentTokenhubModelInfo: "OpenRouterModelInfo",
 	planModeTencentCodingPlanModelInfo: "OpenRouterModelInfo",
 	actModeTencentCodingPlanModelInfo: "OpenRouterModelInfo",
+	// MiniMax（2026-12-07，KB 08 #288）：ModelInfo 走 OpenRouter 形状（siliconflow/tencent 同款）
+	planModeMinimaxModelInfo: "OpenRouterModelInfo",
+	actModeMinimaxModelInfo: "OpenRouterModelInfo",
 } as const satisfies Record<string, ProtoModelInfoTypeName>

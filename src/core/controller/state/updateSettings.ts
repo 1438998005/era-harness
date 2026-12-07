@@ -142,6 +142,11 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 			controller.stateManager.setGlobalState("yoloModeToggled", request.yoloModeToggled)
 		}
 
+		// Update AI approval setting（08 #289）：审批弹窗的「AI 审批」复选框写回
+		if (request.aiApprovalToggled !== undefined) {
+			controller.stateManager.setGlobalState("aiApprovalToggled", !!request.aiApprovalToggled)
+		}
+
 		// Update cline web tools setting
 		if (request.clineWebToolsEnabled !== undefined) {
 			if (controller.task) {

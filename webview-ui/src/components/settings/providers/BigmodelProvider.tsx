@@ -172,7 +172,7 @@ export const BigmodelProvider = ({ showModelOptions, isPopup, currentMode }: Big
 							defaultEffort={thinkingCapability.defaultEffort}
 							description={
 								thinkingCapability.kind === "forced"
-									? "GLM-5.3 系强制思考、无法关闭；这里调的是官方 reasoning_effort（low / high / max，默认 max）。思考内容在 reasoning_content 流式返回，输出上限 128K 为「思考 + 回答」总长。"
+									? "GLM-5.3 / 5.4 系强制思考、无法关闭；这里调的是官方 reasoning_effort（low / high / max，默认 max）。思考内容在 reasoning_content 流式返回，输出上限 128K 为「思考 + 回答」总长。"
 									: "GLM-5.2 可用 thinking.type 开关，也可用 reasoning_effort 调档（medium 等同 high、xhigh 等同 max、none 等同关闭）。思考内容在 reasoning_content 流式返回。"
 							}
 							label="思维强度"

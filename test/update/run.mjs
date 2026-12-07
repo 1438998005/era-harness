@@ -147,6 +147,14 @@ const SPECS = [
 	"siliconflow-request.spec.ts",
 	"siliconflow-provider.spec.ts",
 	"siliconflow-handler.spec.ts",
+	// KB 08 #288：MiniMax provider（请求侧判据 / 接线与归属注册 / handler 级行为）
+	"minimax-request.spec.ts",
+	"minimax-provider.spec.ts",
+	"minimax-handler.spec.ts",
+	// KB 08 #289：AI 审批（契约 / 解析器 / 审批点覆盖与硬闸排除 / 开关与审计接线）
+	"ai-approval.spec.ts",
+	// KB 08 #295/#298：AI 审批纯核心的运行时行为（锁 / 指令收集 / 收流与超时 / 超限 / 转人工顺序）
+	"ai-approval-runtime.spec.ts",
 ]
 
 const aliasResolverPlugin = {

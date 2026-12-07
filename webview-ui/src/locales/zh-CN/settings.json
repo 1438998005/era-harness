@@ -542,7 +542,7 @@
 			"apiKeyLabel": "Coding Plan 专属 API Key（sk-sp-）",
 			"consoleButton": "打开 Coding Plan 控制台（套餐 / 取 Key）",
 			"docsButton": "官方文档",
-			"planHint": "按请求次数计费的订阅套餐（Lite 约 1,200 次/5 小时、9,000 次/周、18,000 次/月；Pro 约 6 倍），与按量 Key 互不通用。模型库动态更新：默认 tc-code-latest（Auto 自动匹配），也可手填官方公布的模型名（不在清单时由服务端判定可用性）。暂不支持多模态。",
+			"planHint": "按请求次数计费的订阅套餐（Lite 约 1,200 次/5 小时、9,000 次/周、18,000 次/月；Pro 约 6,000 次/5 小时），与按量 Key 互不通用。模型库动态更新：默认 tc-code-latest（Auto 自动匹配），也可手填官方公布的模型名（不在清单时由服务端判定可用性）。暂不支持多模态。",
 			"manualLabel": "手填模型名（套餐动态模型库）",
 			"manualPlaceholder": "输入官方公布的模型名（如 minimax-m2.5 / kimi-k2.5 / glm-5），回车或失焦生效",
 			"unknownModel": "该模型名不在内置清单中（套餐模型库动态更新），元数据按保守值处理；若服务端报 invalid model，请改回 tc-code-latest。",
@@ -550,10 +550,21 @@
 		},
 		"minimax": {
 			"name": "MiniMax",
-			"entrypoint": "MiniMax 入口地址",
-			"selectApiEndpoint": "根据您的区域选择 API 端点：",
-			"forChina": "用于中国，或",
-			"forOtherLocations": "用于所有其他位置。"
+			"lineLabel": "MiniMax 入口",
+			"lineChina": "国内站（api.minimax.cn，默认）",
+			"lineInternational": "国际站（api.minimax.io）",
+			"lineHint": "两站独立控制台、各自建钥，换站必须换 Key；M 套餐（Coding Plan）Key 与按量 Key 不互通。",
+			"consoleButton": "打开 MiniMax 控制台",
+			"docsButton": "打开 MiniMax 文档",
+			"syncOk": "在线同步成功（{{count}} 个模型，已并入内置清单）",
+			"syncFail": "在线同步失败（点右侧重试；原因见下方）",
+			"syncIdle": "填入密钥后自动同步模型清单",
+			"refresh": "刷新",
+			"refreshing": "刷新中…",
+			"unknownModel": "该模型不在内置清单里（在线同步回来的新模型）：元数据按保守值显示，计价不估算。",
+			"reasoningLabel": "思考强度",
+			"reasoningDescription": "仅内置清单内的模型发送 reasoning_effort；不选 / 关闭即官方默认 max（MiniMax 思考不可关闭，none 会 400）。",
+			"priceNote": "价格为国内站人民币静态估算（元/百万 tokens：输入按缓存命中/未命中两档 + 输出）；国际站沿用同一估算，官方美元价见知识库。"
 		},
 		"huaweiCloudMaas": {
 			"name": "华为云 MaaS"

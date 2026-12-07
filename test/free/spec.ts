@@ -141,7 +141,6 @@ const EXPECTED_POOL_ORDER = [
 	"particle-ai/particle-1:free",
 	"stealth/glyph-cluster",
 	"nvidia/nemotron-3-ultra-550b-a55b:free",
-	"recursive/flint-v1.0:free",
 	"nemotron3-nano-30b",
 	"gpt-oss-20b",
 	"gpt-oss-120b",
@@ -155,12 +154,12 @@ const EXPECTED_POOL_ORDER = [
 	"Qwen3.5-9B",
 	"nvidia/nemotron-3.5-lightning:free",
 	LFM3_ID,
-	"reflection/beam-free", // 2026-11-28 回归（KB 08 #279），池尾垫底待实弹
+	"reflection/beam-contributor", // 2026-11-28 回归（#279）；2026-12-07 起 id 由 beam-free 换为 beam-contributor，池尾垫底不变
 ] as const
 
 /**
  * 合成分表（**测试内唯一一份**，⛔ 不在别处再抄）：与 free-pools.ts 头注释的口径一致。
- * 只覆盖非失败组前 19 项；32K 链尾两项与 A 组垫底四项（含回归待实弹的 Beam）的分数不参与
+ * 只覆盖非失败组前 18 项；32K 链尾两项与 A 组垫底四项（含回归待实弹的 Beam）的分数不参与
  * 顺序断言（硬规则例外），逐模型外部证据与权重推导见 KB 07 §7.9 修订块。
  */
 const BLENDED_SCORES: Record<string, number> = {
@@ -174,7 +173,6 @@ const BLENDED_SCORES: Record<string, number> = {
 	"particle-ai/particle-1:free": 76.0,
 	"stealth/glyph-cluster": 75.0,
 	"nvidia/nemotron-3-ultra-550b-a55b:free": 63.3,
-	"recursive/flint-v1.0:free": 63.0,
 	"nemotron3-nano-30b": 53.2,
 	"gpt-oss-20b": 49.1,
 	"gpt-oss-120b": 49.1,
@@ -192,19 +190,20 @@ const expectedVisionOrder = (ids: readonly string[]) =>
 		.map((c) => c.id)
 
 // ---------------------------------------------------------------------------
-// 候选链组装（共 25 项；2026-11-24 全池重排并扩池 17 → 25（KB 08 #267）；2026-11-28 复核：
-// 移除 Dots3-Note、Beam 1.0 回归池尾（KB 08 #279））
+// 候选链组装（共 24 项；2026-11-24 全池重排并扩池 17 → 25（KB 08 #267）；2026-11-28 复核：
+// 移除 Dots3-Note、Beam 1.0 回归池尾（KB 08 #279）；2026-12-07 复核：移除 Flint v1.0、
+// Beam 改 id beam-contributor，池 25 → 24）
 // ---------------------------------------------------------------------------
 
-test("单一池：无 listing 时 25 个候选（全部精确 ID）且逐字等于定稿序", () => {
+test("单一池：无 listing 时 24 个候选（全部精确 ID）且逐字等于定稿序", () => {
 	const chain = buildFreeCandidateChain({ hasImages: false })
-	assert.equal(chain.length, 25) // OVH 15 + Kilo 10（全部精确 ID，无 listingMatch 条目）
-	// 渠道分布：OVH 15 + Kilo 10；Zen 已移出池；Dots3-Note（#279，2026-11-28 listing 消失 + POST 404）、
-	// Crouton Alpha（#256）、North Mini Code（#267，2026-11-23 listing 消失 + POST 404）均已移除
-	// （Beam 1.0 曾于 #255 移除，2026-11-28 复核回归池尾）
+	assert.equal(chain.length, 24) // OVH 15 + Kilo 9（全部精确 ID，无 listingMatch 条目）
+	// 渠道分布：OVH 15 + Kilo 9；Zen 已移出池；Dots3-Note（#279）、Crouton Alpha（#256）、
+	// North Mini Code（#267）、Flint v1.0（2026-12-07 listing 消失 + POST 404）均已移除
+	// （Beam 1.0 曾于 #255 移除，2026-11-28 复核回归池尾；2026-12-07 改 id beam-contributor）
 	assert.equal(chain.filter((c) => c.lane === "zen").length, 0)
 	assert.equal(chain.filter((c) => c.lane === "ovh").length, 15)
-	assert.equal(chain.filter((c) => c.lane === "kilo").length, 10)
+	assert.equal(chain.filter((c) => c.lane === "kilo").length, 9)
 	assert.deepEqual(
 		chain.map((c) => c.id),
 		EXPECTED_POOL_ORDER,
@@ -218,9 +217,10 @@ test("#267 结构性：FREE_POOL 与单一常量表一致，非失败组合成�
 		FREE_POOL.map((c) => c.id),
 		EXPECTED_POOL_ORDER,
 	)
-	assert.equal(new Set(EXPECTED_POOL_ORDER).size, 25, "期望表自身不得有重复/漏项")
-	// 硬规则主断言：非失败组（前 19 项）合成分非递增（分数表 = 本文件唯一一份 BLENDED_SCORES）
-	const nonFailed = EXPECTED_POOL_ORDER.slice(0, 19)
+	assert.equal(new Set(EXPECTED_POOL_ORDER).size, 24, "期望表自身不得有重复/漏项")
+	// 硬规则主断言：非失败组（前 18 项，2026-12-07 移除 Flint v1.0 后 19 → 18）合成分非递增
+	// （分数表 = 本文件唯一一份 BLENDED_SCORES）
+	const nonFailed = EXPECTED_POOL_ORDER.slice(0, 18)
 	for (let i = 1; i < nonFailed.length; i++) {
 		const prev = BLENDED_SCORES[nonFailed[i - 1]]
 		const cur = BLENDED_SCORES[nonFailed[i]]
@@ -228,16 +228,17 @@ test("#267 结构性：FREE_POOL 与单一常量表一致，非失败组合成�
 		assert.ok(prev >= cur, `合成分必须非递增：#${i} ${nonFailed[i - 1]}(${prev}) → #${i + 1} ${nonFailed[i]}(${cur})`)
 	}
 	// 硬规则②：登记窗口 <64K 排非失败组末尾——qwen3-vl(32.3) / Qwen2.5-VL(27.2) 分数都高于
-	// #19 nemotron3-omni(24.7) 也不许插队（把这两个字面量写死，表错即红）
-	assert.equal(FREE_POOL[19].id, "qwen3-vl-30b-a3b")
-	assert.equal(FREE_POOL[20].id, "Qwen2.5-VL-72B-Instruct")
+	// 末位非失败项 nemotron3-omni(24.7) 也不许插队（把这两个字面量写死，表错即红）
+	assert.equal(FREE_POOL[18].id, "qwen3-vl-30b-a3b")
+	assert.equal(FREE_POOL[19].id, "Qwen2.5-VL-72B-Instruct")
 	assert.ok(BLENDED_SCORES["qwen3-vl-30b-a3b"] === undefined, "32K 链尾项不进分数表（不参与顺序断言）")
-	assert.ok(32.3 > 24.7 && 27.2 > 24.7, "链尾两项分数确实高于 #19：若不成立说明本规则已无意义")
+	assert.ok(32.3 > 24.7 && 27.2 > 24.7, "链尾两项分数确实高于非失败组末位：若不成立说明本规则已无意义")
 	// 硬规则①：A 组未合格三项 + 回归待实弹的 Beam 垫底（v4.1：Qwen3.5-9B A1=9、Lightning A2=0、
-	// LFM3 A=9；Beam 2026-11-28 listing 回归 + POST 200 后按用户裁定重回池尾，KB 08 #279）
+	// LFM3 A=9；Beam 2026-11-28 listing 回归 + POST 200 后按用户裁定重回池尾（#279），
+	// 2026-12-07 起 id 为 beam-contributor（原 beam-free 404 实证下线，同模型贡献者变体））
 	assert.deepEqual(
-		FREE_POOL.slice(21).map((c) => c.id),
-		["Qwen3.5-9B", "nvidia/nemotron-3.5-lightning:free", LFM3_ID, "reflection/beam-free"],
+		FREE_POOL.slice(20).map((c) => c.id),
+		["Qwen3.5-9B", "nvidia/nemotron-3.5-lightning:free", LFM3_ID, "reflection/beam-contributor"],
 	)
 })
 
@@ -273,8 +274,10 @@ test("#267 元测试：池首窗口与设置页同源，带图链不单独定序
 // 2026-11-11 增补：Beam 1.0 渠道下线（KB 08 #255）；2026-11-28 复核：Beam listing 回归 + POST 200，
 // 按用户裁定出清本清单、重回池尾垫底（KB 08 #279）——「回归待实弹」≠死项。
 // 2026-11-13 增补：Crouton Alpha 从 Kilo listing 消失（KB 08 #256，登记时实测复核 382 项中缺失）。
-// 2026-11-24 增补：North Mini Code 从 Kilo listing 消失（KB 08 #266，listing 缺行 + POST 404）；
-//   recursive/flint-v1.0:free 移出死项清单——它在 2026-11-23 listing 回归且 POST 200，本轮入池（#267）。
+// 2026-11-24 增补：North Mini Code 从 Kilo listing 消失（KB 08 #266，listing 缺行 + POST 404）。
+// 2026-12-07 增补：recursive/flint-v1.0:free 再次入死项清单（两源 listing 整行消失 + POST 404；
+//   换代 v1.1 走候选提案，未经裁定不入池）；reflection/beam-free 死项化（原 id POST 404，
+//   模型本体未死——池内已改用 beam-contributor，见 FREE_POOL 池尾）。
 test("存活复核回归：死项、付费行与 2 个虚拟路由器 ID 均不入静态池", () => {
 	const ids = FREE_POOL.map((c) => c.id)
 	const dead = [
@@ -282,6 +285,8 @@ test("存活复核回归：死项、付费行与 2 个虚拟路由器 ID 均不�
 		"stealth/crouton-alpha", // 2026-11-13 渠道下线（KB 08 #256）：Kilo listing 382 项中缺失
 		"cohere/north-mini-code:free", // 2026-11-24 增补（KB 08 #266）：listing 缺行 + POST 404
 		"dots-studio/dots-3-note-preview:free", // 2026-11-28 增补（KB 08 #279）：两源 listing 缺行 + POST 404
+		"recursive/flint-v1.0:free", // 2026-12-07 增补：两源 listing 消失 + POST 404（换代 v1.1 待裁定）
+		"reflection/beam-free", // 2026-12-07 增补：原 id POST 404（池内改用 beam-contributor）
 		"xingchen-agi/xing4.0-29b-a4b:free",
 		"google/gemma-4-31b-it:free",
 		"liquid/lfm-2.5-2.6b:free",
@@ -342,7 +347,7 @@ test("单一池：listing 行元数据覆盖静态表（exact-ID 解析）", () 
 	// 只给 Super VL 一行（其余 Kilo 条目不在清单 → 门控剔除），窗口/上限/vision 均以 listing 为准
 	const rows = [{ id: "nvidia/nemotron-3.5-super-vl:free", contextWindow: 999_000, maxOutput: 8_192, vision: false }]
 	const chain = buildFreeCandidateChain({ hasImages: false, kiloFreeRows: rows })
-	assert.equal(chain.length, 16) // 15 OVH + 1 Kilo（其余 9 个 Kilo 条目不在清单 → 门控剔除）
+	assert.equal(chain.length, 16) // 15 OVH + 1 Kilo（其余 8 个 Kilo 条目不在清单 → 门控剔除）
 	const superVl = chain.find((candidate) => candidate.id === "nvidia/nemotron-3.5-super-vl:free")
 	assert.ok(superVl, "Super VL 条目应被 listing 解析出来")
 	assert.equal(superVl?.contextWindow, 999_000)
@@ -410,16 +415,13 @@ test("上下文窗口：OVH 端点 / Kilo 静态实证表的权威值", () => {
 	assert.equal(byId("baidu/ernie-5.5-flash-preview:free")?.maxOutput, 921_600)
 	assert.equal(byId("particle-ai/particle-1:free")?.contextWindow, 1_048_576)
 	assert.equal(byId("particle-ai/particle-1:free")?.maxOutput, 943_718) // 2026-11-28 两源 listing 同步（原 131_072）
-	assert.equal(byId("recursive/flint-v1.0:free")?.contextWindow, 262_144)
-	assert.equal(byId("recursive/flint-v1.0:free")?.maxOutput, 235_929)
-	// #279 回归行（2026-11-28 listing 复核，元数据与移除前一致）
-	assert.equal(byId("reflection/beam-free")?.contextWindow, 1_048_576)
-	assert.equal(byId("reflection/beam-free")?.maxOutput, 131_072)
-	assert.equal(byId("reflection/beam-free")?.vision, false, "listing 仅 text")
+	// #279 回归行（2026-11-28 回归；2026-12-07 起 id 为 beam-contributor，元数据与回归时一致）
+	assert.equal(byId("reflection/beam-contributor")?.contextWindow, 1_048_576)
+	assert.equal(byId("reflection/beam-contributor")?.maxOutput, 131_072)
+	assert.equal(byId("reflection/beam-contributor")?.vision, false, "listing 仅 text")
 	// #267 vision 判据：Kilo 按 listing 模态；OVH 带图探针未通过前不声明
 	assert.equal(byId("particle-ai/particle-1:free")?.vision, true, "Kilo listing text+image → 声明")
 	assert.equal(byId("baidu/ernie-5.5-flash-preview:free")?.vision, false, "listing 仅 text")
-	assert.equal(byId("recursive/flint-v1.0:free")?.vision, false, "listing 仅 text")
 	assert.equal(byId("nemotron3-omni-30b")?.vision, false, "OVH 带图探针未完成，未验证不声明")
 	assert.equal(byId("qwen3-vl-30b-a3b")?.vision, false, "OVH 带图探针未完成，未验证不声明")
 })
@@ -486,8 +488,8 @@ test("Kilo listing 拉取失败时只放行已实证精确 ID 的条目", () => 
 	const kilo = chain.filter((candidate) => candidate.lane === "kilo")
 	assert.equal(
 		kilo.length,
-		10,
-		"10 个已实证 Kilo 条目应全部放行（池内已无待解析条目；Dots3-Note #279 / Crouton Alpha #256 / North Mini Code #266 已下线移除）",
+		9,
+		"9 个已实证 Kilo 条目应全部放行（池内已无待解析条目；Dots3-Note #279 / Crouton Alpha #256 / North Mini Code #266 / Flint v1.0 已下线移除）",
 	)
 })
 
@@ -1328,10 +1330,12 @@ test("审查结构性：双语文案须说明请求仍经 Kilo 网关并含冲�
 // ---------------------------------------------------------------------------
 
 /**
- * OpenRouter 独有免费 ID（快照里有、FREE_POOL 不收）：2026-11-28 复核后剩 2 个。
- * Gemma 4 两项沿用「合成基准系统性高估 Gemma 系编码」裁定不入池。flint-v1.0 / ernie /
- * particle-1 已入 FREE_POOL，不再是「独有」；ling-3.2-flash 于 2026-11-28 从官方免费清单
- * 消失（快照同步移除，KB 08 #279）。
+ * OpenRouter 独有免费 ID（快照里有、FREE_POOL 不收）：Gemma 4 两项沿用「合成基准系统性
+ * 高估 Gemma 系编码」裁定不入池。2026-12-07 起 recursive/flint-v1.1:free 也在快照里但不在
+ * 池中——那是「候选待裁定」（v1.0 已死，提案见 KB 07 §7.9），不是排除裁定，故不进本清单；
+ * scaledown/toolcall:free（约束解码工具翻译模型）与 ~recursive/flint-latest:free（别名行）
+ * 同理按性质不收，断言分散在下方快照测试里。ernie / particle-1 已入 FREE_POOL，
+ * 不再是「独有」；ling-3.2-flash 于 2026-11-28 从官方免费清单消失（快照同步移除，#279）。
  */
 const OPENROUTER_EXCLUSIVE_IDS = ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free"]
 
@@ -1404,9 +1408,9 @@ test("OpenRouter 清单解析：去重、非对象 payload 一律空数组", () 
 	assert.equal(parseOpenRouterFreeModels({ data: [{ id: "dup:free" }, { id: "dup:free" }] }).length, 1)
 })
 
-test("OpenRouter 清单快照：10 项实测（2026-11-28 刷新）、含 2 个独有 ID、⛔ 不污染 FREE_POOL", () => {
+test("OpenRouter 清单快照：12 项实测（2026-12-07 刷新）、含 2 个独有 ID、⛔ 不污染 FREE_POOL", () => {
 	const ids = OPENROUTER_FREE_MODELS_SNAPSHOT.map((model) => model.id)
-	assert.equal(OPENROUTER_FREE_MODELS_SNAPSHOT.length, 10)
+	assert.equal(OPENROUTER_FREE_MODELS_SNAPSHOT.length, 12)
 	assert.equal(new Set(ids).size, ids.length, "快照不得重复")
 	assert.ok(ids.every((id) => id.endsWith(":free")))
 	assert.ok(!ids.includes(OPENROUTER_FREE_ROUTER_ID))
@@ -1418,11 +1422,17 @@ test("OpenRouter 清单快照：10 项实测（2026-11-28 刷新）、含 2 个�
 	// 2026-11-28 快照刷新（KB 08 #279）：dots-3-note / ling-3.2-flash 已从官方免费清单消失（无新增顶替）
 	assert.ok(!ids.includes("dots-studio/dots-3-note-preview:free"), "已从官方清单消失的条目不得留在快照")
 	assert.ok(!ids.includes("inclusionai/ling-3.2-flash:free"))
+	// 2026-12-07 快照刷新：flint-v1.0 由 v1.1 顶替；新增 latest 别名行与 scaledown/toolcall（CDM）
+	assert.ok(!ids.includes("recursive/flint-v1.0:free"), "换代后旧 id 不得留在快照")
+	assert.ok(ids.includes("recursive/flint-v1.1:free"))
+	assert.ok(ids.includes("~recursive/flint-latest:free"), "官方 latest 别名行照实展示")
+	assert.ok(ids.includes("scaledown/toolcall:free"))
+	assert.ok(!FREE_POOL.some((candidate) => candidate.id === "scaledown/toolcall:free"), "CDM 工具翻译模型不入池")
 	for (const id of OPENROUTER_EXCLUSIVE_IDS) {
 		assert.ok(ids.includes(id), `快照应含独有免费 ID：${id}`)
 		assert.ok(!FREE_POOL.some((candidate) => candidate.id === id), `独有 ID 不得进 FREE_POOL：${id}`)
 	}
-	assert.equal(FREE_POOL.length, 25, "清单展示不得改变默认池规模")
+	assert.equal(FREE_POOL.length, 24, "清单展示不得改变默认池规模")
 })
 
 test("OpenRouter 清单结构性：展示模块与池唯一真源互不反向引用", () => {

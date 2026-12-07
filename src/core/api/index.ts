@@ -9,6 +9,7 @@ import { BigmodelHandler } from "./providers/bigmodel"
 import { DeepSeekHandler } from "./providers/deepseek"
 import { FreeModelHandler } from "./providers/free"
 import { MimoHandler } from "./providers/mimo"
+import { MinimaxHandler } from "./providers/minimax"
 import { MoonshotHandler } from "./providers/moonshot"
 import { OpenAiHandler } from "./providers/openai"
 import { SiliconflowHandler } from "./providers/siliconflow"
@@ -168,6 +169,18 @@ function createHandlerForProvider(
 				siliconflowModelInfo:
 					mode === "plan" ? options.planModeSiliconflowModelInfo : options.actModeSiliconflowModelInfo,
 				apiLine: options.siliconflowApiLine,
+			})
+		case "minimax":
+			// MiniMax（2026-12-07，KB 08 #288）：OpenAI 兼容，基址由入口下拉（minimaxApiLine，
+			// 默认国内站）决定；思考档位 reasoning_effort 仅内置清单发送，多轮回传
+			// reasoning_content（取舍见 handler 头注）。
+			return new MinimaxHandler({
+				onRetryAttempt: options.onRetryAttempt,
+				minimaxApiKey: options.minimaxApiKey?.trim(),
+				apiModelId,
+				minimaxModelInfo: mode === "plan" ? options.planModeMinimaxModelInfo : options.actModeMinimaxModelInfo,
+				reasoningEffort: resolveReasoningEffort(apiProvider, options, mode),
+				apiLine: options.minimaxApiLine,
 			})
 		default:
 			// 未配置或历史配置里的未知 provider：回落 DeepSeek（产品默认预设）

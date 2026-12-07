@@ -102,6 +102,20 @@ describe("ModelQuickSwitchMenu 含 Kimi 条目", () => {
 		expect(values.modelId).toBe("hy3")
 	})
 
+	it("点 MiniMax 条目写入 minimax + 默认档 MiniMax-M3.1-Flash，价格行按国内人民币价（KB 08 #288）", async () => {
+		// deepseek-v4-pro 属于 deepseek 清单且不在 MiniMax 清单里 → 触发归属纠正落默认档
+		state.currentModelId = "deepseek-v4-pro"
+		render(<ModelQuickSwitchMenu mode={"act" as never} trigger={<button type="button">model</button>} />)
+		expect(screen.getByText("MiniMax")).toBeTruthy()
+		// 默认档标准价：输入命中 0.1 / 未命中 1 / 输出 4（国内人民币静态价）
+		expect(screen.getByText("输入 ¥0.1–1 / 输出 ¥4")).toBeTruthy()
+		fireEvent.click(screen.getByText("MiniMax"))
+		await waitFor(() => expect(mocks.handleModeFieldsChange).toHaveBeenCalledTimes(1))
+		const [, values] = mocks.handleModeFieldsChange.mock.calls[0]
+		expect(values.provider).toBe("minimax")
+		expect(values.modelId).toBe("MiniMax-M3.1-Flash")
+	})
+
 	it("deepseek-v4-pro 两家都在售：切到 TokenHub 保留该 id（归属判据「已知 id 保留」面，#277）", async () => {
 		// 默认 state.currentModelId = "deepseek-v4-pro"：该 id 同时在 deepseek 与 TokenHub 清单里
 		render(<ModelQuickSwitchMenu mode={"act" as never} trigger={<button type="button">model</button>} />)

@@ -22,6 +22,7 @@ import type { ToolValidator } from "../ToolValidator"
 import type { TaskConfig } from "../types/TaskConfig"
 import type { StronglyTypedUIHelpers } from "../types/UIHelpers"
 import { captureAccepted, captureRejected, getModelInfo } from "../utils/AiOutputTelemetry"
+import { announceAiApprovalReferral, requestAiApproval, withAiApprovalLock } from "../utils/aiApproval"
 import { type FileOpsResult, FileProviderOperations } from "../utils/FileProviderOperations"
 import { PatchParser } from "../utils/PatchParser"
 import { PathResolver } from "../utils/PathResolver"
@@ -789,6 +790,20 @@ export class ApplyPatchHandler implements IFullyManagedTool {
 		const patch = { ...message, content: rawInput }
 		const completeMessage = JSON.stringify(patch)
 		const shouldAutoApprove = await config.callbacks.shouldAutoApproveToolWithPath(block.name, message.path)
+		// 08 #289：AI 审批（与 WriteToFileToolHandler 同款）——未勾自动批准时送审；
+		// 跨身份范围写入不送审（硬人工闸）。审查与转人工播报在每任务锁内、先于 ask。
+		const aiVerdict = shouldAutoApprove
+			? undefined
+			: await withAiApprovalLock(config, async () => {
+					const verdict = (await config.autoApprover.isWriteWithinScope(message.path))
+						? await requestAiApproval(config, "tool", completeMessage)
+						: undefined
+					if (verdict === "deny" || verdict === "failed") {
+						// #293：先摘半截卡再播报（本 handler 的审批卡型是 "tool"）
+						await announceAiApprovalReferral(config, verdict, "tool")
+					}
+					return verdict
+				})
 
 		// Extract provider info for telemetry
 		const { providerId, modelId } = getModelInfo(config)
@@ -802,7 +817,7 @@ export class ApplyPatchHandler implements IFullyManagedTool {
 				}
 			: { filesCreated: 0, filesDeleted: 0, filesMoved: 0 }
 
-		if (shouldAutoApprove) {
+		if (shouldAutoApprove || aiVerdict === "allow") {
 			await config.callbacks.removeLastPartialMessageIfExistsWithType("ask", "tool")
 			await config.callbacks.say("tool", completeMessage, undefined, undefined, false)
 			telemetryService.captureToolUsage(

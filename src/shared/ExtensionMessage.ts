@@ -80,6 +80,8 @@ export interface ExtensionState {
 	mcpResponsesCollapsed?: boolean
 	strictPlanModeEnabled?: boolean
 	yoloModeToggled?: boolean
+	/** 08 #289：AI 审批开关（审批弹窗复选框 ↔ updateSettings ↔ postState 往返） */
+	aiApprovalToggled?: boolean
 	useAutoCondense?: boolean
 	subagentsEnabled?: boolean
 	clineWebToolsEnabled?: ClineFeatureSetting

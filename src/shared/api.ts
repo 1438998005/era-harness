@@ -798,6 +798,18 @@ export const bigmodelModels = {
 		cacheWritesPrice: 8,
 		outputPrice: 28,
 	},
+	"glm-5.4": {
+		...glm53BaseInfo,
+		name: "GLM-5.4",
+		// 官方迁移页（2026-12-07 核对）：最大上下文 1M / 最大输出 128K / 原生多模态输入
+		// （文本、图像、视频与文件）；深度思考强制（thinking={type:"enabled"}，reasoning_effort
+		// 控强度）—— 请求侧按 5.3 系 forced 口径处理（bigmodelThinkingCapability）。
+		// 价格与 GLM-5.3 同档（2 / 8 / 28，官方定价页 2026-12-07 核对）。
+		supportsImages: true,
+		cacheReadsPrice: 2,
+		cacheWritesPrice: 8,
+		outputPrice: 28,
+	},
 	"glm-5.3-flashx": {
 		...glm53BaseInfo,
 		name: "GLM-5.3-FlashX",
@@ -868,6 +880,8 @@ export const bigmodelModels = {
 		maxTokens: 96_000,
 		// 唯一有实证的例外：满额 96K 输出把输入预算压到 32K，28.6k prompt 即 400 code=1261（D45）
 		contextWindowIncludesOutput: true,
+		// 2026-12-07 核对：商业定价页已不列此款，但官方模型总览文档仍列「GLM-4.5-Flash
+		// 免费文本模型（128K）」→ 保留（免费款按 0 元语义不变）；下次复核若文档也消失再移除。
 		inputPrice: 0,
 		cacheReadsPrice: 0,
 		cacheWritesPrice: 0,
@@ -943,8 +957,8 @@ export function getBigmodelModelInfo(modelId: string, modelInfo?: ModelInfo): Mo
 // API 三种 Key 互不通用），所以做成独立 provider，而不是同一个条目里加"入口"下拉——
 // 用户必须能一眼看出"我现在花的是套餐还是余额"。
 //
-// 模型清单直接复用：套餐覆盖范围官方没给完整清单（只写"由 GLM-5.3 驱动"），多列不报错、
-// 少列会挡住用户；上下文/输出上限、思考能力判定也与按量完全一致。
+// 模型清单直接复用：官方套餐页已明示全档位支持 GLM-5.4（2026-12-07 核对；此前仅写
+// "由 GLM-5.3 驱动"）；上下文/输出上限、思考能力判定也与按量完全一致。
 // 唯一差别是**计费**：套餐不按 token 扣费，价格一律归零，否则用量页会显示一笔没花的钱。
 
 export type BigmodelPlanModelId = BigmodelModelId
@@ -1081,6 +1095,18 @@ export {
 
 import { resolveSiliconflowModelId, siliconflowDefaultModelId } from "./siliconflow-models"
 
+// MiniMax（2026-12-07，KB 08 #288）：模型清单拆到 ./minimax-models（同 siliconflow 拆法，
+// 归属注册与 re-export 在 api.ts），请求侧拆到 ./minimax-request。
+export {
+	getMinimaxModelInfo,
+	type MinimaxModelId,
+	minimaxDefaultModelId,
+	minimaxModels,
+	resolveMinimaxModelId,
+} from "./minimax-models"
+
+import { minimaxDefaultModelId, resolveMinimaxModelId } from "./minimax-models"
+
 /**
  * 该 id 是否明显属于某家**有内置清单**的 provider。
  * 用来处理「切到无清单的 OpenAI 兼容端点时，别家的模型 id 会被原样发出去」。
@@ -1097,7 +1123,8 @@ export function modelIdBelongsToKnownCatalog(modelId: string | undefined): boole
 		resolveMoonshotModelId(modelId) !== undefined ||
 		resolveTencentTokenhubModelId(modelId) !== undefined ||
 		resolveTencentCodingPlanModelId(modelId) !== undefined ||
-		resolveSiliconflowModelId(modelId) !== undefined
+		resolveSiliconflowModelId(modelId) !== undefined ||
+		resolveMinimaxModelId(modelId) !== undefined
 	)
 }
 
@@ -1123,6 +1150,8 @@ export function apiProviderDefaultModelId(provider: string | undefined): string 
 			return tencentCodingPlanDefaultModelId
 		case "siliconflow":
 			return siliconflowDefaultModelId
+		case "minimax":
+			return minimaxDefaultModelId
 		default:
 			return undefined
 	}
@@ -1150,6 +1179,8 @@ export function isBuiltinModelId(provider: string | undefined, modelId: string |
 			return resolveTencentCodingPlanModelId(modelId) !== undefined
 		case "siliconflow":
 			return resolveSiliconflowModelId(modelId) !== undefined
+		case "minimax":
+			return resolveMinimaxModelId(modelId) !== undefined
 		default:
 			return true
 	}

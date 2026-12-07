@@ -303,7 +303,11 @@ export class LogDiagnoseToolHandler implements IFullyManagedTool {
 			if (await config.callbacks.shouldAutoApproveToolWithPath(block.name, displayPath)) {
 				await config.callbacks.say("tool", completeMessage, undefined, undefined, false)
 			} else {
-				const didApprove = await ToolResultUtils.askApprovalAndPushFeedback("tool", completeMessage, config)
+				// #297 B7：本卡的 tool 字段是 "readFile"（播报表默认不发，防与 readFile 的
+				// 自播重复）——但自动批准路径上面明明会 say，AI 放行不该比自动批准更「隐形」。
+				const didApprove = await ToolResultUtils.askApprovalAndPushFeedback("tool", completeMessage, config, {
+					announceWhenAiApproved: true,
+				})
 				if (!didApprove) {
 					return formatResponse.toolDenied()
 				}

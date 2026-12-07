@@ -598,6 +598,7 @@ export class Controller {
 		const mode = this.stateManager.getGlobalSettingsKey("mode")
 		const strictPlanModeEnabled = this.stateManager.getGlobalSettingsKey("strictPlanModeEnabled")
 		const yoloModeToggled = this.stateManager.getGlobalSettingsKey("yoloModeToggled")
+		const aiApprovalToggled = this.stateManager.getGlobalSettingsKey("aiApprovalToggled")
 		const useAutoCondense = this.stateManager.getGlobalSettingsKey("useAutoCondense")
 		const subagentsEnabled = this.stateManager.getGlobalSettingsKey("subagentsEnabled")
 		const userInfo = this.stateManager.getGlobalStateKey("userInfo")
@@ -680,6 +681,7 @@ export class Controller {
 			mode,
 			strictPlanModeEnabled,
 			yoloModeToggled,
+			aiApprovalToggled: aiApprovalToggled ?? false,
 			useAutoCondense,
 			subagentsEnabled,
 			userInfo,

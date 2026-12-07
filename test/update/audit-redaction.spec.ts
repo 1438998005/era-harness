@@ -1041,7 +1041,7 @@ function healthLine(entry: Record<string, unknown>): string {
 
 test("#240 summarizeModelHealth：按 model 聚合工具失败 / 命令失败 / 疑似静默 / parse repair", () => {
 	const bad = "nvidia/nemotron-3.5-super-vl:free"
-	const good = "reflection/beam-free"
+	const good = "reflection/beam-contributor"
 	const lines = [
 		healthLine({ event: "tool", tool: "execute_command", model: bad, outcome: "error" }),
 		healthLine({ event: "tool", tool: "execute_command", model: bad, outcome: "ok", suspect: true }),

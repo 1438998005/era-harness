@@ -274,8 +274,9 @@ describe("KB 08 #237：per-provider 槽的结构性对称与清单对齐", () =>
 			assert.ok(settings.has(String(key)), `${String(key)} 必须在 API_HANDLER_SETTINGS_FIELDS`)
 			assert.equal(secrets.has(String(key)), false, `${String(key)} 不能登记为密钥`)
 		}
-		// 2026-11-24（KB 08 #270）：腾讯云 TokenHub 入表（思考档只对混元系生效）；Coding Plan 动态库无槽
-		assert.equal(Object.keys(PROVIDER_REASONING_EFFORT_KEY).length, 6, "六家各一档，free/openai 无槽")
+		// 2026-11-24（KB 08 #270）：腾讯云 TokenHub 入表（思考档只对混元系生效）；Coding Plan 动态库无槽；
+		// 2026-12-07（KB 08 #288）：MiniMax 入表（low|medium|high|xhigh|max，none 400 → 不发即默认 max）
+		assert.equal(Object.keys(PROVIDER_REASONING_EFFORT_KEY).length, 7, "七家各一档，free/openai 无槽")
 		assert.equal(PROVIDER_REASONING_EFFORT_KEY.free, undefined)
 		assert.equal(PROVIDER_REASONING_EFFORT_KEY["tencent-coding-plan"], undefined)
 	})
@@ -337,8 +338,9 @@ describe("KB 08 #237：元测试（旧字段不读 / 单源接线 / proto 号段
 		assert.match(aux, /export function resolveReasoningEffort\(/, "读取判据也收在同一纯函数里")
 		const api = stripComments(readCode("src/core/api/index.ts"))
 		assert.match(api, /import \{ resolveReasoningEffort \} from "@shared\/aux-model"/)
-		// 2026-11-24（KB 08 #270）：腾讯 TokenHub 入列后 8 处（Coding Plan 按请求计费无思维档，不传）
-		assert.equal((api.match(/reasoningEffort: resolveReasoningEffort\(apiProvider, options, mode\)/g) ?? []).length, 8)
+		// 2026-11-24（KB 08 #270）：腾讯 TokenHub 入列后 8 处；2026-12-07（KB 08 #288）：MiniMax 入列后 9 处
+		// （Coding Plan 按请求计费无思维档，不传）
+		assert.equal((api.match(/reasoningEffort: resolveReasoningEffort\(apiProvider, options, mode\)/g) ?? []).length, 9)
 		assert.doesNotMatch(api, /reasoningEffort: mode === "plan"/, "各分支不得再各自读全局两槽")
 	})
 

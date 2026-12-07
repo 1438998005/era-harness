@@ -9,12 +9,14 @@ import {
 	getBigmodelPlanModelInfo,
 	getDeepSeekModelInfo,
 	getMimoModelInfo,
+	getMinimaxModelInfo,
 	getMoonshotModelInfo,
 	getSiliconflowModelInfo,
 	getTencentCodingPlanModelInfo,
 	getTencentTokenhubModelInfo,
 	ModelInfo,
 	mimoDefaultModelId,
+	minimaxDefaultModelId,
 	modelIdToWriteOnProviderSwitch,
 	moonshotDefaultModelId,
 	openAiModelInfoSaneDefaults,
@@ -22,6 +24,7 @@ import {
 	resolveBigmodelPlanModelId,
 	resolveCatalogModelId,
 	resolveMimoModelId,
+	resolveMinimaxModelId,
 	resolveMoonshotModelId,
 	resolveSiliconflowModelId,
 	resolveTencentCodingPlanModelId,
@@ -212,6 +215,20 @@ export function normalizeApiConfiguration(
 				selectedModelInfo: getSiliconflowModelInfo(resolvedModelId, siliconflowModelInfo),
 			}
 		}
+		case "minimax": {
+			// 与 siliconflow 分支同构（KB 08 #288）：小写归一 + 未知 id 保留
+			const requestedModelId = modelId?.trim()
+			const resolvedModelId = requestedModelId
+				? (resolveMinimaxModelId(requestedModelId) ?? requestedModelId)
+				: minimaxDefaultModelId
+			const minimaxModelInfo =
+				currentMode === "plan" ? apiConfiguration?.planModeMinimaxModelInfo : apiConfiguration?.actModeMinimaxModelInfo
+			return {
+				selectedProvider: provider,
+				selectedModelId: resolvedModelId,
+				selectedModelInfo: getMinimaxModelInfo(resolvedModelId, minimaxModelInfo),
+			}
+		}
 		case "openai":
 			const openAiModelId =
 				currentMode === "plan" ? apiConfiguration?.planModeOpenAiModelId : apiConfiguration?.actModeOpenAiModelId
@@ -324,6 +341,14 @@ export async function syncModeConfigurations(
 			updates.actModeApiModelId = sourceFields.apiModelId
 			updates.planModeSiliconflowModelInfo = sourceFields.siliconflowModelInfo
 			updates.actModeSiliconflowModelInfo = sourceFields.siliconflowModelInfo
+			break
+
+		// MiniMax（KB 08 #288）：同构
+		case "minimax":
+			updates.planModeApiModelId = sourceFields.apiModelId
+			updates.actModeApiModelId = sourceFields.apiModelId
+			updates.planModeMinimaxModelInfo = sourceFields.minimaxModelInfo
+			updates.actModeMinimaxModelInfo = sourceFields.minimaxModelInfo
 			break
 
 		default:

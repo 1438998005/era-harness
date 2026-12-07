@@ -37,6 +37,10 @@
 			"label": "硅基流动 SiliconFlow"
 		},
 		{
+			"value": "minimax",
+			"label": "MiniMax"
+		},
+		{
 			"value": "openai",
 			"label": "OpenAI Compatible"
 		}

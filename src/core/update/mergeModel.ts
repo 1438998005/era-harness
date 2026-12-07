@@ -55,7 +55,14 @@ interface MergeCatalog {
 const MERGE_CATALOGS: MergeCatalog[] = [
 	{ provider: "deepseek", providerLabel: "DeepSeek", models: deepSeekModels, recommended: "deepseek-v4-pro" },
 	{ provider: "mimo", providerLabel: "Xiaomi MiMo", models: mimoModels, recommended: "mimo-v2.6-pro" },
-	{ provider: "bigmodel", providerLabel: "智谱 BigModel", models: bigmodelModels, recommended: "glm-5.3" },
+	{
+		provider: "bigmodel",
+		providerLabel: "智谱 BigModel",
+		models: bigmodelModels,
+		// #297 B8（2026-12-07 裁定）：推荐位维持 glm-5.3——glm-5.4 尚未经真实 Key 实测验证，
+		// 目录价格已按官方页核对，但合并跑的是真实对话任务；验证通过后再切。
+		recommended: "glm-5.3",
+	},
 ]
 
 function isFreeModel(info: ModelInfo): boolean {

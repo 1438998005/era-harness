@@ -4,7 +4,7 @@
  * 数据来源（2026-11-28 复核，KB 08 #279）：
  * - Kilo 侧以运行时 listing `GET https://api.kilo.ai/api/gateway/models` 的 `isFree === true` 行为准
  *   （context_length / top_provider.max_completion_tokens / architecture.input_modalities）；
- *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster`、`reflection/beam-free`
+ *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster`、`reflection/beam-contributor`
  *   同样是免费行；反过来去掉 `:free` 的付费行绝不能拿来补位。
  * - OVH 侧以端点 `GET /v1/models`（无 key 可拉）的 context_length **与 max_completion_tokens**
  *   为准（2026-11-24 起端点已登记输出上限，本批全部换实证值，不再保守估值）。
@@ -13,22 +13,29 @@
  * - vision 判据：Kilo 条目按 listing `input_modalities` 含 `image`；OVH 端点无模态字段，
  *   只有带图探针（1×1 PNG data URL）通过才声明，未验证保守 false。
  *
- * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；2026-11-28 渠道复核修订，KB 08 #279；此前版本见 git 与 KB 07 §7.9）：
+ * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；2026-11-28 渠道复核修订，KB 08 #279；
+ * 2026-12-07 渠道复核修订；此前版本见 git 与 KB 07 §7.9）：
  * DeepSeek-V4.1-Flash-1017(ovh) → Qwen3.8-27B(ovh) → Qwen3.6-27B(ovh) →
  * Nemotron 3.5 Super VL(kilo) → Qwen3.5-397B(ovh) → Qwen3.6-35B-A3B(ovh) →
  * ERNIE 5.5 Flash Preview(kilo) → Particle-1(kilo) → Glyph Cluster(kilo) →
- * Nemotron 3 Ultra(kilo) → Flint(kilo) → Nemotron3 Nano 30B(ovh) → gpt-oss-20b(ovh) →
+ * Nemotron 3 Ultra(kilo) → Nemotron3 Nano 30B(ovh) → gpt-oss-20b(ovh) →
  * gpt-oss-120b(ovh) → Laguna XS 2.1(ovh) → Mistral Small 3.2(ovh) → Llama 3.3 70B(ovh) →
  * Nemotron 3 Nano Omni(kilo) → Nemotron3 Omni 30B(ovh) → Qwen3-VL-30B(ovh，32K 链尾) →
  * Qwen2.5-VL-72B(ovh，32K 链尾) → Qwen3.5-9B(ovh) → Nemotron 3.5 Lightning(kilo) →
- * LFM3-1.7B(kilo) → Beam 1.0(kilo，回归待实弹，池尾垫底)。
- * （共 25 项：OVH 15 + Kilo 10，池首 DeepSeek-V4.1-Flash-1017。2026-11-24 扩池**新增 9 项**、
+ * LFM3-1.7B(kilo) → Beam 1.0(kilo，beam-contributor，回归待实弹，池尾垫底)。
+ * （共 24 项：OVH 15 + Kilo 9，池首 DeepSeek-V4.1-Flash-1017。2026-11-24 扩池**新增 9 项**、
  *   **移除 1 项** cohere/north-mini-code:free（明细见 git 与 KB 07 §7.9）。2026-11-28 复核
  *   （KB 08 #279，三源完整清单 + POST 实证）：**移除** dots-studio/dots-3-note-preview:free
  *   ——Kilo 与 OpenRouter 两源官方免费清单整行消失，POST 404 实证下线；**回归** reflection/beam-free
  *   ——两源清单都在 + POST 200，按用户裁定重回池尾垫底（2026-11-11 因渠道下线 + v1.4 三次实弹
  *   44 轮全无有效响应移除，能否用等实弹复测）；particle-1 登记输出上限按两源 listing 同步
- *   131072 → 943718。）
+ *   131072 → 943718。2026-12-07 复核（三源程序化全量拉取 + POST 实证）：**移除**
+ *   recursive/flint-v1.0:free——两源整行消失、POST 404，由换代 recursive/flint-v1.1:free
+ *   接位（按「未经裁定不入池」走候选提案，见 KB 07 §7.9 提案表）；**beam-free 改 id**
+ *   reflection/beam-contributor——同模型贡献者条款变体（原 id POST 404、新 id 200，登记值
+ *   与池尾垫底位置不变）；OVH 15 项零漂移。本轮网页工具读数（称 Kilo 大换血 7 项消失、
+ *   OR :free 12 项含 ling-3.2-flash 等）经程序化比对证实为截断/幻觉，KB 07 §7.9 ③
+ *   「完整清单程序化比对」纪律再次生效。）
  *
  * 排序口径（2026-11-24 用户裁定，取代 #241「三源并重」与 #229/#241 的位次裁定）：
  * **合成分 = 外部强度 × 70% + 实弹 × 30%**（有实弹分者）；无实弹分 = 外部强度 × 风险系数
@@ -42,7 +49,8 @@
  * 外部权重敏感性（2026-11-24 重算复核，#277）：70% 上下各取 60%/80% 重算——取 60% 时
  * 5/6、11/12、19/20 位相邻互换；取 80% 时 4/5 互换、#14 gpt-oss-20b（47.4）落到 #16（48.6）之后；
  * 前 3 位、7–10 位与两条硬规则不受影响。（位次号均指 #267 重排后、#279 复核前的池序；
- * #279 移除 dots 后 dots 之后的位次各前移一位。）
+ * #279 移除 dots 后 dots 之后的位次各前移一位；2026-12-07 移除 flint-v1.0 后 flint 之后的
+ * 位次再各前移一位——条目注释里的 #N 仍是 #267 时代编号，读位次以本顺序表为准。）
  * 回升/复测判据不变：新入池 9 项零实弹，位置暂定；按打分表八连发逐个补测后复核
  * （建议第一发 DeepSeek-V4.1-Flash-1017）。带图链不单独定序，仍是 `filter(vision)`：
  * 首位 Super VL（池序 #4 顺延）。
@@ -114,7 +122,8 @@ export interface FreeCandidate {
 /**
  * 单一候选池：顺序 = 合成分降序（外部强度 70% + 实弹 30%，两条位置硬规则例外）。
  * 2026-11-24 全池重排并扩池 17 → 25 项（KB 08 #267：新增 9、移除 North Mini Code），池首 DeepSeek-V4.1-Flash-1017；
- * 2026-11-28 渠道复核（KB 08 #279）：移除 dots-3-note（listing 消失 + POST 404）、Beam 1.0 回归池尾、particle-1 输出上限同步。
+ * 2026-11-28 渠道复核（KB 08 #279）：移除 dots-3-note（listing 消失 + POST 404）、Beam 1.0 回归池尾、particle-1 输出上限同步；
+ * 2026-12-07 渠道复核：移除 flint-v1.0（404 实证，v1.1 走候选提案）、beam-free 改 id beam-contributor（池 25 → 24）。
  */
 export const FREE_POOL: readonly FreeCandidate[] = [
 	{
@@ -227,18 +236,8 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		vision: false,
 		// #10：合成分 63.3（外部 66×0.7 + 实弹 57×0.3）。550B-A55B 超大 MoE，NVIDIA 家族第 2 位。
 	},
-	{
-		id: "recursive/flint-v1.0:free",
-		lane: "kilo",
-		wire: "chat",
-		displayName: "Flint v1.0",
-		contextWindow: 262_144, // Kilo listing 实证
-		maxOutput: 235_929,
-		vision: false, // listing 仅 text
-		// #11：合成分 63.0（外部 70×0.7，方言不合规 ×0.90 → 63.0）。厂商自报 TB2.1 54.9 / SWE-V 74.2
-		// / SWE-Pro v2 89.7，但社区对 agentic 场景评价负面；探针输出 Qwen `<tool_call>`+`arg_key`
-		// 方言（已由 parse-assistant-message 归一器还原，KB 08 #269）。零实弹，位置暂定。
-	},
+	// recursive/flint-v1.0:free 已于 2026-12-07 复核移除（KB 08 #290）：两源 listing 整行消失 +
+	// POST 404；换代 recursive/flint-v1.1:free（同窗口/输出，39.8B-A2.5B）走候选提案，未经裁定不入池。
 	{
 		id: "nemotron3-nano-30b",
 		lane: "ovh",
@@ -378,17 +377,20 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// 强制推理不可关闭（reasoning:false → 400）。2026-11-24 探活复活（前两日 429）。
 	},
 	{
-		id: "reflection/beam-free",
+		id: "reflection/beam-contributor",
 		lane: "kilo",
 		wire: "chat",
 		displayName: "Beam 1.0",
-		contextWindow: 1_048_576, // Kilo listing 实证（2026-11-28 回归复核，与移除前同值）
+		contextWindow: 1_048_576, // Kilo listing 实证（2026-12-07 复核，与 beam-free 时代同值）
 		maxOutput: 131_072,
-		vision: false, // listing input_modalities 仅 text（2026-11-28 复核）
+		vision: false, // listing input_modalities 仅 text（2026-12-07 复核）
 		// #25（池尾，回归待实弹）：Reflection AI 501B-A23B（Apache 2.0），外部跑分不低（SWE-V 80.9~81.6、
-		// TB 2.1 80.1、SWE-Pro-Hard 77.2），但 2026-11-11 移除（KB 08 #255）的历史是渠道下线 +
-		// v1.4 三次实弹 44 轮全无有效响应；2026-11-28 两源清单回归 + POST 200，按用户裁定重回池尾垫底
-		// ——「在清单里」≠「能用」，位次等实弹复测定序。注意 id 无 `:free` 后缀但 isFree=true，
+		// TB 2.1 80.1、SWE-Pro-Hard 77.2；2026-12-07 取证补 AA 现行尺度指数 18，为全榜重标定口径），
+		// 但 2026-11-11 移除（KB 08 #255）的历史是渠道下线 + v1.4 三次实弹 44 轮全无有效响应；
+		// 2026-11-28 以 beam-free 回归池尾（用户裁定）。2026-12-07 起免费行改版为 beam-contributor
+		// （原 id POST 404 / 新 id 200 实证）：同一 Beam 1.0 权重、贡献者条款（prompts 可能被
+		// Reflection 用于改进模型——Kilo 渠道 mayTrainOnYourPrompts=true 徽标已覆盖该语义），
+		// 登记值与池尾垫底位置不变。注意 id 无 `:free` 后缀但 isFree=true，
 		// Kilo listing 门控按逐字相等匹配。
 	},
 ]

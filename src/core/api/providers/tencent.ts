@@ -190,7 +190,7 @@ export class TencentHandler implements ApiHandler {
 	}
 
 	/**
-	 * 历史 reasoning_content 回传（Moonshot 同位置语义）：内置清单内的模型（在售 16 款全部
+	 * 历史 reasoning_content 回传（Moonshot 同位置语义）：内置清单内的模型（在售 19 款全部
 	 * 深度思考）当前轮全部 assistant + 历史轮带 tool_calls 的 assistant 附加；未知 id
 	 * （在线同步 / Coding Plan 动态库）保守不附加，避免非思考模型收到该字段直接 400。
 	 */

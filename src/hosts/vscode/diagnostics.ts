@@ -14,6 +14,7 @@ import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { BIGMODEL_BASE_URL, BIGMODEL_PLAN_BASE_URL } from "@/shared/bigmodel-request"
 import { mimoBaseUrlForKey } from "@/shared/mimo-request"
+import { minimaxBaseUrlForLine } from "@/shared/minimax-request"
 import { moonshotBaseUrlForLine } from "@/shared/moonshot-request"
 import { ShowMessageType } from "@/shared/proto/index.host"
 import { Logger } from "@/shared/services/Logger"
@@ -114,6 +115,9 @@ function collectSettingsSummary(): Record<string, string> {
 		// 硅基流动（KB 08 #281）：入口随下拉切国内/国际站，与请求侧共用 siliconflowBaseUrlForLine
 		summary.siliconflowBaseUrl = `${siliconflowBaseUrlForLine(stateManager.getApiConfiguration().siliconflowApiLine)}（按入口下拉推导）`
 
+		// MiniMax（KB 08 #288）：入口随下拉切国内/国际站，与请求侧共用 minimaxBaseUrlForLine
+		summary.minimaxBaseUrl = `${minimaxBaseUrlForLine(stateManager.getApiConfiguration().minimaxApiLine)}（按入口下拉推导）`
+
 		const secretKeys = [
 			"openAiApiKey",
 			"deepSeekApiKey",
@@ -126,6 +130,8 @@ function collectSettingsSummary(): Record<string, string> {
 			"tencentCodingPlanApiKey",
 			// KB 08 #281：硅基流动 Key（国内/国际两站独立建钥，入口随下拉切基址）
 			"siliconflowApiKey",
+			// KB 08 #288：MiniMax Key（国内/国际两站独立建钥，入口随下拉切基址）
+			"minimaxApiKey",
 			// KB 08 #237：旧的 enhanceApiKey / subagentApiKey 不再进诊断摘要。两套辅助模型
 			// 统一用所选 provider 的主配置密钥，把旧值显示成「已设置」会误导排障方向
 			//（用户以为辅助模型还有独立凭证）。字段名与存储仍保留，仅此处不读。

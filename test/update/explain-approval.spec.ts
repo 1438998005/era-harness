@@ -18,6 +18,7 @@ import {
 	EXPLAIN_APPROVAL_MAX_INPUT_CHARS,
 	EXPLAIN_APPROVAL_MAX_POINTS,
 	EXPLAIN_TOOL_LABELS,
+	EXPLAIN_TRUNCATED_MARK,
 	parseExplainApprovalRequest,
 	parseExplainApprovalResponse,
 	parseExplanationPoints,
@@ -110,6 +111,38 @@ test("MCP 分支：读资源形状也覆盖；超长参数截断（#285）", () 
 	)
 	assert.ok(truncated.details.includes("…（已截断）"), "参数行超长必须截断")
 	assert.ok(truncated.details.length < longArgs.length, "截断后的 details 不应携带完整原文")
+})
+
+test("omitReadContent（08 #292）：read 类卡片跳过结果正文，其余类与缺省行为不变", () => {
+	const readCard = JSON.stringify({ tool: "searchFiles", path: "ERB", regex: "DIM", content: "命中：ERB/A.ERB:1" })
+	const withOmit = buildExplainApprovalInput("tool", readCard, { omitReadContent: true })
+	assert.equal(withOmit.kind, "read")
+	assert.ok(!withOmit.details.includes("命中"), "read 类的结果正文不进输入（审查者只看操作本身）")
+	assert.ok(withOmit.details.includes("DIM"), "参数（匹配式）保留")
+
+	const listCard = JSON.stringify({ tool: "listFilesTopLevel", path: "ERB", content: "A.ERB\nB.ERB" })
+	assert.ok(!buildExplainApprovalInput("tool", listCard, { omitReadContent: true }).details.includes("A.ERB"))
+
+	const withoutOmit = buildExplainApprovalInput("tool", readCard)
+	assert.ok(withoutOmit.details.includes("命中"), "缺省（解释按钮）行为不变")
+
+	const fileCard = JSON.stringify({ tool: "editedExistingFile", path: "a.erb", diff: "@@ -1 +1 @@", content: "新内容" })
+	const fileWithOmit = buildExplainApprovalInput("tool", fileCard, { omitReadContent: true })
+	assert.ok(fileWithOmit.details.includes("@@ -1 +1 @@"), "file 类 diff 保留")
+	assert.ok(fileWithOmit.details.includes("新内容"), "omitReadContent 只作用于 read 类，file 类 content 照旧")
+
+	const webCard = JSON.stringify({ tool: "webFetch", url: "https://x", content: "<html>正文</html>" })
+	assert.ok(
+		buildExplainApprovalInput("tool", webCard, { omitReadContent: true }).details.includes("<html>正文</html>"),
+		"web 类照旧带 content",
+	)
+})
+
+test("截断标记单源（08 #291）：EXPLAIN_TRUNCATED_MARK 与两个截断函数的文本一致", () => {
+	assert.equal(EXPLAIN_TRUNCATED_MARK, "…（已截断）")
+	const longDiff = "x".repeat(EXPLAIN_APPROVAL_MAX_INPUT_CHARS)
+	const input = buildExplainApprovalInput("tool", JSON.stringify({ tool: "newFileCreated", path: "a.erb", diff: longDiff }))
+	assert.ok(input.details.includes(EXPLAIN_TRUNCATED_MARK), "截断产出必须用同一份标记常量")
 })
 
 test("请求契约：只收 kind/title/details，缺标题与超长都拒绝", () => {

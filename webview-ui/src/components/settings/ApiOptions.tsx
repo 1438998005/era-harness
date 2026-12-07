@@ -15,6 +15,7 @@ import { BigmodelProvider } from "./providers/BigmodelProvider"
 import { DeepSeekProvider } from "./providers/DeepSeekProvider"
 import { FreeModelProvider } from "./providers/FreeModelProvider"
 import { MimoProvider } from "./providers/MimoProvider"
+import { MinimaxProvider } from "./providers/MinimaxProvider"
 import { MoonshotProvider } from "./providers/MoonshotProvider"
 import { OpenAICompatibleProvider } from "./providers/OpenAICompatible"
 import { SiliconflowProvider } from "./providers/SiliconflowProvider"
@@ -363,6 +364,10 @@ const ApiOptions = ({
 
 			{apiConfiguration && selectedProvider === "siliconflow" && (
 				<SiliconflowProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
+			)}
+
+			{apiConfiguration && selectedProvider === "minimax" && (
+				<MinimaxProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
 			{apiConfiguration && selectedProvider === "openai" && (

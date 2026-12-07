@@ -36,6 +36,9 @@ export function convertApiProviderToProto(provider: string | undefined): ProtoAp
 		// 硅基流动（2026-11-28，KB 08 #281）：国内/国际双入口同一 provider，入口由 api_line 决定。
 		case "siliconflow":
 			return ProtoApiProvider.SILICONFLOW
+		// MiniMax（2026-12-07，KB 08 #288）：复用上游基线残留的枚举号（MINIMAX = 36），双入口同一 provider。
+		case "minimax":
+			return ProtoApiProvider.MINIMAX
 		default:
 			return ProtoApiProvider.DEEPSEEK
 	}
@@ -64,6 +67,8 @@ export function convertProtoToApiProvider(provider: ProtoApiProvider): ApiProvid
 			return "tencent-coding-plan"
 		case ProtoApiProvider.SILICONFLOW:
 			return "siliconflow"
+		case ProtoApiProvider.MINIMAX:
+			return "minimax"
 		default:
 			return "deepseek"
 	}

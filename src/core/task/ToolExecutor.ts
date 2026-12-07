@@ -42,6 +42,7 @@ import { IPartialBlockHandler, ToolExecutorCoordinator } from "./tools/ToolExecu
 import { ToolValidator } from "./tools/ToolValidator"
 import { TaskConfig, validateTaskConfig } from "./tools/types/TaskConfig"
 import { createUIHelpers } from "./tools/types/UIHelpers"
+import { aiApprovalAuditDetail } from "./tools/utils/aiApprovalCore"
 import { ToolDisplayUtils } from "./tools/utils/ToolDisplayUtils"
 import { ToolResultUtils } from "./tools/utils/ToolResultUtils"
 
@@ -234,6 +235,11 @@ export class ToolExecutor {
 
 		const startedAt = Date.now()
 		const model = this.auditModelInfo()
+		// era harness（08 #289，#297 B5）：判词读取与清空移到 try 之前——工具抛异常时
+		// 判词也要并进 error 事件的 detail，否则「审查放行了但工具炸了」在诊断包里变成无头案。
+		const aiMeta = this.taskState.lastAiApprovalMeta
+		this.taskState.lastAiApprovalMeta = undefined
+		const aiDetail = aiApprovalAuditDetail(aiMeta)
 
 		try {
 			const result = await this.execute(block)
@@ -254,6 +260,7 @@ export class ToolExecutor {
 				suspect: result.suspect || undefined,
 				cacheHit: readMeta?.cacheHit,
 				readCount: readMeta?.readCount,
+				detail: aiDetail,
 				...model,
 			})
 		} catch (error) {
@@ -266,6 +273,7 @@ export class ToolExecutor {
 				outcome: "error",
 				ms: Date.now() - startedAt,
 				message: error instanceof Error ? error.message : String(error),
+				detail: aiDetail,
 				...model,
 			})
 			throw error

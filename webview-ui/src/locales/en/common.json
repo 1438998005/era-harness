@@ -276,7 +276,10 @@
 		"identity": "Identity",
 		"enableNotifications": "Enable notifications",
 		"notifications": "Notifications",
-		"notificationsDescription": "Notifications may show abbreviated tool details for safety and privacy."
+		"notificationsDescription": "Notifications may show abbreviated tool details for safety and privacy.",
+		"aiApprovalToggle": "AI approval (experimental)",
+		"aiApprovalShort": "AI approval",
+		"aiApprovalDescription": "When enabled, actions that would normally prompt for approval are first reviewed by AI: reasonable ones are auto-approved silently, risky or failed reviews still fall back to manual approval with a reason shown before the card. Fewer prompts but not guaranteed safe; each review costs one extra model request (follows the \"prompt enhance\" auxiliary model). Run game / verify, out-of-scope writes, command permission gates, and MCP server trust always require manual confirmation."
 	},
 	"buttons": {
 		"retry": "Retry",

@@ -12,7 +12,7 @@ interface AutoApproveBarProps {
 
 const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 	const { t } = useTranslation("common")
-	const { autoApprovalSettings, yoloModeToggled, navigateToSettings } = useExtensionState()
+	const { autoApprovalSettings, yoloModeToggled, aiApprovalToggled, navigateToSettings } = useExtensionState()
 
 	const [isModalVisible, setIsModalVisible] = useState(false)
 	const buttonRef = useRef<HTMLDivElement>(null)
@@ -31,7 +31,9 @@ const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 			(key) => autoApprovalSettings.actions[key as keyof typeof autoApprovalSettings.actions],
 		)
 		const enabledActions = enabledActionsNames.map((action) => {
-			return getActionMetadata().flatMap((a) => [a, a.subAction]).find((a) => a?.id === action)
+			return getActionMetadata()
+				.flatMap((a) => [a, a.subAction])
+				.find((a) => a?.id === action)
 		})
 
 		// Filter out parent actions if their subaction is also enabled (show only subaction)
@@ -48,20 +50,27 @@ const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 			return true
 		})
 
-		if (actionsToShow.length === 0) {
+		// 08 #289：AI 审批开启时摘要里带一个「AI 审批」标记（排在勾选项前）
+		const aiApprovalChip =
+			aiApprovalToggled === true ? (
+				<span key="ai-approval">
+					{t("autoApprove.aiApprovalShort")}
+					{actionsToShow.length > 0 && ", "}
+				</span>
+			) : null
+		const actionChips = actionsToShow.map((action, index) => (
+			<span key={action?.id}>
+				{action?.shortName}
+				{index < actionsToShow.length - 1 && ", "}
+			</span>
+		))
+		const chips = aiApprovalChip ? [aiApprovalChip, ...actionChips] : actionChips
+
+		if (chips.length === 0) {
 			return <span className={baseClasses}>{t("autoApprove.none")}</span>
 		}
 
-		return (
-			<span className={baseClasses}>
-				{actionsToShow.map((action, index) => (
-					<span key={action?.id}>
-						{action?.shortName}
-						{index < actionsToShow.length - 1 && ", "}
-					</span>
-				))}
-			</span>
-		)
+		return <span className={baseClasses}>{chips}</span>
 	}
 
 	const borderColor = `color-mix(in srgb, ${getAsVar(VSC_TITLEBAR_INACTIVE_FOREGROUND)} 20%, transparent)`

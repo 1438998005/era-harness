@@ -226,4 +226,20 @@ export class AutoApprove {
 		}
 		return false
 	}
+
+	/**
+	 * 08 #289（AI 审批前置判定，追加方法）：写入路径是否落在当前身份可写范围。
+	 *
+	 * 跨身份范围的写入是硬人工闸（shouldAutoApproveToolWithPath 已先行拦截）——AI 审批
+	 * 同样不得触碰：写 handler 在送审前用本判定兜底，范围外一律直接人工，不送审。
+	 * 复用 isWriteAllowedByScope 单一判据，不另写路径解析规则。
+	 */
+	async isWriteWithinScope(autoApproveActionpath: string | undefined): Promise<boolean> {
+		if (!autoApproveActionpath) {
+			return false
+		}
+		const cwd = await getCwd(getDesktopDir())
+		const absPath = path.isAbsolute(autoApproveActionpath) ? autoApproveActionpath : path.resolve(cwd, autoApproveActionpath)
+		return isWriteAllowedByScope(absPath, cwd)
+	}
 }
