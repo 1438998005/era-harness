@@ -14,10 +14,10 @@
  *   只有带图探针（1×1 PNG data URL）通过才声明，未验证保守 false。
  *
  * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；2026-11-28 渠道复核修订，KB 08 #279；
- * 2026-12-07 渠道复核修订；此前版本见 git 与 KB 07 §7.9）：
+ * 2026-12-07 / 2026-12-08 / 2026-12-10 渠道复核修订；此前版本见 git 与 KB 07 §7.9）：
  * DeepSeek-V4.1-Flash-1017(ovh) → Qwen3.8-27B(ovh) → Qwen3.6-27B(ovh) →
  * Nemotron 3.5 Super VL(kilo) → Qwen3.5-397B(ovh) → Qwen3.6-35B-A3B(ovh) →
- * ERNIE 5.5 Flash Preview(kilo) → Particle-1(kilo) → Glyph Cluster(kilo) →
+ * Muse Ember 1.1(kilo) → Glyph Cluster(kilo) → Flint v1.1(kilo) →
  * Nemotron 3 Ultra(kilo) → Nemotron3 Nano 30B(ovh) → gpt-oss-20b(ovh) →
  * gpt-oss-120b(ovh) → Laguna XS 2.1(ovh) → Mistral Small 3.2(ovh) → Llama 3.3 70B(ovh) →
  * Nemotron 3 Nano Omni(kilo) → Nemotron3 Omni 30B(ovh) → Qwen3-VL-30B(ovh，32K 链尾) →
@@ -35,7 +35,17 @@
  *   reflection/beam-contributor——同模型贡献者条款变体（原 id POST 404、新 id 200，登记值
  *   与池尾垫底位置不变）；OVH 15 项零漂移。本轮网页工具读数（称 Kilo 大换血 7 项消失、
  *   OR :free 12 项含 ling-3.2-flash 等）经程序化比对证实为截断/幻觉，KB 07 §7.9 ③
- *   「完整清单程序化比对」纪律再次生效。）
+ *   「完整清单程序化比对」纪律再次生效。2026-12-08 复核（KB 08 #299，三源程序化全量拉取
+ *   + POST 实证）：**移除** baidu/ernie-5.5-flash-preview:free——Kilo 清单整行消失 +
+ *   POST 404，OpenRouter :free 变体同步消失，实证下线；**入池** recursive/flint-v1.1:free
+ *   （Flint v1.0 的换代，按合成分排第 9 位、Ultra 之前；2026-12-09 用户裁定，合成分暂算 63.8，
+ *   实弹后按系数微调）；OVH 15 项零漂移，OpenRouter :free 快照 12 → 11，池仍 24。2026-12-10
+ *   复核（KB 08 #301，三源程序化全量拉取 + POST 实证）：**移除** particle-ai/particle-1:free
+ *   ——Kilo 清单整行消失 + POST 404，OpenRouter :free 变体同步消失（只剩付费行），实证下线；
+ *   **入池** meta/muse-ember-1.1:free 接第 7 位（2026-12-10 用户裁定，合成分暂算 76.5；
+ *   ⚠️ Meta 官方写明限时免费至 2026-12-15，到期后 Kilo listing 门控自动出链，下个版本复核后
+ *   移除）；OVH 15 项零漂移，OpenRouter :free 快照成员换位（particle-1 出、muse-ember-1.1 入）
+ *   仍 11，池仍 24。）
  *
  * 排序口径（2026-11-24 用户裁定，取代 #241「三源并重」与 #229/#241 的位次裁定）：
  * **合成分 = 外部强度 × 70% + 实弹 × 30%**（有实弹分者）；无实弹分 = 外部强度 × 风险系数
@@ -51,7 +61,9 @@
  * 前 3 位、7–10 位与两条硬规则不受影响。（位次号均指 #267 重排后、#279 复核前的池序；
  * #279 移除 dots 后 dots 之后的位次各前移一位；2026-12-07 移除 flint-v1.0 后 flint 之后的
  * 位次再各前移一位——条目注释里的 #N 仍是 #267 时代编号，读位次以本顺序表为准。）
- * 回升/复测判据不变：新入池 9 项零实弹，位置暂定；按打分表八连发逐个补测后复核
+ * 回升/复测判据不变：#267 新增的 9 项里 ERNIE、Flint v1.0、Particle-1 已出池，余 6 项，加
+ * #299 入池的 Flint v1.1 与 #301 入池的 Muse Ember 1.1 共 8 项零实弹，位置暂定；按打分表
+ * 八连发逐个补测后复核
  * （建议第一发 DeepSeek-V4.1-Flash-1017）。带图链不单独定序，仍是 `filter(vision)`：
  * 首位 Super VL（池序 #4 顺延）。
  *
@@ -123,7 +135,11 @@ export interface FreeCandidate {
  * 单一候选池：顺序 = 合成分降序（外部强度 70% + 实弹 30%，两条位置硬规则例外）。
  * 2026-11-24 全池重排并扩池 17 → 25 项（KB 08 #267：新增 9、移除 North Mini Code），池首 DeepSeek-V4.1-Flash-1017；
  * 2026-11-28 渠道复核（KB 08 #279）：移除 dots-3-note（listing 消失 + POST 404）、Beam 1.0 回归池尾、particle-1 输出上限同步；
- * 2026-12-07 渠道复核：移除 flint-v1.0（404 实证，v1.1 走候选提案）、beam-free 改 id beam-contributor（池 25 → 24）。
+ * 2026-12-07 渠道复核：移除 flint-v1.0（404 实证，v1.1 走候选提案）、beam-free 改 id beam-contributor（池 25 → 24）；
+ * 2026-12-08 渠道复核（KB 08 #299）：移除 ERNIE 5.5 Flash Preview（listing 消失 + POST 404）、
+ * Flint v1.1 入池接第 9 位（2026-12-09 用户裁定），池仍 24。
+ * 2026-12-10 渠道复核（KB 08 #301）：移除 Particle-1（listing 消失 + POST 404）、
+ * Muse Ember 1.1 入池接第 7 位（2026-12-10 用户裁定，限时免费至 2026-12-15），池仍 24。
  */
 export const FREE_POOL: readonly FreeCandidate[] = [
 	{
@@ -158,6 +174,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		maxOutput: 262_144, // 2026-11-24 端点实证
 		vision: false,
 		// #3：合成分 84.0（外部 84×0.7 + 实弹 84×0.3）。
+		// OVH 2026-11-10 公告退役，2027-02-10 移除（catalog available=false + model_eol_date）；宽限期内 API 仍可调用，照常进链。
 	},
 	{
 		id: "nvidia/nemotron-3.5-super-vl:free",
@@ -192,28 +209,21 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// 厂商 SWE-V 73.4；零实弹，位置暂定。
 	},
 	{
-		id: "baidu/ernie-5.5-flash-preview:free",
+		id: "meta/muse-ember-1.1:free",
 		lane: "kilo",
 		wire: "chat",
-		displayName: "ERNIE 5.5 Flash Preview",
-		contextWindow: 1_024_000, // Kilo listing 实证
-		maxOutput: 921_600,
-		vision: false, // listing 仅 text
-		// #7：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。280B-A14B MoE、1M 窗口、
-		// 2026-11-11 上线的中转检查点；厂商自报 TB4.0 46.5 / DeepSWE 71.2，无独立榜单 entry。
-		// 零实弹，位置暂定；偶发 429（Kilo 上游限流，重试即过）。
+		displayName: "Muse Ember 1.1",
+		contextWindow: 1_048_576, // Kilo / OpenRouter 两源 listing（2026-12-10 复核）
+		maxOutput: 524_288, // listing 聚合值随首选端点漂移（Meta 端点 943,718 / Google 端点 524,288）；请求侧仍受 FREE_REQUEST_MAX_OUTPUT 钳制
+		vision: true, // listing 含 image；2026-12-10 带图探针通过（64×64 纯色图红 / 蓝各一张，均答对）
+		// #8（#267 时代编号，接 Particle-1 的号；现池序第 7 位）：合成分 76.5（外部强度暂定 90 × 0.85 未探）。
+		// AA 智能指数 41 / tbench.ai 官方榜 Terminal-Bench 4.1 47.3% 第 18 名（独立榜单）。
+		// ⚠️ 限时免费：Meta 官方博客写明免费至 2026-12-15——到期后 Kilo listing 门控自动出链，
+		// 下个版本复核后移除（KB 08 #301 开放项）。2026-12-10 用户裁定入池。
 	},
-	{
-		id: "particle-ai/particle-1:free",
-		lane: "kilo",
-		wire: "chat",
-		displayName: "Particle-1",
-		contextWindow: 1_048_576, // Kilo listing 实证
-		maxOutput: 943_718, // 2026-11-28 Kilo / OpenRouter 两源 listing 同步（原 131_072；请求侧仍受 FREE_REQUEST_MAX_OUTPUT 钳制）
-		vision: true, // listing 含 image（2026-11-24 带图请求 200 接受）
-		// #8：合成分 76.0（外部 80×0.7，XML 探针通过 ×0.95 → 76.0）。DeepSeek V4.1 Flash rank-64
-		// agentic LoRA，GPQA 90.4；独立测试 28/30 ≈ GPT-6.1 SOL。零实弹，位置暂定。
-	},
+	// particle-ai/particle-1:free 已于 2026-12-10 复核移除（KB 08 #301）：Kilo 清单整行消失 +
+	// POST 404（model_not_found），OpenRouter :free 变体同步消失（只剩付费行）；本槽位由
+	// meta/muse-ember-1.1:free 接位（2026-12-10 用户裁定）。
 	{
 		id: "stealth/glyph-cluster",
 		lane: "kilo",
@@ -227,6 +237,18 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// BLENDED_SCORES 单源表一致）。stealth 槽位仍零基准分，位次靠实弹。
 	},
 	{
+		id: "recursive/flint-v1.1:free",
+		lane: "kilo",
+		wire: "chat",
+		displayName: "Flint v1.1",
+		contextWindow: 262_144, // Kilo / OpenRouter 两源 listing（2026-12-08 复核）
+		maxOutput: 235_929,
+		vision: false, // listing 仅 text
+		// #11（#267 时代编号，继承 v1.0；现池序第 9 位）：合成分 63.8（外部 75 × 0.85 未探）。
+		// v1.0 的直接换代，2026-12-09 用户裁定入池；证据见 KB 07 §7.9 提案表；
+		// XML 探针未复测，实弹后按系数微调
+	},
+	{
 		id: "nvidia/nemotron-3-ultra-550b-a55b:free",
 		lane: "kilo",
 		wire: "chat",
@@ -237,7 +259,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// #10：合成分 63.3（外部 66×0.7 + 实弹 57×0.3）。550B-A55B 超大 MoE，NVIDIA 家族第 2 位。
 	},
 	// recursive/flint-v1.0:free 已于 2026-12-07 复核移除（KB 08 #290）：两源 listing 整行消失 +
-	// POST 404；换代 recursive/flint-v1.1:free（同窗口/输出，39.8B-A2.5B）走候选提案，未经裁定不入池。
+	// POST 404；换代 recursive/flint-v1.1:free 已于 2026-12-08 复核入池接第 9 位（2026-12-09 用户裁定）。
 	{
 		id: "nemotron3-nano-30b",
 		lane: "ovh",
@@ -289,8 +311,10 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 131_072,
 		maxOutput: 131_072, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
-		// #16：合成分 44.2（外部 52×0.7 ×0.85 未探 → 44.2）。旧 24B，编码中下；2026-11-05 同公告
-		// 退役实测仍 200 保留的旧裁定继续有效（2026-11-24 listing 在列）。
+		// #16：合成分 44.2（外部 52×0.7 ×0.85 未探 → 44.2）。旧 24B，编码中下。2026-11-05 与 Nemo 同公告
+		// 退役、实测仍 200，旧裁定继续保留。（修订 2026-12-08：「仍 200」只说明还在宽限期内——Nemo 到
+		// 移除日前一直 200，不能当未退役的证据；Mistral 现仍保留的依据是官方退役表已不列、catalog
+		// available=true，⚠️ 未找到撤销公告原文，见 KB 07 §7.9 修订 ③。）
 	},
 	{
 		id: "Meta-Llama-3_3-70B-Instruct",
@@ -301,6 +325,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		maxOutput: 131_072, // 2026-11-24 端点实证（原保守估值 32_768）
 		vision: false,
 		// #17：合成分 30.4（外部 28×0.7 + 实弹 36×0.3）。TB2.1 4.9 / HLE 3.6，代际明显落后。
+		// OVH 2026-11-10 公告退役，2027-02-10 移除（catalog available=false + model_eol_date）；宽限期内 API 仍可调用，照常进链。
 	},
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
@@ -343,6 +368,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		vision: true, // 早期带图实测通过；隐私开关下带图请求的唯一 OVH 候选
 		// #21：合成分 27.2（外部 32×0.7 ×0.85 未探 → 27.2）。代际最老的 VL；32K 窗口链尾，
 		// 但隐私开关开启时仍是唯一 OVH 带图候选。
+		// OVH 2026-11-10 公告退役，2027-02-10 移除（catalog available=false + model_eol_date）；宽限期内 API 仍可调用，照常进链。
 	},
 	{
 		id: "Qwen3.5-9B",

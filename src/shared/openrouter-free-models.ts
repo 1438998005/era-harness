@@ -6,9 +6,14 @@
  * **不按优先级依次尝试、结果不可复现**。这里列出的只是「可能被选中的模型」，
  * 不是路由顺序，也不保证一定命中清单内（采样 35% 命中池外独有免费模型）。
  *
- * 数据来源：2026-12-07 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 12 项，
- * 程序化全量拉取比对；上一版为 2026-11-28 共 10 项）。本轮变动：`recursive/flint-v1.0:free`
- * 由换代 `recursive/flint-v1.1:free`（slug 20261202）顶替；新增 `~recursive/flint-latest:free`
+ * 数据来源：2026-12-10 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 11 项，
+ * 程序化全量拉取比对；上一版为 2026-12-08 共 11 项）。本轮变动：`particle-ai/particle-1:free`
+ * 从官方清单消失（同一轮复核里 Kilo 清单整行消失 + POST 404，只剩付费行），`meta/muse-ember-1.1:free`
+ * 新入官方清单（Kilo 侧同轮新上架，两源同步；KB 08 #301）。
+ * 上一轮（2026-12-08）变动：`baidu/ernie-5.5-flash-preview:free` 从官方清单消失（同一轮复核里
+ * Kilo 清单整行消失 + POST 404，两源同步；OpenRouter 侧只剩付费行，KB 08 #299）。
+ * 再上一轮（2026-12-07）变动：`recursive/flint-v1.0:free` 由换代 `recursive/flint-v1.1:free`
+ * （slug 20261202）顶替；新增 `~recursive/flint-latest:free`
  * （官方「latest」别名变体行，与 v1.1 同权重同窗口）与 `scaledown/toolcall:free`
  * （ScaleDown 约束解码模型：只回工具调用、不产正文，不是通用聊天模型）。
  * `dots-studio/dots-3-note-preview:free` 与 `inclusionai/ling-3.2-flash:free` 维持 11-28 的
@@ -35,16 +40,11 @@ export const OPENROUTER_UNKNOWN_CONTEXT_WINDOW = 0
 export const OPENROUTER_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/models"
 
 /**
- * 内置静态快照（2026-12-07 实测 12 项，按 id 稳定排序）。
- * 只用于展示与失败回落，⛔ 绝不进 `FREE_POOL`、不参与候选链。
+ * 内置静态快照（2026-12-10 实测 11 项，按 id 稳定排序；上一版 2026-12-08 共 11 项，
+ * 本轮 Particle-1 `:free` 变体消失、Muse Ember 1.1 `:free` 变体入列）。只用于展示与失败回落，
+ * ⛔ 绝不进 `FREE_POOL`、不参与候选链。
  */
 export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = Object.freeze([
-	{
-		id: "baidu/ernie-5.5-flash-preview:free",
-		name: "Baidu: ERNIE-5.5-Flash-Preview (free)",
-		contextWindow: 1_024_000,
-		vision: false,
-	},
 	{
 		id: "google/gemma-4-26b-a4b-it:free",
 		name: "Google: Gemma 4 26B A4B  (free)",
@@ -53,6 +53,7 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 	},
 	{ id: "google/gemma-4-31b-it:free", name: "Google: Gemma 4 31B (free)", contextWindow: 262_144, vision: true },
 	{ id: "liquid/lfm-3-1.7b:free", name: "LiquidAI: LFM3-1.7B (free)", contextWindow: 262_144, vision: false },
+	{ id: "meta/muse-ember-1.1:free", name: "Meta: Muse Ember 1.1 (free)", contextWindow: 1_048_576, vision: true },
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
 		name: "NVIDIA: Nemotron 3 Nano Omni (free)",
@@ -77,7 +78,6 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 		contextWindow: 1_000_000,
 		vision: true,
 	},
-	{ id: "particle-ai/particle-1:free", name: "Particle AI: Particle-1 (free)", contextWindow: 1_048_576, vision: true },
 	{ id: "recursive/flint-v1.1:free", name: "Recursive: Flint 1.1 (free)", contextWindow: 262_144, vision: false },
 	{ id: "scaledown/toolcall:free", name: "ScaleDown: Toolcall (free)", contextWindow: 1_000_000, vision: false },
 	{ id: "~recursive/flint-latest:free", name: "Recursive: Flint Latest (free)", contextWindow: 262_144, vision: false },

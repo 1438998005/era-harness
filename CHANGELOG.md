@@ -5,7 +5,8 @@
 
 ## 3.105.0 — 2026-12-08
 
-> 功能版：免费渠道 2026-12-07 复核同步（#290）；**AI 审批**——手动批准与全自动之间的过渡档
+> 功能版：免费渠道 2026-12-07 复核同步（#290）与 2026-12-08 池同步（#299）；2026-12-10
+> 池同步（#301）；**AI 审批**——手动批准与全自动之间的过渡档
 > （#289）；**预置 MiniMax provider**（国内 / 国际双入口，#288）；各家模型清单更新（智谱
 > GLM-5.4、腾讯云 TokenHub 增三款、硅基流动移除 Xing4.0-29B，#290 任务 4）；AI 审批落地后
 > 审查修复批（#291–#298）。新增设置项：AI 审批开关（聊天审批弹窗内，默认关）；MiniMax
@@ -16,8 +17,29 @@
 - 移除已下线的 Flint v1.0（两源免费清单整行消失，POST 404）；Beam 的渠道 id 由已失效的
   `reflection/beam-free` 改为 `reflection/beam-contributor`（仍在池尾垫底）；池 25 → 24。
 - OpenRouter `:free` 快照 10 → 12（Flint v1.1 顶替 v1.0，新增 flint-latest 别名行与
-  scaledown/toolcall）。候选 Flint v1.1 / Tinsel Alpha 已完成取证，是否入池待裁定。
+  scaledown/toolcall）。候选 Flint v1.1 / Tinsel Alpha 已完成取证（裁定结果见下方 #299）。
 - 回归：test:free 期望表 / 死项清单 / 硬规则下标全套同步，72/72。
+
+### 变更 · 免费池 2026-12-08 同步（#299）
+
+- 移除已下线的 ERNIE 5.5 Flash Preview（Kilo 免费清单整行消失 + POST 404，OpenRouter
+  `:free` 变体同步消失）。
+- Flint v1.1（`recursive/flint-v1.1:free`）入池排第 9 位（v1.0 的直接换代，2026-12-09
+  用户裁定；暂算合成分 63.8，实弹后按系数微调）；池规模不变，仍 24（OVH 15 + Kilo 9）。
+- OpenRouter `:free` 快照 12 → 11（ERNIE `:free` 变体从官方清单消失；相对 v3.104.0 净
+  10 → 11）。候选 Tinsel Alpha 改为不再跟进。
+- 回归：test:free 期望表 / 死项清单 / 快照断言全套同步，test:update 快照 11 项。
+
+### 变更 · 免费池 2026-12-10 同步（#301）
+
+- 移除已下线的 Particle-1（Kilo 免费清单整行消失 + POST 404，OpenRouter `:free` 变体同步
+  消失，只剩付费行）。
+- Muse Ember 1.1（`meta/muse-ember-1.1:free`）入池接第 7 位（2026-12-10 用户裁定，暂算
+  合成分 76.5；⚠️ Meta 官方写明限时免费至 2026-12-15，到期后运行时 listing 门控自动出链，
+  下个版本复核后移除）；池规模不变，仍 24（OVH 15 + Kilo 9），带图链仍 4。
+- OpenRouter `:free` 快照成员换位（Particle-1 出、Muse Ember 1.1 入）仍 11（相对 v3.104.0
+  净 10 → 11）。
+- 回归：test:free 期望表 / 死项清单 / 带图链 / 快照断言全套同步，test:update 快照 11 项。
 
 ### 新增 · AI 审批（#289）
 

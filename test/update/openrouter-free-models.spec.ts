@@ -39,15 +39,18 @@ beforeEach(() => {
 	resetOpenRouterListingCache()
 })
 
-test("清单快照：12 项实测（2026-12-07 刷新）、全为 :free 变体、不含虚拟路由器", () => {
+test("清单快照：11 项实测（2026-12-10 刷新）、全为 :free 变体、不含虚拟路由器", () => {
 	const ids = OPENROUTER_FREE_MODELS_SNAPSHOT.map((model) => model.id)
-	assert.equal(ids.length, 12)
+	assert.equal(ids.length, 11)
 	assert.equal(new Set(ids).size, ids.length)
 	assert.ok(ids.every((id) => id.endsWith(":free")))
 	assert.ok(!ids.includes("openrouter/free"))
 	assert.ok(!ids.includes("kilo-auto/free"))
 	assert.ok(!ids.includes("recursive/flint-v1.0:free"), "2026-12-07 换代后旧 id 不留快照")
 	assert.ok(ids.includes("recursive/flint-v1.1:free"))
+	assert.ok(!ids.includes("baidu/ernie-5.5-flash-preview:free"), "2026-12-08 官方清单移除 ERNIE 后不留快照（KB 08 #299）")
+	assert.ok(!ids.includes("particle-ai/particle-1:free"), "2026-12-10 官方清单移除 Particle-1 后不留快照（KB 08 #301）")
+	assert.ok(ids.includes("meta/muse-ember-1.1:free"), "2026-12-10 Muse Ember 1.1 新入官方清单（KB 08 #301）")
 })
 
 test("清单解析：只收 :free、排除付费与坏数据、缺失字段给保守值", () => {
