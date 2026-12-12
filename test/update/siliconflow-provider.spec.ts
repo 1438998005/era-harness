@@ -20,6 +20,7 @@ import { ApiProvider as ProtoApiProvider } from "../../src/shared/proto/cline/mo
 import {
 	convertApiProviderToProto,
 	convertProtoToApiProvider,
+	convertUpdateSettingsApiConfiguration,
 } from "../../src/shared/proto-conversions/models/api-configuration-conversion"
 import { MODEL_INFO_FIELD_PROTO_TYPE } from "../../src/shared/proto-conversions/models/model-info-proto-fields"
 import {
@@ -111,8 +112,15 @@ describe("硅基流动 proto 字段与转换层", () => {
 		assert.equal((conv.match(/[aA]ctModeSiliconflowModelInfo:/g) ?? []).length, 2)
 
 		const protoUpdate = fs.readFileSync("src/core/controller/models/updateApiConfigurationProto.ts", "utf8")
-		assert.match(protoUpdate, /planModeSiliconflowModelInfo: protoApiConfiguration\.planModeSiliconflowModelInfo/)
-		assert.match(protoUpdate, /actModeSiliconflowModelInfo: protoApiConfiguration\.actModeSiliconflowModelInfo/)
+		// #308 / C1b：控制器改为复用共享转换后，这里不再数手写行，改判「复用 + 行为正确」
+		assert.ok(protoUpdate.includes("convertUpdateSettingsApiConfiguration("), "控制器必须复用共享转换")
+		const out = convertUpdateSettingsApiConfiguration({
+			planModeSiliconflowModelInfo: { contextWindow: 200_000, maxTokens: 8_192, tiers: [] },
+			actModeSiliconflowModelInfo: { contextWindow: 200_000, maxTokens: 8_192, tiers: [], outputPrice: 1 },
+		} as never) as never as Record<string, { contextWindow?: number; outputPrice?: number; tiers?: unknown[] }>
+		assert.equal(out.planModeSiliconflowModelInfo?.contextWindow, 200_000)
+		assert.equal(out.actModeSiliconflowModelInfo?.outputPrice, 1)
+		assert.notDeepEqual(out.actModeSiliconflowModelInfo?.tiers, [], "仍是 proto 形状 = 没做转换")
 	})
 
 	it("model-info-proto-fields：两条 OpenRouterModelInfo 映射（防 Oca/Aihubmix 同型误转）", () => {

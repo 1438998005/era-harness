@@ -20,6 +20,7 @@ import {
 	tencentTokenhubDefaultModelId,
 	tencentTokenhubModels,
 } from "@shared/api"
+import { convertUpdateSettingsApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion"
 import { calculateTencentCost, shouldAttachTencentReasoning } from "@shared/tencent-request"
 
 function readRepo(relative: string): string {
@@ -227,8 +228,15 @@ describe("腾讯云接线（proto / 存储 / 转换 / 归属 / 诊断）", () =>
 		assert.match(index, /case "tencent-coding-plan":/)
 		assert.match(index, /new TencentHandler\(/)
 		const updateProto = readRepo("src/core/controller/models/updateApiConfigurationProto.ts")
-		assert.match(updateProto, /planModeTencentTokenhubModelInfo/)
-		assert.match(updateProto, /actModeTencentCodingPlanModelInfo/)
+		// #308 / C1b：控制器复用共享转换后，判据从「文件里有没有这四个字段名」改为「行为上转不转」
+		assert.ok(updateProto.includes("convertUpdateSettingsApiConfiguration("), "控制器必须复用共享转换")
+		const out = convertUpdateSettingsApiConfiguration({
+			planModeTencentTokenhubModelInfo: { contextWindow: 96_000, maxTokens: 8_192, tiers: [] },
+			actModeTencentCodingPlanModelInfo: { contextWindow: 96_000, maxTokens: 8_192, tiers: [], outputPrice: 2 },
+		} as never) as never as Record<string, { contextWindow?: number; outputPrice?: number; tiers?: unknown[] }>
+		assert.equal(out.planModeTencentTokenhubModelInfo?.contextWindow, 96_000)
+		assert.equal(out.actModeTencentCodingPlanModelInfo?.outputPrice, 2)
+		assert.notDeepEqual(out.actModeTencentCodingPlanModelInfo?.tiers, [], "仍是 proto 形状 = 没做转换")
 	})
 
 	it("webview 设置页接线：两个组件 + ApiOptions 渲染块 + 双语 locale 键", () => {

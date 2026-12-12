@@ -15,7 +15,6 @@ import { telemetryService } from "@/services/telemetry"
 import { McpMarketplaceCatalog } from "@/shared/mcp"
 import { Logger } from "@/shared/services/Logger"
 import { syncWorker } from "@/shared/services/worker/sync"
-import { reconstructTaskHistory } from "../commands/reconstructTaskHistory"
 import { StateManager } from "./StateManager"
 
 /**
@@ -383,31 +382,48 @@ export async function taskHistoryStateFileExists(): Promise<boolean> {
 	return fileExistsAtPath(filePath)
 }
 
+/**
+ * 任务历史索引的读取结果（KB 08 #304）。
+ *
+ * 为什么要把「缺失 / 损坏 / 正常」分开：旧实现把三态揉成一个 `HistoryItem[]`，
+ * 解析失败时**在读取器内部**直接发起重建（`reconstructTaskHistory`），而重建的
+ * 备份函数又回头调这个读取器 —— 形成「先备份再修复」变成「备份时再修一次」的闭环，
+ * 结果是备份恒为空、原件被重建结果原子覆盖。纯读取必须只回答状态，不产生副作用。
+ */
+export type TaskHistoryReadResult =
+	| { status: "ok"; items: HistoryItem[] }
+	| { status: "missing" }
+	| { status: "corrupt"; error: unknown }
+
+/** 只读：不修复、不写盘、不弹窗。IO 错误（权限/占用）照常抛给调用方。 */
+export async function readTaskHistoryState(): Promise<TaskHistoryReadResult> {
+	const filePath = await getTaskHistoryStateFilePath()
+	if (!(await fileExistsAtPath(filePath))) {
+		return { status: "missing" }
+	}
+
+	const contents = await fs.readFile(filePath, "utf8")
+	try {
+		const parsed = JSON.parse(contents)
+		if (!Array.isArray(parsed)) {
+			// 顶层不是数组同样是「损坏」：旧实现会把它当合法数据往下传，UI 侧才炸
+			return { status: "corrupt", error: new Error("taskHistory.json 顶层不是数组") }
+		}
+		return { status: "ok", items: parsed as HistoryItem[] }
+	} catch (error) {
+		telemetryService.captureExtensionStorageError(error, "parseError_reading_task_history")
+		return { status: "corrupt", error }
+	}
+}
+
+/**
+ * 兼容既有调用方的读取入口：损坏时返回空数组，**但绝不动磁盘**。
+ * 修复只走用户显式发起的 `reconstructTaskHistory`（命令面板 / 启动提示）。
+ */
 export async function readTaskHistoryFromState(): Promise<HistoryItem[]> {
 	try {
-		const filePath = await getTaskHistoryStateFilePath()
-		if (!(await fileExistsAtPath(filePath))) {
-			return []
-		}
-
-		const contents = await fs.readFile(filePath, "utf8")
-
-		try {
-			return JSON.parse(contents)
-		} catch (parseError) {
-			telemetryService.captureExtensionStorageError(parseError, "parseError_attemptingRecovery")
-
-			const result = await reconstructTaskHistory(false)
-			if (result && result.reconstructedTasks > 0) {
-				// Read the reconstructed file
-				const newContents = await fs.readFile(filePath, "utf8")
-				return JSON.parse(newContents)
-			}
-
-			// Recovery failed, all we can do is return an empty array or throw an error, thus preventing the app from starting up
-			// This will wipe out the taskHistory
-			return []
-		}
+		const result = await readTaskHistoryState()
+		return result.status === "ok" ? result.items : []
 	} catch (error) {
 		// Filesystem or other errors - throw them for the caller to handle
 		telemetryService.captureExtensionStorageError(error, "readTaskHistoryFromState")

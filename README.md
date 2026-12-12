@@ -60,12 +60,23 @@ era harness 针对每一条都给了具体机制，而不是提示词劝告。
 本插件**不进入任何在线分发渠道**，只做本地 sideload：
 
 ```bash
-code --install-extension era-harness-3.91.0.vsix
+code --install-extension era-harness-<版本>.vsix
 ```
 
 或在编辑器里 `Ctrl+Shift+P` → `Extensions: Install from VSIX...`。装完重载窗口。
 
 首次启动即用：无需登录、无需账号。API Key 如需填写，只存在本机。
+
+## 运行环境
+
+| 平台 | 状态 | 说明 |
+| --- | --- | --- |
+| Windows 10/11 + 新版 VS Code（1.9x） | **主用环境** | 开发、测试与打包都在这套上做 |
+| VS Code 1.84 ～ 1.8x | **未实测** | `engines.vscode` 声明为 `^1.84.0`，但没有在 1.84 上跑过激活验证 |
+| macOS / Linux 桌面版 VS Code | **未实测** | 纯 Node 逻辑与宿主无关；终端相关能力依赖宿主 |
+| 远程/无桌面（SSH、纯服务器） | **不可用** | 引擎运行与终端交互需要桌面宿主 |
+
+已知的版本隐患：打包产物只把 `vscode` 留作外部依赖，其余依赖全部 bundle 进 `dist/`，其中 `cheerio` / `undici` 声明要求 Node ≥ 20.18.1；VS Code 1.84 自带的是 Node 18。因此「1.84 上必然失败」尚未证实，但**低版本 VS Code 属于未验证区**，遇到激活报错请先升级编辑器再复现。
 
 ## 设计取向
 
@@ -115,8 +126,13 @@ npm test
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用** |
 
 内置指令数据**不是** Apache-2.0。它的来源、抓取版本、生成方式与署名要求，
-见 [`packages/era-harness-core/NOTICE-emuera-sk-doc.md`](packages/era-harness-core/NOTICE-emuera-sk-doc.md)。
-再分发时请原样保留该文件与每个数据文件顶部的声明。
+见 [`NOTICE/NOTICE-emuera-sk-doc.md`](NOTICE/NOTICE-emuera-sk-doc.md)（知识库来源另有
+[`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md)）。
+再分发时请原样保留这两份文件与每个数据文件顶部的声明。
+
+> 这两份声明的事实源在 `packages/era-harness-core/`，而该目录不进 vsix（源码被 esbuild 内联）。
+> 为保证装到扩展的人也能看到署名，`npm run package` / `npm run vsix` 会先执行
+> `npm run sync:notices` 把它们逐字节复制到仓库根 `NOTICE/`；链接指向的是那份副本。
 
 ## 免责声明
 

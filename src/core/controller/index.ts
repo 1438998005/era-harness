@@ -1,5 +1,6 @@
 import type { Anthropic } from "@anthropic-ai/sdk"
 import { buildApiHandler } from "@core/api"
+import { resetEraProjectProfileCache } from "@core/era/project-profile"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
 import { parseIdentityFromText, setCurrentIdentityMode } from "@core/identity/scope"
 import { recordAudit } from "@core/logging/auditLog"
@@ -43,6 +44,7 @@ import { PromptRegistry } from "../prompts/system-prompt"
 import { ensureMcpServersDirectoryExists, ensureSettingsDirectoryExists, GlobalFileNames } from "../storage/disk"
 import { fetchRemoteConfig } from "../storage/remote-config/fetch"
 import { type PersistenceErrorEvent, StateManager } from "../storage/StateManager"
+import { commitTaskHistoryIntent } from "../storage/taskHistoryMerge"
 import { Task } from "../task"
 import { sendMcpMarketplaceCatalogEvent } from "./mcp/subscribeToMcpMarketplaceCatalog"
 import { checkCliInstallation } from "./state/checkCliInstallation"
@@ -190,6 +192,8 @@ export class Controller {
 			stateManager: this.stateManager,
 			detectRoots: detectWorkspaceRoots,
 		})
+		// 根集合可能变了（加/减文件夹、刚从「没打开文件夹」切过来）：上一份工程画像不再可信
+		resetEraProjectProfileCache()
 
 		// 只认工作区根；没有打开文件夹时为空字符串，由 UI 提示用户先打开工程目录
 		const cwd = this.workspaceManager?.getPrimaryRoot()?.path || (await getCwd(""))
@@ -571,9 +575,8 @@ export class Controller {
 	}
 
 	async deleteTaskFromState(id: string) {
-		// Remove the task from history
-		const taskHistory = this.stateManager.getGlobalStateKey("taskHistory")
-		const updatedTaskHistory = taskHistory.filter((task) => task.id !== id)
+		// Remove the task from history（意图合并：只删这一条，别的窗口新加的条目保留）
+		const updatedTaskHistory = await commitTaskHistoryIntent({ kind: "delete", id })
 		this.stateManager.setGlobalState("taskHistory", updatedTaskHistory)
 
 		// Notify the webview that the task has been deleted
@@ -784,13 +787,9 @@ export class Controller {
 	*/
 
 	async updateTaskHistory(item: HistoryItem): Promise<HistoryItem[]> {
-		const history = this.stateManager.getGlobalStateKey("taskHistory")
-		const existingItemIndex = history.findIndex((h) => h.id === item.id)
-		if (existingItemIndex !== -1) {
-			history[existingItemIndex] = item
-		} else {
-			history.push(item)
-		}
+		// B1b：不再「读本窗口缓存 → 改 → 整体写回」。改成提交一条 upsert 意图，
+		// 由存储层在文件锁内读盘合并——别的窗口刚加的条目不会因为本窗口缓存落后而被覆盖。
+		const history = await commitTaskHistoryIntent({ kind: "upsert", item })
 		this.stateManager.setGlobalState("taskHistory", history)
 		return history
 	}

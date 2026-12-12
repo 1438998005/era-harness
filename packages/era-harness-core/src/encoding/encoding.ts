@@ -81,6 +81,27 @@ export function decodeToUtf8(buffer: Buffer): DecodedText {
 }
 
 /**
+ * UTF-16 截断边界对齐（KB 08 #311 R8）。
+ * 按字节切会把一个 code unit 劈成两半（奇数长度），甚至把代理对拆开；
+ * 两者都会让解码产出 U+FFFD。这里把尾部收到 2 字节整数倍，再丢掉落单的高代理。
+ */
+function alignUtf16Chunk(chunk: Buffer, bom: BomKind): { body: Buffer; cut: number } {
+  const start = 2;
+  let end = chunk.length;
+  if ((end - start) % 2 !== 0) {
+    end--;
+  }
+  if (end - start >= 2) {
+    const lastUnit =
+      bom === 'utf16le' ? chunk.readUInt16LE(end - 2) : chunk.readUInt16BE(end - 2);
+    if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
+      end -= 2;
+    }
+  }
+  return { body: chunk.subarray(0, end), cut: chunk.length - end };
+}
+
+/**
  * 编码安全读文件：探测 → 解码 → 统一 UTF-8。
  * IO 错误（文件不存在等）照常抛错，不吞。
  * 注意：只解决**读**；harness 写文件必须按原编码还原（判据见内嵌知识条目
@@ -110,12 +131,44 @@ export async function readTextFile(filePath: string, options: ReadTextOptions = 
     // （UTF-8 尾部残字节校验失败 → 分到 cp932 → 整个开头变成乱码）。
     // 0x0A 在 UTF-8 与 CP932 里都不会出现在多字节字符内部，退到最后一个换行是安全的。
     const chunk = buffer.subarray(0, bytesRead);
-    const lastBreak = chunk.lastIndexOf(0x0a);
-    const body = lastBreak > 0 ? chunk.subarray(0, lastBreak + 1) : chunk;
+    const bom = detectBom(chunk);
+    let body: Buffer;
+    let cut = 0;
+    if (bom === 'utf16le' || bom === 'utf16be') {
+      // UTF-16 不能按 0x0A 找换行（上 0x4E0A 的低字节就是 0x0A），只能按 code unit 对齐
+      const aligned = alignUtf16Chunk(chunk, bom);
+      body = aligned.body;
+      cut = aligned.cut;
+    } else {
+      const lastBreak = chunk.lastIndexOf(0x0a);
+      // 旧写法 `lastBreak > 0` 有两个洞（KB 08 #304）：
+      // ① 换行正好在第 0 字节时被当成「没有换行」；
+      // ② 全文没有换行（单行大文件/无尾换行）时整段送解码，尾部残字节让严格 UTF-8 校验失败
+      //    → 落到 CP932 → 开头整段变乱码，且 CP932 解码「成功」时不带任何信号。
+      // 现在：有换行就退到换行；没有换行就按 1~3 字节回退，直到解出无损文本为止。
+      if (lastBreak >= 0) {
+        body = chunk.subarray(0, lastBreak + 1);
+      } else {
+        body = chunk;
+        // 先试整块：正好切在字符边界时不得白丢 1 字节并误标有损（KB 08 #311 R8）
+        if (decodeToUtf8(chunk).lossy) {
+          for (let drop = 1; drop <= 3 && drop < chunk.length; drop++) {
+            const candidate = chunk.subarray(0, chunk.length - drop);
+            if (!decodeToUtf8(candidate).lossy) {
+              body = candidate;
+              cut = drop;
+              break;
+            }
+          }
+        }
+      }
+    }
     const decoded = decodeToUtf8(body);
     return {
       path: filePath,
       ...decoded,
+      // 回退掉的字节里可能是半个字符：如实标记「有损」，别让调用方以为拿到了完整前缀
+      lossy: decoded.lossy || cut > 0,
       text: `${decoded.text}\n[已截断：只读取了前 ${body.length} 字节（文件共 ${size} 字节）]`,
       totalBytes: size,
       truncated: true,

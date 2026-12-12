@@ -92,6 +92,12 @@ export async function activate(context: vscode.ExtensionContext) {
 	// IMPORTANT: Must be done after host provider is setup and migrations are complete
 	const webview = (await initialize(storageContext)) as VscodeWebviewProvider
 
+	// 4.1 任务历史损坏检查：只读判断 + 最多询问一次重建（KB 08 #304）。
+	// 不 await：坏索引不能拖慢激活，也不能在读取路径里自动修复。
+	void import("./core/commands/reconstructTaskHistory")
+		.then((mod) => mod.offerTaskHistoryRepairOnce())
+		.catch((error) => Logger.warn(`[taskHistory] 损坏检查未执行: ${error}`))
+
 	// 5. Register services and commands specific to VS Code
 
 	// Initialize hook discovery cache for performance optimization

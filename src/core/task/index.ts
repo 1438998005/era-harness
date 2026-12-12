@@ -12,6 +12,7 @@ import {
 import { ContextManager } from "@core/context/context-management/ContextManager"
 import { checkContextWindowExceededError } from "@core/context/context-management/context-error-handling"
 import { getContextWindowInfo } from "@core/context/context-management/context-window-utils"
+import { estimatePreSendBudget, shouldTruncateMessages } from "@core/context/context-management/request-budget"
 import { EnvironmentContextTracker } from "@core/context/context-tracking/EnvironmentContextTracker"
 import { FileContextTracker } from "@core/context/context-tracking/FileContextTracker"
 import { ModelContextTracker } from "@core/context/context-tracking/ModelContextTracker"
@@ -1667,7 +1668,25 @@ export class Task {
 		return true
 	}
 
-	async abortTask() {
+	/**
+	 * B3：同一个任务的终止只跑一次。
+	 *
+	 * 取消按钮连点、`clearTask()`、流失败自动中止、`resetState` 都会走到这里；
+	 * 旧实现每次都从头跑一遍七阶段清理（重复跑 TaskCancel hook、重复 revert、
+	 * 重复释放锁），而且第二次可能在第一次还没收完流时就宣布「已取消」。
+	 * 现在共享同一个 Promise，后来者直接等它的结果。
+	 */
+	async abortTask(): Promise<void> {
+		if (!this.abortPromise) {
+			this.abortPromise = this.performAbortTask()
+		}
+		return this.abortPromise
+	}
+
+	private abortPromise?: Promise<void>
+
+	/** 真正的终止流程（只由 abortTask 调用一次） */
+	private async performAbortTask(): Promise<void> {
 		try {
 			// 审计：任务被取消（用户主动或错误升级）。meta 走请求时快照（D4）。
 			recordAudit({
@@ -1795,18 +1814,53 @@ export class Task {
 			}
 
 			// PHASE 7: Clean up resources
+			// B3：这里的顺序要求是「一个失败不拖垮其余」——revertChanges 抛错（文件被占用、
+			// 用户手动改回、影子 git 损坏）过去会跳过后面 mcpHub / FocusChain / 调度器的释放，
+			// 于是取消之后 MCP 通知回调还挂在本任务上、演示队列还在跑。
+			const cleanupErrors: string[] = []
 			this.terminalManager.disposeAll()
 			this.clineIgnoreController.dispose()
 			this.fileContextTracker.dispose()
 			// need to await for when we want to make sure directories/files are reverted before
 			// re-starting the task from a checkpoint
-			await this.diffViewProvider.revertChanges()
-			// Clear the notification callback when task is aborted
-			this.mcpHub.clearNotificationCallback()
-			if (this.FocusChainManager) {
-				this.FocusChainManager.dispose()
+			try {
+				await this.diffViewProvider.revertChanges()
+			} catch (error) {
+				cleanupErrors.push(`编辑内容未撤回：${error instanceof Error ? error.message : String(error)}`)
+				Logger.error("[Task abort] revertChanges failed, continuing cleanup:", error)
 			}
-			await this.presentationScheduler.dispose()
+			// Clear the notification callback when task is aborted
+			try {
+				this.mcpHub.clearNotificationCallback()
+			} catch (error) {
+				cleanupErrors.push(`MCP 通知回调未释放：${error instanceof Error ? error.message : String(error)}`)
+			}
+			if (this.FocusChainManager) {
+				try {
+					this.FocusChainManager.dispose()
+				} catch (error) {
+					cleanupErrors.push(`FocusChain 未释放：${error instanceof Error ? error.message : String(error)}`)
+				}
+			}
+			try {
+				await this.presentationScheduler.dispose()
+			} catch (error) {
+				cleanupErrors.push(`演示队列未释放：${error instanceof Error ? error.message : String(error)}`)
+			}
+			if (cleanupErrors.length > 0) {
+				// 用宿主弹窗而不是 say：此刻可能已经挂着「继续/新任务」的 ask，
+				// 再插一条 say 会让那个 ask 失效（KB 12 §12.37）。
+				Logger.error(`[Task ${this.taskId}] 取消后清理有未完成项：${cleanupErrors.join("；")}`)
+				void HostProvider.window
+					.showMessage({
+						type: ShowMessageType.WARNING,
+						message: `任务已停止，但有几项收尾没做完（不影响继续对话，建议检查后手动处理）：\n${cleanupErrors.join("\n")}`,
+					})
+					.catch(() => {})
+			}
+			// R6：注销消息状态收尾，清掉 800ms 合并窗口里挂着的写。
+			// 不放在 finally：finally 里还要 postStateToWebview，那之前就得先断掉写盘。
+			this.messageStateHandler.markDisposed()
 		} finally {
 			// Release task folder lock
 			if (this.taskLockAcquired) {
@@ -2207,6 +2261,50 @@ Speak in ${languageInstructionMap[preferredLanguage] || preferredLanguage}.`
 			this.taskState.conversationHistoryDeletedRange = contextManagementMetadata.conversationHistoryDeletedRange
 			await this.messageStateHandler.saveClineMessagesAndUpdateHistory()
 			// saves task history item which we use to keep track of conversation history deleted range
+		}
+
+		// B3：发送前按「这一轮实际要发的内容」再估一次预算。
+		// 已知模型的装配量已超可用输入预算时，先按既有区间截断裁一半再发，而不是等 1261
+		// 失败后自动重试；未知模型（目录没有可信窗口）只记审计、绝不按估算裁。
+		const modelInfo = this.api.getModel().info
+		const messagesJson = JSON.stringify(contextManagementMetadata.truncatedConversationHistory)
+		const preSendBudget = estimatePreSendBudget({
+			contextWindow: modelInfo.contextWindow,
+			maxTokens: modelInfo.maxTokens,
+			contextWindowIncludesOutput: modelInfo.contextWindowIncludesOutput,
+			systemPrompt,
+			toolsJson: JSON.stringify(tools ?? []),
+			messagesJson,
+		})
+		if (preSendBudget.exceeded) {
+			recordAudit({
+				event: "api",
+				action: "pre_send_budget",
+				taskId: this.taskId,
+				turn: this.taskState.apiRequestCount,
+				provider: providerInfo.providerId,
+				model: providerInfo.model.id,
+				inputTokens: preSendBudget.estimatedTokens,
+				detail: `budget=${preSendBudget.effectiveInputBudget};over=${preSendBudget.overBy};known=${preSendBudget.modelKnown};nonMessage=${preSendBudget.nonMessageTokens};truncate=${shouldTruncateMessages(preSendBudget)}`,
+				outcome: "info",
+			})
+		}
+		// 系统提示 + 工具本身已吃掉九成预算时不裁对话：裁了也救不回来，只会白丢历史（#311 R4）
+		if (shouldTruncateMessages(preSendBudget)) {
+			const apiHistory = this.messageStateHandler.getApiConversationHistory()
+			const nextRange = this.contextManager.getNextTruncationRange(
+				apiHistory,
+				this.taskState.conversationHistoryDeletedRange,
+				"half",
+			)
+			if (nextRange && nextRange !== this.taskState.conversationHistoryDeletedRange) {
+				this.taskState.conversationHistoryDeletedRange = nextRange
+				contextManagementMetadata.truncatedConversationHistory = this.contextManager.getTruncatedMessages(
+					apiHistory,
+					nextRange,
+				)
+				await this.messageStateHandler.saveClineMessagesAndUpdateHistory()
+			}
 		}
 
 		// 08 #86：请求体指纹刹车。

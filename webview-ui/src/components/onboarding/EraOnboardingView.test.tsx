@@ -25,14 +25,17 @@ vi.mock("lucide-react", () => ({
 
 vi.mock("@/assets/EraLogo", () => ({ default: () => <span data-logo="" /> }))
 vi.mock("@/components/settings/ApiOptions", () => ({ default: () => <div data-api-options="" /> }))
-vi.mock("@/utils/validate", () => ({ validateApiConfiguration: () => undefined }))
+// KB 08 #304：这里以前把 validateApiConfiguration 整个换成 () => undefined，
+// 于是「首启能不能挡住无密钥配置」从来没有被这条测试碰过。改为真实校验器 + 可变状态。
+let mockState: any = { apiConfiguration: {}, mode: "act" }
 vi.mock("@/context/ExtensionStateContext", () => ({
-	useExtensionState: () => ({ apiConfiguration: {}, mode: "act" }),
+	useExtensionState: () => mockState,
 }))
 vi.mock("@/services/grpc-client", () => ({
 	StateServiceClient: { setWelcomeViewCompleted: vi.fn().mockResolvedValue({}) },
 }))
 
+import { StateServiceClient } from "@/services/grpc-client"
 import EraOnboardingView from "./EraOnboardingView"
 
 const background = () => document.querySelector<HTMLElement & { inert?: boolean }>("div[class*='m-auto']")
@@ -40,6 +43,7 @@ const background = () => document.querySelector<HTMLElement & { inert?: boolean 
 describe("EraOnboardingView 首启模态", () => {
 	afterEach(() => {
 		cleanup()
+		mockState = { apiConfiguration: {}, mode: "act" }
 		vi.clearAllMocks()
 	})
 
@@ -61,5 +65,15 @@ describe("EraOnboardingView 首启模态", () => {
 		fireEvent.click(screen.getByRole("button", { name: "知道了" }))
 		expect(screen.queryByRole("alertdialog")).toBeNull()
 		expect(background()?.inert).toBe(false)
+	})
+
+	it("选了国内通道但没填密钥：完成被挡住并指名道姓（KB 08 #304）", () => {
+		mockState = { apiConfiguration: { actModeApiProvider: "mimo" }, mode: "act" }
+		render(<EraOnboardingView />)
+		fireEvent.click(screen.getByRole("button", { name: "开始配置" }))
+		fireEvent.click(screen.getByRole("button", { name: "完成，开始使用" }))
+
+		expect(screen.getByText(/请填写 Xiaomi MiMo 的 API 密钥/)).toBeTruthy()
+		expect(StateServiceClient.setWelcomeViewCompleted).not.toHaveBeenCalled()
 	})
 })

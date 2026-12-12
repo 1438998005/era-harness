@@ -26,11 +26,11 @@ import {
 	getTaskHistoryStateFilePath,
 	readTaskHistoryFromState,
 	readTaskSettingsFromStorage,
-	writeTaskHistoryToState,
 	writeTaskSettingsToStorage,
 } from "./disk"
 import { STATE_MANAGER_NOT_INITIALIZED } from "./error-messages"
 import { filterAllowedRemoteConfigFields } from "./remote-config/utils"
+import { isTaskHistoryIntentPending } from "./taskHistoryMerge"
 import { readGlobalStateFromStorage, readSecretsFromStorage, readWorkspaceStateFromStorage } from "./utils/state-helpers"
 export interface PersistenceErrorEvent {
 	error: Error
@@ -195,6 +195,13 @@ export class StateManager {
 		// Update cache immediately for instant access
 		this.globalStateCache[key] = value
 
+		// 任务历史有独立的意图合并写入通道（storage/taskHistoryMerge.ts）：调用方已经在文件锁内
+		// 落过盘，这里只同步缓存。若把它交给下面 500ms 去抖的「整数组覆盖写」，就会把别的窗口
+		// 刚提交的条目抹掉——这正是 B1b 的丢更新。
+		if (key === "taskHistory") {
+			return
+		}
+
 		// Add to pending persistence set and schedule debounced write
 		this.pendingGlobalState.add(key)
 		this.scheduleDebouncedPersistence()
@@ -214,6 +221,10 @@ export class StateManager {
 
 		// Then track the keys for persistence
 		Object.keys(updates).forEach((key) => {
+			// 任务历史只同步缓存，理由见 setGlobalState 内的说明
+			if (key === "taskHistory") {
+				return
+			}
 			this.pendingGlobalState.add(key as GlobalStateAndSettingsKey)
 		})
 
@@ -549,6 +560,11 @@ export class StateManager {
 			const syncTaskHistoryFromDisk = async () => {
 				try {
 					if (!this.isInitialized) {
+						return
+					}
+					// B1b：本进程还有意图没落盘时，盘上内容必然落后于即将写入的结果；
+					// 此时把缓存换成盘上快照会让下一次写入从错误的基线出发（丢条目/复活删除）。
+					if (isTaskHistoryIntentPending()) {
 						return
 					}
 					const onDisk = await readTaskHistoryFromState()
@@ -889,11 +905,12 @@ export class StateManager {
 
 		for (const key of keys) {
 			if (key === "taskHistory") {
-				// Route task history persistence to its own file
-				await writeTaskHistoryToState(this.globalStateCache[key])
-			} else {
-				regularEntries[key] = this.globalStateCache[key]
+				// 任务历史不再走「整数组覆盖写」：所有写入都经 storage/taskHistoryMerge.ts 的
+				// 意图合并通道（文件锁内读盘 → 只改自己那条 → 原子写回）。这里刻意不写，
+				// 否则会把别的窗口刚提交的条目用本窗口的旧缓存覆盖掉。
+				continue
 			}
+			regularEntries[key] = this.globalStateCache[key]
 		}
 
 		// Batch write all regular keys in a single disk operation

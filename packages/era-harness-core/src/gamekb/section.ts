@@ -27,6 +27,14 @@ export interface KnowledgeBaseSectionItem {
   gameVersion?: string;
   /** 本次运行时探测到的游戏版本 */
   currentGameVersion?: string;
+  /**
+   * 明确表示「这个库绑定的根读不到当前版本」。
+   *
+   * 与 `currentGameVersion === undefined` 的区别：旧调用方根本没提供这个字段时是
+   * 「不比较」，这里是有根、但根离线/无 NOW_VERSION —— 要如实告诉模型「判断不了」，
+   * 而不是装作版本一致（KB 08 #304 的 A4 半段）。
+   */
+  currentGameVersionUnknown?: boolean;
   /** 条目统计，如 { function: 12, constant: 8 } */
   counts?: Record<string, number>;
   /** 构建状态；只有 ready 才会被渲染（旧调用不传则按可用处理） */
@@ -85,7 +93,9 @@ export function buildKnowledgeBaseSection(items: readonly KnowledgeBaseSectionIt
         ? `- 建库时的游戏版本：${item.gameVersion}${
             item.currentGameVersion && item.currentGameVersion !== item.gameVersion
               ? `（当前探测到 ${item.currentGameVersion}，⚠️ 库可能已过期）`
-              : ''
+              : item.currentGameVersion === undefined && item.currentGameVersionUnknown
+                ? '（当前版本未知，无法判断是否过期）'
+                : ''
           }`
         : '',
       counts ? `- 条目：${counts}` : '',

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
 import { describe, it } from "node:test"
 
 /**
@@ -167,5 +169,38 @@ describe("proto ModelInfo 字段的转换路径对称（#233 重写：判据来�
 			assert.equal(a, b, `${key} 两条路径转换结果不一致`)
 		}
 		assert.equal(back.planModeApiProvider, "moonshot")
+	})
+
+	it("控制器写入路径复用同一个转换函数（不再手抄 44 字段清单，KB 08 #308 / C1b）", () => {
+		const source = fs.readFileSync(
+			path.join(process.cwd(), "src/core/controller/models/updateApiConfigurationProto.ts"),
+			"utf8",
+		)
+		assert.ok(
+			source.includes("convertUpdateSettingsApiConfiguration("),
+			"updateApiConfigurationProto 必须复用共享转换，不能继续手写",
+		)
+		assert.ok(
+			!/fromProtobuf(ModelInfo|OcaModelInfo|OpenAiCompatibleModelInfo)\s*\(/.test(source),
+			"控制器里不该再出现逐字段的 fromProtobuf* 调用",
+		)
+		const handWritten = source.match(/ModelInfo:\s*protoApiConfiguration\./g) ?? []
+		assert.equal(
+			handWritten.length,
+			0,
+			`控制器仍有 ${handWritten.length} 处手写 ModelInfo 映射（新增 provider 时必然再次漏转）`,
+		)
+	})
+
+	it("proto 的 44 个 ModelInfo 字段在设置页路径上逐个保真（不丢、不串位）", () => {
+		const input = protoInputForEveryModelInfo()
+		const out = convertUpdateSettingsApiConfiguration(input as unknown as ModelsApiConfiguration) as unknown as Record<
+			string,
+			{ contextWindow?: number } | undefined
+		>
+		assert.equal(MODEL_INFO_FIELDS.length, 44, `proto ModelInfo 字段应为 44 个，实际 ${MODEL_INFO_FIELDS.length}`)
+		MODEL_INFO_FIELDS.forEach((key, i) => {
+			assert.equal(out[key]?.contextWindow, 100_000 + i, `${key} 丢失或串位`)
+		})
 	})
 })

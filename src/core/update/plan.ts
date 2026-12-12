@@ -189,6 +189,49 @@ function topSegment(rel: RelPath): string {
 	return i < 0 ? rel : rel.slice(0, i)
 }
 
+/**
+ * A3：本次改动有没有「可能让某些定义消失」——只有这时才值得建全树标签索引。
+ *
+ * 原先只要有任何一个脚本要改就整树扫一遍（大工程几千个文件），而绝大多数改动
+ * 只是加内容。判据保守到只会多扫不会漏扫：
+ * - 删除脚本文件 ⇒ 必然要查调用方
+ * - 写脚本且上游新版比本地旧版短 ⇒ 可能少掉定义
+ * - 拿不到该文件的正文 ⇒ 按可能少掉处理
+ * - 冲突项 ⇒ 一律按「可能少掉」处理：冲突解决在扫描之后，AI 合并的结果比两边都短
+ *   （用户接受上游删函数）完全可能，那时再补扫已经来不及（KB 08 #311 R1）
+ */
+export function shouldScanLabels(
+	entries: PlanEntry[],
+	contents: Map<RelPath, { local: string | null; theirs: string | null }> | undefined,
+): boolean {
+	if (!contents) {
+		return false
+	}
+	for (const entry of entries) {
+		// 与 `service.ts#GATE_FILE_RE` 保持同一集合：标签只活在 ERB/ERH 里，
+		// CSV 进来只会让每次数据更新都白扫整树（KB 08 #311 R2）
+		if (!/\.(?:erb|erh)$/i.test(entry.path)) {
+			continue
+		}
+		if (entry.action === "delete" || entry.action === "conflict") {
+			return true
+		}
+		if (entry.action !== "write") {
+			continue
+		}
+		const texts = contents.get(entry.path)
+		if (!texts) {
+			return true
+		}
+		const before = texts.local ?? ""
+		const after = texts.theirs ?? ""
+		if (after.length < before.length) {
+			return true
+		}
+	}
+	return false
+}
+
 export function buildPlan(input: BuildPlanInput): UpdatePlan {
 	const { base, local, theirs } = input
 	const policy: FirstSyncPolicy = input.firstSyncPolicy ?? "bulk"
@@ -393,30 +436,72 @@ export function buildPlan(input: BuildPlanInput): UpdatePlan {
 	// 内容闸门（G2/G3/G6/G7）：只对调用方喂进来的改动脚本跑，纯函数、无 IO
 	let gateFindings: GateFinding[] | undefined
 	if (input.gateContents && input.gateContents.size > 0) {
+		const actionByPath = new Map(entries.map((entry) => [entry.path, entry.action]))
+		// 整文件删除没有「改后」内容：内容闸门对旧内容报错只会是噪音，G4 另外单独算
+		const contentGatePaths = new Set([...input.gateContents.keys()].filter((rel) => actionByPath.get(rel) !== "delete"))
 		const changedLabels = collectChangedLabels(
-			[...input.gateContents].map(([path, texts]) => ({ path, text: texts.theirs ?? texts.local })),
+			[...input.gateContents]
+				.filter(([rel]) => contentGatePaths.has(rel))
+				.map(([path, texts]) => ({ path, text: texts.theirs ?? texts.local })),
 		)
 		gateFindings = []
 		for (const [rel, texts] of input.gateContents) {
+			if (!contentGatePaths.has(rel)) {
+				continue
+			}
 			gateFindings.push(...runContentGates(rel, texts, changedLabels, input.gateInputs))
 		}
 
-		// G4：被本次更新删掉的全局标签，改动集之外还有没有调用方（需全树索引）
+		// G4：被本次更新删掉的全局标签，改动集之外还有没有调用方（需全树索引）。
+		//
+		// 判据必须是「最终计划」而不是逐文件差集（KB 08 #304）：
+		// - 逐文件比较会漏掉 delete（旧版本根本不在候选里）与清空（空串被当成「没有内容」）；
+		// - 跨文件搬迁时，新文件里的同名定义属于同一批改动，逐文件比较看不到它 → 误报孤儿。
+		// 所以先把「更新后仍然存在的定义」一次性算出来（未改动文件 + 本次写成的最终内容），
+		// 再拿改动前的定义减它。
 		if (input.labelIndex) {
-			const removedLabels = new Set<string>()
-			for (const [, texts] of input.gateContents) {
-				if (!texts.local || !texts.theirs) {
+			const changedPaths = new Set(input.gateContents.keys())
+			const surviving = new Set<string>()
+
+			// 未改动文件（索引里不在改动集内的那些）提供的定义原样还在
+			for (const [label, paths] of input.labelIndex.defs) {
+				if (paths.some((path) => !changedPaths.has(path))) {
+					surviving.add(label)
+				}
+			}
+			for (const [rel, texts] of input.gateContents) {
+				const action = actionByPath.get(rel)
+				// 冲突未决：合并结果还可能是任一侧，两侧的定义都按「还在」处理（宁可少报，不可误报）
+				if (action === "conflict" || (action === "write" && texts.theirs === null)) {
+					for (const text of [texts.local, texts.theirs]) {
+						if (text !== null) {
+							for (const name of extractDefinedLabels(text).keys()) {
+								surviving.add(name)
+							}
+						}
+					}
 					continue
 				}
-				const theirsDefs = extractDefinedLabels(texts.theirs)
+				if (texts.theirs !== null) {
+					for (const name of extractDefinedLabels(texts.theirs).keys()) {
+						surviving.add(name)
+					}
+				}
+			}
+
+			const removedLabels = new Set<string>()
+			for (const [, texts] of input.gateContents) {
+				if (texts.local === null) {
+					continue // 新增文件：改动前没有定义，谈不上「删掉」
+				}
 				for (const name of extractDefinedLabels(texts.local).keys()) {
-					if (!theirsDefs.has(name)) {
+					if (!surviving.has(name)) {
 						removedLabels.add(name)
 					}
 				}
 			}
 			if (removedLabels.size > 0) {
-				gateFindings.push(...findOrphanedCallers(input.labelIndex, removedLabels, new Set(input.gateContents.keys())))
+				gateFindings.push(...findOrphanedCallers(input.labelIndex, removedLabels, changedPaths))
 			}
 		}
 	}

@@ -20,6 +20,7 @@ import { ApiProvider as ProtoApiProvider } from "../../src/shared/proto/cline/mo
 import {
 	convertApiConfigurationToProto,
 	convertProtoToApiConfiguration,
+	convertUpdateSettingsApiConfiguration,
 } from "../../src/shared/proto-conversions/models/api-configuration-conversion"
 import {
 	convertApiProviderToProto,
@@ -71,10 +72,20 @@ describe("MiniMax proto 双向转换", () => {
 		assert.equal((back.actModeMinimaxModelInfo as never as { outputPrice: number }).outputPrice, 20)
 	})
 
-	it("updateApiConfigurationProto 路径同样转换 ModelInfo（settings 路径漏字段 = 静默丢）", () => {
+	it("updateApiConfigurationProto 路径同样转换 ModelInfo（控制器复用共享转换，行为等价）", () => {
 		const source = readRepo("src/core/controller/models/updateApiConfigurationProto.ts")
-		assert.match(source, /planModeMinimaxModelInfo: protoApiConfiguration\.planModeMinimaxModelInfo/)
-		assert.match(source, /actModeMinimaxModelInfo: protoApiConfiguration\.actModeMinimaxModelInfo/)
+		assert.ok(
+			source.includes("convertUpdateSettingsApiConfiguration("),
+			"控制器必须复用共享转换，别再维护第二份 44 字段手抄表（KB 08 #308 / C1b）",
+		)
+		// 行为判据：MiniMax 两个 ModelInfo 在共享转换里按 OpenRouter 形状还原
+		const out = convertUpdateSettingsApiConfiguration({
+			planModeMinimaxModelInfo: { contextWindow: 1_000_000, maxTokens: 8_192, tiers: [] },
+			actModeMinimaxModelInfo: { contextWindow: 1_000_000, maxTokens: 8_192, tiers: [], outputPrice: 20 },
+		} as never) as never as Record<string, { contextWindow?: number; outputPrice?: number; tiers?: unknown[] }>
+		assert.equal(out.planModeMinimaxModelInfo?.contextWindow, 1_000_000)
+		assert.equal(out.actModeMinimaxModelInfo?.outputPrice, 20)
+		assert.notDeepEqual(out.actModeMinimaxModelInfo?.tiers, [], "仍是 proto 形状 = 没做转换")
 	})
 })
 

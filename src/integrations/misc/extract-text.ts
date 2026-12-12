@@ -1,3 +1,4 @@
+import { decodeToUtf8 } from "@eraharness/encoding/encoding"
 import ExcelJS from "exceljs"
 import fs from "fs/promises"
 import * as iconv from "iconv-lite"
@@ -10,6 +11,16 @@ import pdf from "pdf-parse/lib/pdf-parse"
 import { truncateContent } from "@/shared/content-limits"
 import { Logger } from "@/shared/services/Logger"
 import { sanitizeNotebookForLLM } from "./notebook-utils"
+
+/**
+ * Emuera 脚本与已确认的游戏数据：判码必须与核心库/更新器同一口径
+ * （BOM → 严格 UTF-8 → CP932，见 `@eraharness/encoding`）。
+ *
+ * 这些扩展名不能再交给 chardet（KB 08 #304）：短日文 CP932 样本会被它判成
+ * windows-1252，读出来是西欧乱码；判成 ISO-2022-JP 时 iconv 还会直接抛，
+ * 同一份字节在「核心库 / 更新器 / 聊天读取」三个入口出现三种结果。
+ */
+const ENGINE_DECODED_EXTENSIONS = new Set([".erb", ".erh", ".csv"])
 
 /**
  * 严格判断一段字节是否是合法 UTF-8。
@@ -114,6 +125,14 @@ export async function callTextExtractionFunctions(filePath: string, options?: Te
 			break
 		default:
 			const fileBuffer = await fs.readFile(filePath)
+			if (ENGINE_DECODED_EXTENSIONS.has(fileExtension)) {
+				// 与核心库/更新器同一口径；lossy 必须让模型看见，否则它会拿着替换符写回去
+				const decoded = decodeToUtf8(fileBuffer)
+				content = decoded.lossy
+					? `${decoded.text}\n[注意：本文件解码有损（${decoded.encoding}），个别字节无法还原；如有改动需求，先确认编码再落盘]`
+					: decoded.text
+				break
+			}
 			const detectedEncoding = await detectEncoding(fileBuffer, fileExtension)
 			// #167：chardet 可能返回 iconv-lite 不支持的编码（如 ISO-2022-JP 这种
 			// stateful 编码）——直接 decode 会抛 "Encoding not recognized"，让

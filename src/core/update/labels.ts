@@ -15,7 +15,7 @@
  * 纯函数、无 IO；树的遍历在 `manifest.ts#scanLabels`。
  */
 
-import { extractDefinedLabels } from "./gates"
+import { extractDefinedLabels, LABEL_NAME_SRC } from "./gates"
 import type { GateFinding, RelPath } from "./types"
 
 /** @NAME 的静态调用点 */
@@ -36,7 +36,8 @@ export interface LabelIndex {
 }
 
 const RE_COMMENT = /^[ \t]*;/
-const RE_CALL_GLOBAL = /^[ \t]*(?:CALL|TRYCALL|TRYCCALL|JUMP)[ \t]+(@?[A-Za-z_][A-Za-z_0-9]*)/
+/** `CALL @NAME` 的调用点；名字字符集与 `extractDefinedLabels` 共用一张表（含日文名） */
+const RE_CALL_GLOBAL = new RegExp(`^[ \\t]*(?:CALL|TRYCALL|TRYCCALL|JUMP)[ \\t]+@?(${LABEL_NAME_SRC})`)
 const RE_DISPATCH_LINE = /^[ \t]*(?:TRYCALLFORM|TRYCCALLFORM|CALLFORM)[ \t]+([^\s;]+)/
 
 /** 提取文本里对全局函数标签的静态调用点（注释与动态拼名跳过） */
@@ -50,7 +51,7 @@ export function extractGlobalCallRefs(path: RelPath, text: string): CallRef[] {
 		}
 		const direct = RE_CALL_GLOBAL.exec(line)
 		if (direct) {
-			out.push({ path, line: i + 1, target: direct[1].replace(/^@/, "") })
+			out.push({ path, line: i + 1, target: direct[1] })
 			continue
 		}
 		const dispatch = RE_DISPATCH_LINE.exec(line)

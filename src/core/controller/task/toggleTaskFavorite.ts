@@ -1,6 +1,7 @@
 import { Empty } from "@shared/proto/cline/common"
 import { TaskFavoriteRequest } from "@shared/proto/cline/task"
 import { Logger } from "@/shared/services/Logger"
+import { commitTaskHistoryIntent } from "../../storage/taskHistoryMerge"
 import { Controller } from "../"
 
 export async function toggleTaskFavorite(controller: Controller, request: TaskFavoriteRequest): Promise<Empty> {
@@ -11,29 +12,15 @@ export async function toggleTaskFavorite(controller: Controller, request: TaskFa
 	}
 
 	try {
-		// Update in-memory state only
+		// B1b：收藏位改成「只改这一条」的意图写入——不再整体覆盖数组，
+		// 别的窗口在这期间新加的任务不会被本窗口的旧缓存抹掉。
 		try {
-			const history = controller.stateManager.getGlobalStateKey("taskHistory")
-
-			const taskIndex = history.findIndex((item) => item.id === request.taskId)
-
-			if (taskIndex === -1) {
-				Logger.log(`[toggleTaskFavorite] Task not found in history array!`)
-			} else {
-				// Create a new array instead of modifying in place to ensure state change
-				const updatedHistory = [...history]
-				updatedHistory[taskIndex] = {
-					...updatedHistory[taskIndex],
-					isFavorited: request.isFavorited,
-				}
-
-				// Update global state and wait for it to complete
-				try {
-					controller.stateManager.setGlobalState("taskHistory", updatedHistory)
-				} catch (stateErr) {
-					Logger.error("Error updating global state:", stateErr)
-				}
-			}
+			const history = await commitTaskHistoryIntent({
+				kind: "patch",
+				id: request.taskId,
+				patch: { isFavorited: request.isFavorited },
+			})
+			controller.stateManager.setGlobalState("taskHistory", history)
 		} catch (historyErr) {
 			Logger.error("Error processing task history:", historyErr)
 		}

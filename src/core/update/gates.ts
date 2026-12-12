@@ -197,12 +197,23 @@ export function randGateFindings(path: RelPath, text: string): GateFinding[] {
 	return out
 }
 
+/**
+ * `@NAME` 的名字字符集：首字符 ASCII 字母/下划线，或任意非 ASCII 字符（CJK/假名）。
+ *
+ * Emuera 允许日文函数名，旧写法 `[A-Za-z_][A-Za-z_0-9]*` 有两个洞（KB 08 #304）：
+ * `@好感度` 整个提不出来（G4 对这类函数等于瞎），`@EVENT_甲` 被截成 `EVENT_`
+ * （和 `@EVENT_乙` 撞成一个名字）。`#FUNCTION` 仍不参与 —— `#` 不在字符集里。
+ */
+export const LABEL_NAME_SRC = "[A-Za-z_\\u00A0-\\uFFFF][A-Za-z0-9_\\u00A0-\\uFFFF]*"
+
+const RE_DEFINE_LABEL = new RegExp(`^[ \\t]*@(${LABEL_NAME_SRC})`)
+
 /** 提取文本里定义的函数标签（`@NAME`，1 基行号） */
 export function extractDefinedLabels(text: string): Map<string, number> {
 	const out = new Map<string, number>()
 	const lines = text.split(/\r\n|\r|\n/)
 	for (let i = 0; i < lines.length; i++) {
-		const m = /^[ \t]*@([A-Za-z_][A-Za-z_0-9]*)/.exec(lines[i])
+		const m = RE_DEFINE_LABEL.exec(lines[i])
 		if (m && !out.has(m[1])) {
 			out.set(m[1], i + 1)
 		}

@@ -143,8 +143,11 @@ export function apiConfigurationFieldsToClear(config: Partial<ApiConfiguration> 
 	return result
 }
 
-/** provider → 密钥槽位（buildApiHandler 按 provider 读固定字段，主配置密钥存在这里）。 */
-const PROVIDER_SECRET_KEY: Partial<Record<ApiProvider, keyof ApiConfiguration>> = {
+/** provider → 密钥槽位（buildApiHandler 按 provider 读固定字段，主配置密钥存在这里）。
+ *
+ * 导出给首启校验共用（KB 08 #304）：新增 provider 时只在**这一张表**加一行，
+ * 首启校验、请求侧、清空清单就会一起跟上；另写一份必然漂移。 */
+export const PROVIDER_SECRET_KEY: Partial<Record<ApiProvider, keyof ApiConfiguration>> = {
 	deepseek: "deepSeekApiKey",
 	mimo: "mimoApiKey",
 	bigmodel: "bigmodelApiKey",

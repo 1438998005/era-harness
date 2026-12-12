@@ -170,13 +170,19 @@ jobs:
                   # Required to generate the .vsix
                   vsce package  --allow-package-secrets sendgrid --out "cline-${{ steps.get_version.outputs.version }}.vsix"
 
-                  if [ "$RELEASE_TYPE" = "pre-release" ]; then
-                    npm run publish:marketplace:prerelease
-                    echo "Successfully published pre-release version ${{ steps.get_version.outputs.version }} to VS Code Marketplace and Open VSX Registry"
-                  else
-                    npm run publish:marketplace
-                    echo "Successfully published release version ${{ steps.get_version.outputs.version }} to VS Code Marketplace and Open VSX Registry"
-                  fi
+                  # 市场发布段已停用（KB 08 #310 定案）：本项目 README 明确「不上架
+                  # VS Code Marketplace / Open VSX」，而这里过去仍会推送市场，与声明矛盾；
+                  # 且这两步需要 VSCE_PAT / OVSX_PAT，缺密钥时会让整个 Release 失败。
+                  # 保留上面的 vsce package：下面的 Create GitHub Release 用 files: "*.vsix"
+                  # 取产物，删掉打包会让 Release 附件消失。
+                  # 若将来要恢复上架，先改 README 声明，再放开下面这段。
+                  # if [ "$RELEASE_TYPE" = "pre-release" ]; then
+                  #   npm run publish:marketplace:prerelease
+                  #   echo "Successfully published pre-release version ${{ steps.get_version.outputs.version }} to VS Code Marketplace and Open VSX Registry"
+                  # else
+                  #   npm run publish:marketplace
+                  #   echo "Successfully published release version ${{ steps.get_version.outputs.version }} to VS Code Marketplace and Open VSX Registry"
+                  # fi
 
             - name: Get Previous Tag
               id: prev_tag

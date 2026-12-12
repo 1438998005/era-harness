@@ -29,13 +29,28 @@ const flags = process.argv.slice(2)
 const withCompile = flags.includes("--compile")
 const asJson = flags.includes("--json")
 
+// Windows 上 shell:true 会把参数拼成一整行：`process.execPath` 形如
+// `C:\Program Files\nodejs\node.exe`，不引号就变成 `C:\Program` + 一堆参数 → 直接 ENOENT，
+// 表现为「测试没跑成」而测试其实是绿的（#308 验收时实际踩到）。
+function quoteShellArg(arg) {
+	const value = String(arg)
+	return /[\s"]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value
+}
+
 function run(command, args, cwd) {
-	const result = spawnSync(command, args, {
-		cwd,
-		encoding: "utf8",
-		maxBuffer: 64 * 1024 * 1024,
-		shell: USE_SHELL,
-	})
+	const result = USE_SHELL
+		? spawnSync([command, ...args].map(quoteShellArg).join(" "), [], {
+				cwd,
+				encoding: "utf8",
+				maxBuffer: 64 * 1024 * 1024,
+				shell: true,
+			})
+		: spawnSync(command, args, {
+				cwd,
+				encoding: "utf8",
+				maxBuffer: 64 * 1024 * 1024,
+				shell: false,
+			})
 	return {
 		code: result.status ?? 1,
 		out: `${result.stdout ?? ""}${result.stderr ?? ""}`,
@@ -200,29 +215,133 @@ function push(name, detail, status, problems) {
 
 // 1d) 工具登记完整性：12 个 prompt 变体少登记一个，该变体下模型永远看不到这个工具，
 //     而测试照样全绿（AGENTS.md §1 规则 4 的坑）。
+//     #308 / C2：判据从「文件里出现过 SETTING_HELP 这个字面量」改为**解析组装后的有序清单**——
+//     旧判据只要注释或别的列表里出现一次就绿，且基座 7 个工具漏登记完全测不到。
 {
 	const problems = []
 	const variantsDir = path.join(ROOT, "src", "core", "prompts", "system-prompt", "variants")
+	const sharedSrc = fs.readFileSync(path.join(variantsDir, "shared-tools.ts"), "utf8")
+
+	// 单源常量：SHARED_TOOLS 的有序名字（锚定声明行，避免命中注释里的同名词）
+	const sharedBlock = sharedSrc.slice(
+		sharedSrc.indexOf("export const SHARED_TOOLS"),
+		sharedSrc.indexOf("export interface ToolVariance"),
+	)
+	const sharedTools = [...sharedBlock.matchAll(/ClineDefaultTool\.(\w+)/g)].map((m) => m[1])
+	if (sharedTools.length < 5) {
+		problems.push(`shared-tools.ts 解析出的基座工具只有 ${sharedTools.length} 个，解析可能失效`)
+	}
+
+	// 有意差异：TOOL_VARIANCE[variant].missing
+	const variance = {}
+	const varianceBlock = sharedSrc.slice(sharedSrc.indexOf("export const TOOL_VARIANCE"))
+	for (const match of varianceBlock.matchAll(/"?([\w-]+)"?:\s*\{[\s\S]*?missing:\s*\[([^\]]*)\]/g)) {
+		variance[match[1]] = [...match[2].matchAll(/ClineDefaultTool\.(\w+)/g)].map((m) => m[1])
+	}
+
 	const variants = fs.readdirSync(variantsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory())
 	for (const variant of variants) {
-		const configPath = path.join(variantsDir, variant.name, "config.ts")
-		if (!fs.readFileSync(configPath, "utf8").includes("ClineDefaultTool.SETTING_HELP")) {
+		const code = fs.readFileSync(path.join(variantsDir, variant.name, "config.ts"), "utf8")
+		const toolsStart = code.indexOf(".tools(")
+		const toolsEnd = code.indexOf("\n\t)", toolsStart)
+		if (toolsStart < 0 || toolsEnd < 0) {
+			problems.push(`variants/${variant.name}/config.ts 找不到 .tools(...) 清单`)
+			continue
+		}
+		const assembled = []
+		for (const rawLine of code.slice(toolsStart, toolsEnd).split(/\r?\n/)) {
+			const line = rawLine.replace(/\/\/.*$/, "").trim()
+			if (!line) continue
+			if (line.includes("...SHARED_TOOLS")) {
+				assembled.push(...sharedTools)
+				continue
+			}
+			const name = line.match(/ClineDefaultTool\.(\w+)/)
+			if (name) assembled.push(name[1])
+		}
+
+		const duplicates = assembled.filter((name, index) => assembled.indexOf(name) !== index)
+		if (duplicates.length > 0) {
+			problems.push(`variants/${variant.name} 工具重复登记：${[...new Set(duplicates)].join(",")}`)
+		}
+
+		const declaredMissing = variance[variant.name] ?? []
+		const missing = sharedTools.filter((name) => !assembled.includes(name) && !declaredMissing.includes(name))
+		if (missing.length > 0) {
+			problems.push(
+				`variants/${variant.name} 缺基座工具：${missing.join(",")}（若有意缺省，写进 shared-tools.ts 的 TOOL_VARIANCE）`,
+			)
+		}
+
+		if (assembled.length > 0 && !assembled.includes("SETTING_HELP")) {
 			problems.push(`variants/${variant.name}/config.ts 没登记 setting_help`)
 		}
 	}
+
 	const toolsSrc = fs.readFileSync(path.join(ROOT, "src", "shared", "tools.ts"), "utf8")
 	if (!/READ_ONLY_TOOLS[\s\S]*?ClineDefaultTool\.SETTING_HELP/.test(toolsSrc)) {
 		problems.push("src/shared/tools.ts 的 READ_ONLY_TOOLS 没加 SETTING_HELP")
 	}
 	push(
 		"工具登记完整性",
-		problems.length === 0 ? `${variants.length} 个变体 ＋ READ_ONLY_TOOLS 全部在册` : `${problems.length} 处漏登记`,
+		problems.length === 0
+			? `${variants.length} 个变体的有序清单全部在册（基座 ${sharedTools.length} 项）`
+			: `${problems.length} 处漏登记`,
 		problems.length === 0 ? "green" : "red",
 		problems,
 	)
 }
 
-// 1e) 语言归属声明：`.erb/.erh` 必须由 contributes.languages.extensions 静态声明。
+// 1e) 许可声明随包（#308 / C3）：NOTICE 的事实源在 `packages/era-harness-core/`，
+//     而 `.vscodeignore` 把 `packages/**` 整目录排除（源码被 esbuild 内联，不需要进包）。
+//     结果是 README 指向的文件在 vsix 里 404，CC BY-NC 4.0 要求的署名声明的确没随包发出。
+//     `!` 否定规则救不了（父目录排除后子项捞不回），所以判据改成：
+//       · 仓库根 `NOTICE/` 副本存在且与源文件逐字节一致（只改源没同步 = 红）；
+//       · README 的链接指向仓库里真实存在的文件；
+//       · 打包脚本确实会先跑 sync:notices。
+{
+	const problems = []
+	const NOTICE_FILES = ["NOTICE-emuera-sk-doc.md", "NOTICE-knowledge-sources.md"]
+	for (const name of NOTICE_FILES) {
+		const source = path.join(ROOT, "packages", "era-harness-core", name)
+		const shipped = path.join(ROOT, "NOTICE", name)
+		if (!fs.existsSync(source)) {
+			problems.push(`源文件缺失 packages/era-harness-core/${name}`)
+			continue
+		}
+		if (!fs.existsSync(shipped)) {
+			problems.push(`NOTICE/${name} 不存在（跑 npm run sync:notices）`)
+			continue
+		}
+		if (!fs.readFileSync(source).equals(fs.readFileSync(shipped))) {
+			problems.push(`NOTICE/${name} 与源文件不一致（跑 npm run sync:notices）`)
+		}
+	}
+
+	const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8")
+	for (const [, link] of readme.matchAll(/\]\(([^)]*NOTICE[^)]*)\)/g)) {
+		const target = link.split("#")[0]
+		if (!target || /^https?:/i.test(target)) continue
+		if (!fs.existsSync(path.join(ROOT, target))) {
+			problems.push(`README 链接指向不存在的文件：${target}`)
+		}
+	}
+
+	const pkgScripts = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts ?? {}
+	const wiresSync = (value) => typeof value === "string" && value.includes("sync:notices")
+	if (!wiresSync(pkgScripts.package) || !wiresSync(pkgScripts.vsix)) {
+		problems.push("package.json 的 package / vsix 脚本必须先跑 sync:notices（否则副本会过期）")
+	}
+
+	push(
+		"许可声明随包",
+		problems.length === 0 ? `${NOTICE_FILES.length} 份声明与源文件一致、README 链接可达` : `${problems.length} 处不一致`,
+		problems.length === 0 ? "green" : "red",
+		problems,
+	)
+}
+
+// 1f) 语言归属声明：`.erb/.erh` 必须由 contributes.languages.extensions 静态声明。
 //     为什么：早期版本靠**运行时给用户 settings.json 写 files.associations** 来接管，
 //     扩展被禁用/卸载后那个关联还在、语言 id 却没了 ⇒ .erb 直接变纯文本，比不装还糟
 //     （2026-10-21 用户反馈，已改回标准做法）。本道门锁住两件事：

@@ -17,6 +17,7 @@ import {
 	isCompilingOutput,
 	MAX_FULL_OUTPUT_SIZE,
 	MAX_UNRETRIEVED_LINES,
+	MAX_UNTERMINATED_LINE_CHARS,
 	PROCESS_HOT_TIMEOUT_COMPILING,
 	PROCESS_HOT_TIMEOUT_NORMAL,
 	TRUNCATE_KEEP_LINES,
@@ -276,6 +277,14 @@ export class StandaloneTerminalProcess extends EventEmitter<TerminalProcessEvent
 			const line = this.buffer.slice(0, lineEndIndex).trimEnd()
 			this.emit("line", line)
 			this.buffer = this.buffer.slice(lineEndIndex + 1)
+		}
+		// B2：一直没有换行的长输出按块吐出，别憋到命令结束（KB 08 #308）
+		if (this.buffer.length >= MAX_UNTERMINATED_LINE_CHARS) {
+			const chunkText = this.buffer.slice(0, MAX_UNTERMINATED_LINE_CHARS).trimEnd()
+			this.buffer = this.buffer.slice(MAX_UNTERMINATED_LINE_CHARS)
+			if (chunkText) {
+				this.emit("line", chunkText)
+			}
 		}
 	}
 

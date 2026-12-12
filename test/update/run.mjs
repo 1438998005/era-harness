@@ -155,6 +155,30 @@ const SPECS = [
 	"ai-approval.spec.ts",
 	// KB 08 #295/#298：AI 审批纯核心的运行时行为（锁 / 指令收集 / 收流与超时 / 超限 / 转人工顺序）
 	"ai-approval-runtime.spec.ts",
+	// KB 08 #306：任务历史读取 / 备份 / 修复三分离（纯读取四态、备份字节保真、空结果不写盘）
+	"task-history-recovery.spec.ts",
+	// KB 08 #306：任务历史写入意图合并（陈旧基线不覆盖 / 删除不复活 / 并发不丢条目）
+	"task-history-merge.spec.ts",
+	// KB 08 #305：G4 按最终计划评估（delete / 清空 / 搬迁 / 冲突未决 / 日文函数名）
+	"g4-final-plan.spec.ts",
+	// KB 08 #304：同一份字节在核心库 / 更新器 / 聊天读取三个入口解出同一段文本
+	"encoding-paths.spec.ts",
+	// KB 08 #308：多根工作区里每个知识库只对比自己绑定的根的版本
+	"knowledge-base-multiroot.spec.ts",
+	// KB 08 #308：发送前预算复核 + 终止流程单次化 + 清理不中断
+	"b3-abort-budget.spec.ts",
+	// KB 08 #308：12 个 prompt 变体的工具清单按组装结果校验（基座常量单源）
+	"variant-tool-registry.spec.ts",
+	// KB 08 #308：许可声明随包（根 NOTICE/ 副本与源逐字节一致、README 链接可达）
+	"notice-packaging.spec.ts",
+	// KB 08 #308 / A3：没删定义的改动不再整树建标签索引
+	"a3-label-scan-gate.spec.ts",
+	// KB 08 #308 / B2：流式预览合并落盘（800ms 窗口 + 边界强制提交）
+	"b2-write-coalescing.spec.ts",
+	// KB 08 #308 / B2：终端无换行长输出按字节阈值吐块
+	"b2-terminal-bytes.spec.ts",
+	// KB 08 #311 R6/R7：注销后不再落盘 + 历史锁 60s 陈旧与 token 释放
+	"b4-lifecycle-locks.spec.ts",
 ]
 
 const aliasResolverPlugin = {

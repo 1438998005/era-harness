@@ -6,6 +6,7 @@ import { hashWorkingDir } from "@/integrations/checkpoints/CheckpointUtils"
 import { ShowMessageRequest, ShowMessageType } from "@/shared/proto/host/window"
 import { Logger } from "@/shared/services/Logger"
 import { fileExistsAtPath } from "../../../utils/fs"
+import { commitTaskHistoryIntent } from "../../storage/taskHistoryMerge"
 import { Controller } from ".."
 
 /**
@@ -49,10 +50,12 @@ export async function deleteAllTaskHistory(controller: Controller): Promise<Dele
 
 			// If there are favorited tasks, update state
 			if (favoritedTasks.length > 0) {
-				controller.stateManager.setGlobalState("taskHistory", favoritedTasks)
+				// B1b：按落盘时的收藏位删除（不拿本窗口可能落后的缓存当准）
+				const remaining = await commitTaskHistoryIntent({ kind: "dropNonFavorites" })
+				controller.stateManager.setGlobalState("taskHistory", remaining)
 
 				// Delete non-favorited task directories
-				const preserveTaskIds = favoritedTasks.map((task) => task.id)
+				const preserveTaskIds = remaining.map((task) => task.id)
 				await cleanupTaskFiles(preserveTaskIds)
 
 				// Update webview
@@ -63,7 +66,7 @@ export async function deleteAllTaskHistory(controller: Controller): Promise<Dele
 				}
 
 				return DeleteAllTaskHistoryCount.create({
-					tasksDeleted: totalTasks - favoritedTasks.length,
+					tasksDeleted: totalTasks - remaining.length,
 				})
 			} else {
 				// No favorited tasks found - show warning and ask user what to do
@@ -91,7 +94,7 @@ export async function deleteAllTaskHistory(controller: Controller): Promise<Dele
 		// Delete everything (not preserving favorites)
 		// #170：先快照本窗口的 task id——state 清空之后就查不到了。
 		const taskIds = taskHistory.map((task) => task.id)
-		controller.stateManager.setGlobalState("taskHistory", [])
+		controller.stateManager.setGlobalState("taskHistory", await commitTaskHistoryIntent({ kind: "keepOnly", ids: [] }))
 
 		try {
 			// #170：原来直接 rm 全局 tasks/ 目录——globalStorage 跨窗口共享，别的

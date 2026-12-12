@@ -12,6 +12,7 @@ import { createReadStream } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { createGunzip } from "node:zlib"
+import { resetEraProjectProfileCache } from "@core/era/project-profile"
 import { type ApplyReport, applyPlan, applyPlanFromTar } from "./apply"
 import { ConflictCancelled } from "./conflictPolicy"
 import { decodeLikeEngine } from "./decode"
@@ -32,7 +33,7 @@ import {
 } from "./manifest"
 import type { MergeAsk } from "./merge"
 import { type ResolveConflictsResult, resolveConflicts } from "./mergeResolve"
-import { buildPlan, type ConflictPolicy } from "./plan"
+import { buildPlan, type ConflictPolicy, shouldScanLabels } from "./plan"
 import {
 	assertCommitId,
 	createGitLabSource,
@@ -237,7 +238,8 @@ const GATE_FILE_RE = /\.(ERB|ERH)$/i
 
 /**
  * 收集改动脚本文件的内容供闸门使用。
- * - 只取 write/conflict 的 .ERB/.ERH（删除文件没有"改后"内容，新增文件没有旧版）
+ * - write/conflict 取「改后」与「改前」两侧；delete 只取「改前」
+ *   （整文件删除同样会带走它定义的全部函数，G4 必须看得见 —— KB 08 #304）
  * - 上限 GATE_SCAN_CAP，超出记 skipped（finding 因此不完整，UI 须标注）
  * - 解码按引擎口径（BOM/UTF-8/CP932），闸门只需要对齐行号与标签
  */
@@ -247,7 +249,9 @@ async function collectGateContents(
 	plan: UpdatePlan,
 ): Promise<{ contents: Map<RelPath, { local: string | null; theirs: string | null }> | undefined; skipped: number }> {
 	const candidates = plan.entries.filter(
-		(entry) => (entry.action === "write" || entry.action === "conflict") && GATE_FILE_RE.test(entry.path),
+		(entry) =>
+			(entry.action === "write" || entry.action === "conflict" || entry.action === "delete") &&
+			GATE_FILE_RE.test(entry.path),
 	)
 	if (candidates.length === 0) {
 		return { contents: undefined, skipped: 0 }
@@ -262,10 +266,13 @@ async function collectGateContents(
 	for (const entry of chosen) {
 		const local = await fs.readFile(toFsPath(opts.root, entry.path)).catch(() => null)
 		let theirs: Buffer | null = null
-		if (prepared.dirPath) {
-			theirs = await fs.readFile(toFsPath(prepared.dirPath, entry.path)).catch(() => null)
-		} else {
-			theirs = theirsBuf?.get(entry.path) ?? null
+		// 删除项没有「改后」内容：不要拿旧文件冒充新版，否则内容闸门会对已删文件报一堆噪音
+		if (entry.action !== "delete") {
+			if (prepared.dirPath) {
+				theirs = await fs.readFile(toFsPath(prepared.dirPath, entry.path)).catch(() => null)
+			} else {
+				theirs = theirsBuf?.get(entry.path) ?? null
+			}
 		}
 		contents.set(entry.path, {
 			local: local ? decodeLikeEngine(local) : null,
@@ -428,9 +435,9 @@ export async function runUpdate(opts: RunUpdateOptions): Promise<RunUpdateResult
 		local: localNowVersion,
 		upstream: await readUpstreamNowVersion(prepared),
 	}
-	// G4 全树标签索引：有改动脚本才需要（没有就没法删函数）；labelScan: false 可关
+	// G4 全树标签索引：只有「可能删掉定义」的改动才需要（A3：加内容不必整树扫）
 	let labelIndex: LabelIndex | undefined
-	if (gateInput.contents && opts.labelScan !== false) {
+	if (gateInput.contents && opts.labelScan !== false && shouldScanLabels(draft.entries, gateInput.contents)) {
 		emit(opts, { stage: "labels", message: "建函数索引（查有没有人调被删掉的函数）" })
 		labelIndex = await scanLabels(opts.root, {
 			onProgress: (done, total) => emit(opts, { stage: "labels", progress: { done, total } }),
@@ -605,6 +612,9 @@ export async function runUpdate(opts: RunUpdateOptions): Promise<RunUpdateResult
 		lastBackup: report.backupDir ?? undefined,
 	}
 	await writeState(opts.root, nextState)
+	// 更新真的改写了工程根（可能新建/改名了目录）：画像缓存立刻失效，
+	// 否则接下来 60 秒内的提示词还在用更新前的目录名与脚本计数（A4）。
+	resetEraProjectProfileCache()
 
 	return { status: "applied", plan, head: prepared.head, report, verify, state: nextState, resolve }
 }

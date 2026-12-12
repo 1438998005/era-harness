@@ -57,6 +57,13 @@ export const MAX_FULL_OUTPUT_SIZE = 1024 * 1024 // 1MB
 /** Maximum lines to return from getUnretrievedOutput */
 export const MAX_UNRETRIEVED_LINES = 500
 
+/**
+ * 一直没有换行时，单行缓冲到这个字符数就先按块吐出去（B2 / KB 08 #308）。
+ * 进度条、一次性大块输出若一直等换行，命令结束前界面一片空白，内存还会持续上涨。
+ * 16KB 与 `CHUNK_BYTE_SIZE` 同一量级，既能让界面动起来，也不会把一行刷成上千条消息。
+ */
+export const MAX_UNTERMINATED_LINE_CHARS = 16 * 1024
+
 /** Lines to keep at start/end when truncating unretrieved output */
 export const TRUNCATE_KEEP_LINES = 100
 

@@ -7,6 +7,7 @@ import {
 	isCompilingOutput,
 	MAX_FULL_OUTPUT_SIZE,
 	MAX_UNRETRIEVED_LINES,
+	MAX_UNTERMINATED_LINE_CHARS,
 	PROCESS_HOT_TIMEOUT_COMPILING,
 	PROCESS_HOT_TIMEOUT_NORMAL,
 	SHELL_INTEGRATION_STREAM_TIMEOUT_MS,
@@ -342,6 +343,15 @@ export class VscodeTerminalProcess extends EventEmitter<TerminalProcessEvents> i
 			// }
 			this.emit("line", line)
 			this.buffer = this.buffer.slice(lineEndIndex + 1)
+		}
+		// B2：无换行的长输出（进度条 / 一次性大块）原先会一直憋在 buffer 里，
+		// 命令结束前界面一个字都看不到，内存还会一直涨。超阈值就按块吐出去。
+		if (this.buffer.length >= MAX_UNTERMINATED_LINE_CHARS) {
+			const chunkText = this.buffer.slice(0, MAX_UNTERMINATED_LINE_CHARS).trimEnd()
+			this.buffer = this.buffer.slice(MAX_UNTERMINATED_LINE_CHARS)
+			if (chunkText) {
+				this.emit("line", chunkText)
+			}
 		}
 	}
 

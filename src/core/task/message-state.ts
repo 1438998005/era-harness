@@ -55,6 +55,34 @@ export class MessageStateHandler extends EventEmitter<MessageStateHandlerEvents>
 	private ulid: string
 	private taskState: TaskState
 
+	// B2：流式预览的落盘合并窗口（KB 08 #308）。
+	// 逐块 partial 更新原先每块都整份写 ui_messages.json + 重算历史，
+	// 24KB 的会话刷 100 块就是 8MB 级写放大。这里把「纯预览文本变化」压到最多 1 次/800ms，
+	// 任何非预览变化（状态位、工具结果、用户输入、审批、结束）仍立即落盘。
+	private pendingSaveTimer: NodeJS.Timeout | undefined
+	private static readonly PREVIEW_SAVE_INTERVAL_MS = 800
+
+	/**
+	 * 任务实例已注销（取消/结束）。
+	 *
+	 * 场景（KB 08 #311 R6）：800ms 合并窗口里还挂着一次写，此时任务被结束；
+	 * 若不清掉，这次迟到写会把 ui_messages.json 连同历史条目重新落回磁盘，
+	 * 而 saveClineMessages 内部是 `mkdir -p`——目录若已被删，会被「复活」。
+	 *
+	 * ⚠️ 只覆盖本窗口：另一个窗口删除本任务时，本实例收不到通知，仍可能写回一次。
+	 * 彻底解决需要跨进程墓碑文件，本批不做（见 KB 08 #311）。
+	 */
+	private disposed = false
+
+	/** 标记本实例已注销：取消挂起的合并写，之后的任何内部保存都不再落盘 */
+	markDisposed(): void {
+		this.disposed = true
+		if (this.pendingSaveTimer) {
+			clearTimeout(this.pendingSaveTimer)
+			this.pendingSaveTimer = undefined
+		}
+	}
+
 	// Mutex to prevent concurrent state modifications (RC-4)
 	// Protects against data loss from race conditions when multiple
 	// operations try to modify message state simultaneously
@@ -118,6 +146,10 @@ export class MessageStateHandler extends EventEmitter<MessageStateHandlerEvents>
 	 * Should NOT be called directly - use saveClineMessagesAndUpdateHistory() instead
 	 */
 	private async saveClineMessagesAndUpdateHistoryInternal(): Promise<void> {
+		// R6：已注销的实例不得再落盘（含挂起的合并写补交）
+		if (this.disposed) {
+			return
+		}
 		try {
 			await saveClineMessages(this.taskId, this.clineMessages)
 
@@ -171,6 +203,12 @@ export class MessageStateHandler extends EventEmitter<MessageStateHandlerEvents>
 	 */
 	async saveClineMessagesAndUpdateHistory(): Promise<void> {
 		return await this.withStateLock(async () => {
+			// B2：任何显式保存都先把「流式预览合并窗口」里挂着的写补上——
+			// 用户输入 / 审批 / 工具结果 / 任务结束都会走到这里，所以这些边界不会丢最后一段正文。
+			if (this.pendingSaveTimer) {
+				clearTimeout(this.pendingSaveTimer)
+				this.pendingSaveTimer = undefined
+			}
 			await this.saveClineMessagesAndUpdateHistoryInternal()
 		})
 	}
@@ -233,6 +271,33 @@ export class MessageStateHandler extends EventEmitter<MessageStateHandlerEvents>
 	}
 
 	/**
+	 * 只改了「正在流式输出的那条消息的正文」——这种变化可以合并落盘。
+	 *
+	 * 判据刻意保守：只有 partial 消息、且本次 updates 只碰 text 才算；
+	 * 状态位（partial:false）、工具结果、审批、用户输入一律走立即落盘。
+	 */
+	private isPreviewOnlyUpdate(message: ClineMessage, updates: Partial<ClineMessage>): boolean {
+		if (message.partial !== true) {
+			return false
+		}
+		const keys = Object.keys(updates)
+		return keys.length === 1 && keys[0] === "text"
+	}
+
+	private scheduleSave(): void {
+		if (this.disposed || this.pendingSaveTimer) {
+			return
+		}
+		this.pendingSaveTimer = setTimeout(() => {
+			this.pendingSaveTimer = undefined
+			// 定时器里再抢锁，避免与正在进行的 ask/say 写交叉
+			void this.withStateLock(async () => {
+				await this.saveClineMessagesAndUpdateHistoryInternal()
+			})
+		}, MessageStateHandler.PREVIEW_SAVE_INTERVAL_MS)
+	}
+
+	/**
 	 * Update a specific message in the clineMessages array
 	 * The entire operation (validate, update, save) is atomic to prevent races (RC-4)
 	 */
@@ -256,6 +321,15 @@ export class MessageStateHandler extends EventEmitter<MessageStateHandlerEvents>
 				message: this.clineMessages[index],
 			})
 
+			// B2：流式预览合并落盘；其余变化立即落盘
+			if (this.isPreviewOnlyUpdate(this.clineMessages[index], updates)) {
+				this.scheduleSave()
+				return
+			}
+			if (this.pendingSaveTimer) {
+				clearTimeout(this.pendingSaveTimer)
+				this.pendingSaveTimer = undefined
+			}
 			// Save changes and update history
 			await this.saveClineMessagesAndUpdateHistoryInternal()
 		})

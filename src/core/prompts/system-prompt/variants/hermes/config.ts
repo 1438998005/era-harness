@@ -3,6 +3,7 @@ import { Logger } from "@/shared/services/Logger"
 import { ClineDefaultTool } from "@/shared/tools"
 import { isHermesModelFamily } from "@/utils/model-utils"
 import { SystemPromptSection } from "../../templates/placeholders"
+import { SHARED_TOOLS } from "../shared-tools"
 import { createVariant } from "../variant-builder"
 import { validateVariant } from "../variant-validator"
 import { hermesComponentOverrides } from "./overrides"
@@ -37,13 +38,7 @@ export const config = createVariant(ModelFamily.HERMES)
 		SystemPromptSection.SKILLS,
 	)
 	.tools(
-		ClineDefaultTool.BASH,
-		ClineDefaultTool.FILE_READ,
-		ClineDefaultTool.FILE_NEW,
-		ClineDefaultTool.FILE_EDIT,
-		ClineDefaultTool.SEARCH,
-		ClineDefaultTool.LIST_FILES,
-		ClineDefaultTool.LIST_CODE_DEF,
+		...SHARED_TOOLS,
 		ClineDefaultTool.WEB_SEARCH,
 		ClineDefaultTool.WEB_FETCH,
 		ClineDefaultTool.MCP_USE,
