@@ -122,8 +122,9 @@ npm test
 
 | 内容 | 许可 | 说明 |
 | --- | --- | --- |
-| 代码（`src/`、`webview-ui/`、`packages/era-harness-core/src/` —— 指令数据目录除外） | **Apache-2.0** | 全文见根目录 [`LICENSE`](LICENSE) |
+| 代码（`src/`、`webview-ui/`、`packages/era-harness-core/src/` —— 指令数据与知识条目目录除外） | **Apache-2.0** | 全文见根目录 [`LICENSE`](LICENSE) |
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用** |
+| 内置知识条目 `packages/era-harness-core/src/knowledge/data/` | **A 类 Apache-2.0 ／ B 类 CC BY-NC 4.0** | A 类（正本 shared-trae）＝本集群自有知识的事实性提炼，与代码同许可；B 类（正本上游文档站）随上游走 CC BY-NC，**禁止商业使用**；两类划分与正本对照见 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md) |
 | 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（两者均 MIT），本库修改以 Apache-2.0 发布 |
 
 内置指令数据**不是** Apache-2.0。它的来源、抓取版本、生成方式与署名要求，

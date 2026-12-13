@@ -558,7 +558,14 @@ async function main(): Promise<void> {
     await fs.writeFile(path.join(options.outDir, name), renderDataModule(i + 1, chunk, sha), 'utf8');
   }
 
-  const meta: SourceMeta = { sha, fetchedAt: new Date().toISOString(), entryCount: entries.length };
+  const meta: SourceMeta = {
+    sha,
+    // --offline 是重渲染不是重抓：fetchedAt 继承上次 meta——写成当前时刻等于谎报抓取时间
+    fetchedAt: options.offline
+      ? ((await readMeta(options.outDir))?.fetchedAt ?? new Date().toISOString())
+      : new Date().toISOString(),
+    entryCount: entries.length,
+  };
   await fs.writeFile(
     path.join(options.outDir, 'index.ts'),
     renderIndexModule(partCount, meta, totalNames),

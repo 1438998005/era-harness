@@ -32,9 +32,8 @@ eslint-rules/**
 # sdk (separate monorepo with its own build/release pipeline)
 sdk/**
 
-# Source-of-truth for the marketplace README (the .vsix only ever sees the
-# README.md that scripts/marketplace-readme.mjs swaps into place). The backup
-# only exists if a publish aborts mid-swap; neither should ship in the .vsix.
+# Upstream marketing README + its old publish-swap backup. The swap script is
+# long gone (the .vsix just ships the repo README.md); keep both out anyway.
 README.marketplace.md
 .README.github.bak
 
