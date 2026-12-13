@@ -3,8 +3,9 @@ import { analyzeErb, type BlockKind, type ErbStructure } from "@core/update/merg
 /**
  * ERB 结构体检。
  *
- * 复用 `core/update/merge.ts` 里已经在用的 `analyzeErb`（它处理 `;` 注释、字符串、
- * `#IF` 预处理块等），不重复造一份解析器。
+ * 复用 `core/update/merge.ts` 里已经在用的 `analyzeErb`（物理行逐行扫：处理 `;` 注释与
+ * 双引号字符串；**不认识** `{}` 行连接、`[IF]`/`[SKIPSTART]` 预处理与 `[[改名]]`——
+ * 引擎口径的逻辑行读取器在核心库 `@eraharness/erb`，接线是另一轮的事）。
  *
  * 只做「相对变坏」判断，不要求绝对平衡：上游原版本身就存在不配平的文件，
  * 拿绝对值卡会误伤。

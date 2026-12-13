@@ -70,7 +70,12 @@ export function detectEncoding(buffer: Buffer): EncodingKind {
     return 'utf8Bom';
   }
   if (buffer.length >= 2 && ((buffer[0] === 0xff && buffer[1] === 0xfe) || (buffer[0] === 0xfe && buffer[1] === 0xff))) {
-    return 'unknown'; // UTF-16，本项目未见，按未知处理
+    return 'unknown'; // UTF-16（含 UTF-32LE 的 FF FE 开头），本项目未见，按未知处理
+  }
+  if (buffer.length >= 4 && buffer[0] === 0x00 && buffer[1] === 0x00 && buffer[2] === 0xfe && buffer[3] === 0xff) {
+    // UTF-32BE：修前会掉进严格 UTF-8 校验（纯 ASCII 内容被判 utf8、带 BOM 的被判 cp932，
+    // 写回路径会因此「按原编码 CP932 写回」），与 UTF-16 一样归 unknown
+    return 'unknown';
   }
   try {
     new TextDecoder('utf-8', { fatal: true }).decode(buffer);

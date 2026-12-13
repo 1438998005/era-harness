@@ -11,18 +11,26 @@ const CP932_LABEL = 'windows-31j';
 
 /**
  * BOM 探测：只看前几个字节，不校验主体。
- * 与 detectEncoding 的分工：detectEncoding 给粗分类（UTF-16 一律 unknown），
- * 本函数给细粒度字节序事实（utf16le / utf16be 可分）。
+ * 顺序照引擎口径（.NET StreamReader / emuera-lsp decode_bytes_to_text）：
+ * UTF-8 → UTF-32LE（`FF FE 00 00` 必须先于 UTF-16LE 判断）→ UTF-16LE → UTF-16BE → UTF-32BE。
+ * 与 detectEncoding 的分工：detectEncoding 给粗分类（UTF-16/UTF-32 一律 unknown），
+ * 本函数给细粒度字节序事实（utf16le / utf16be / utf32le / utf32be 可分）。
  */
 export function detectBom(buffer: Buffer): BomKind {
   if (buffer.length >= 3 && buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf) {
     return 'utf8';
+  }
+  if (buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xfe && buffer[2] === 0x00 && buffer[3] === 0x00) {
+    return 'utf32le';
   }
   if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) {
     return 'utf16le';
   }
   if (buffer.length >= 2 && buffer[0] === 0xfe && buffer[1] === 0xff) {
     return 'utf16be';
+  }
+  if (buffer.length >= 4 && buffer[0] === 0x00 && buffer[1] === 0x00 && buffer[2] === 0xfe && buffer[3] === 0xff) {
+    return 'utf32be';
   }
   return 'none';
 }
@@ -37,6 +45,27 @@ function decodeWith(label: string, body: Buffer): { text: string; lossy: boolean
     }
     return { text: new TextDecoder(label).decode(body), lossy: true };
   }
+}
+
+/**
+ * UTF-32 解码（Node 没有这个标签，逐码位解）。
+ * 非标量值（代理区 / > U+10FFFF）落 U+FFFD；尾部残字节（len % 4 ≠ 0）如实标 lossy
+ * （上游 emuera-lsp 静默丢弃残字节，本库按自身契约给信号）。
+ */
+function decodeUtf32(body: Buffer, le: boolean): { text: string; lossy: boolean } {
+  const units = Math.floor(body.length / 4);
+  const parts: string[] = [];
+  let lossy = body.length % 4 !== 0;
+  for (let i = 0; i < units; i++) {
+    const cp = le ? body.readUInt32LE(i * 4) : body.readUInt32BE(i * 4);
+    if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+      parts.push('\uFFFD');
+      lossy = true;
+    } else {
+      parts.push(String.fromCodePoint(cp));
+    }
+  }
+  return { text: parts.join(''), lossy };
 }
 
 /**
@@ -65,6 +94,10 @@ export function decodeToUtf8(buffer: Buffer): DecodedText {
     const swapped = Buffer.from(body);
     swapped.swap16();
     const r = decodeWith('utf-16le', swapped);
+    return { ...base, text: r.text, lossy: r.lossy };
+  }
+  if (bom === 'utf32le' || bom === 'utf32be') {
+    const r = decodeUtf32(buffer.subarray(4), bom === 'utf32le');
     return { ...base, text: r.text, lossy: r.lossy };
   }
   if (bom === 'utf8') {
@@ -97,6 +130,19 @@ function alignUtf16Chunk(chunk: Buffer, bom: BomKind): { body: Buffer; cut: numb
     if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
       end -= 2;
     }
+  }
+  return { body: chunk.subarray(0, end), cut: chunk.length - end };
+}
+
+/**
+ * UTF-32 截断边界对齐：尾部收到 4 字节整数倍（一个码位一个单元，没有代理对问题）。
+ */
+function alignUtf32Chunk(chunk: Buffer): { body: Buffer; cut: number } {
+  const start = 4;
+  let end = chunk.length;
+  const rem = (end - start) % 4;
+  if (rem !== 0) {
+    end -= rem;
   }
   return { body: chunk.subarray(0, end), cut: chunk.length - end };
 }
@@ -137,6 +183,11 @@ export async function readTextFile(filePath: string, options: ReadTextOptions = 
     if (bom === 'utf16le' || bom === 'utf16be') {
       // UTF-16 不能按 0x0A 找换行（上 0x4E0A 的低字节就是 0x0A），只能按 code unit 对齐
       const aligned = alignUtf16Chunk(chunk, bom);
+      body = aligned.body;
+      cut = aligned.cut;
+    } else if (bom === 'utf32le' || bom === 'utf32be') {
+      // UTF-32 同理按 4 字节码位对齐
+      const aligned = alignUtf32Chunk(chunk);
       body = aligned.body;
       cut = aligned.cut;
     } else {

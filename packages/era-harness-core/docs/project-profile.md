@@ -34,7 +34,7 @@
 - **.als**：`ID,名称` 行；**名称保留首个逗号后的全部内容**（als 严格两列）。
 - **.csv**：按逗号分列，**只取前两列**——era 的 .csv 可能是多列数据文件（`Item.csv` 第三列起是价格，`Talent.csv` 第三列起是注释），名称取第二列。
 - **目录扫描**：ERB/ 递归，按顶层段聚合；`.ERB` 匹配大小写不敏感。
-- **编码探测**：BOM(EF BB BF) → UTF-8 严格解码成功 → CP932 兜底；UTF-16 BOM 记 `unknown`；只读前 1KB；等距取样默认 30 个。
+- **编码探测**：BOM(EF BB BF) → UTF-8 严格解码成功 → CP932 兜底；UTF-16/UTF-32 BOM 记 `unknown`（字节序由 `detectBom` 细分）；只读前 1KB；等距取样默认 30 个。
 - **家族过滤**：跳过 `_` 前缀（`_Rename.csv` 等）与 `VariableSize`。
 
 ## 4. hints 生成规则

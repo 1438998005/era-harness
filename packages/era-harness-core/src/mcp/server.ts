@@ -2,14 +2,15 @@
 /**
  * era harness MCP server（stdio 传输）。
  *
- * 暴露七个只读工具：
+ * 暴露八个只读工具：
  *   - parse_emuera_log  日志 → 结构化诊断
  *   - profile_project   工程画像
- *   - read_erb_file     编码安全读取（UTF-8 BOM / CP932 自动探测转 UTF-8）
+ *   - read_erb_file     编码安全读取（UTF-8/UTF-16/UTF-32 BOM、CP932 兜底，自动探测转 UTF-8）
  *   - lookup_reference  Emuera 指令手册单条查询（在线优先，本地快照兜底）
  *   - search_reference  指令手册关键词检索（永远走内置索引，可离线）
  *   - lookup_knowledge  内嵌纪律/机制知识单条查询（条目清单见其工具描述，从条目表现算）
  *   - search_knowledge  内嵌知识关键词检索（可离线）
+ *   - setting_help      emuera.config 配置键说明查询
  *
  * 依赖纪律：核心库入口（`src/index.ts`）保持零运行时依赖，
  * `@modelcontextprotocol/sdk` 只被本入口引用。
@@ -151,7 +152,7 @@ server.registerTool(
   {
     title: '编码安全读取文件',
     description:
-      '读取 ERB/CSV/日志等工程文件并统一转为 UTF-8 文本：自动探测 UTF-8 BOM / UTF-8 / CP932，剥离 BOM，CRLF 原样保留（行号保真）。返回文本 + encoding/bom/lossy/byteLength/truncated 元信息；lossy=true 表示有不可解码字节被替换符替代。单次最多读取 256KB（超出按行截断并标注 truncated）。建议用 ERA_HARNESS_MCP_ROOTS 限定可读范围。',
+      '读取 ERB/CSV/日志等工程文件并统一转为 UTF-8 文本：自动探测 UTF-8 BOM / UTF-8 / CP932 / UTF-16 BOM / UTF-32 BOM，剥离 BOM，CRLF 原样保留（行号保真）。返回文本 + encoding/bom/lossy/byteLength/truncated 元信息；lossy=true 表示有不可解码字节被替换符替代。单次最多读取 256KB（超出按行截断并标注 truncated）。建议用 ERA_HARNESS_MCP_ROOTS 限定可读范围。',
     inputSchema: {
       path: z.string().max(4096).describe('文件绝对路径'),
     },

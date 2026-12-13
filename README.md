@@ -124,13 +124,16 @@ npm test
 | --- | --- | --- |
 | 代码（`src/`、`webview-ui/`、`packages/era-harness-core/src/` —— 指令数据目录除外） | **Apache-2.0** | 全文见根目录 [`LICENSE`](LICENSE) |
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用** |
+| 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（两者均 MIT），本库修改以 Apache-2.0 发布 |
 
 内置指令数据**不是** Apache-2.0。它的来源、抓取版本、生成方式与署名要求，
 见 [`NOTICE/NOTICE-emuera-sk-doc.md`](NOTICE/NOTICE-emuera-sk-doc.md)（知识库来源另有
 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md)）。
-再分发时请原样保留这两份文件与每个数据文件顶部的声明。
+`src/erb/` 的移植来源与上游 MIT 许可全文见
+[`NOTICE/NOTICE-emuera-lsp-port.md`](NOTICE/NOTICE-emuera-lsp-port.md)。
+再分发时请原样保留这三份文件与每个数据文件顶部的声明。
 
-> 这两份声明的事实源在 `packages/era-harness-core/`，而该目录不进 vsix（源码被 esbuild 内联）。
+> 这三份声明的事实源在 `packages/era-harness-core/`，而该目录不进 vsix（源码被 esbuild 内联）。
 > 为保证装到扩展的人也能看到署名，`npm run package` / `npm run vsix` 会先执行
 > `npm run sync:notices` 把它们逐字节复制到仓库根 `NOTICE/`；链接指向的是那份副本。
 

@@ -1,7 +1,7 @@
 import type { EncodingKind } from '../profile/types.js';
 
 /** BOM 种类（比 EncodingKind 更细的字节序事实）。 */
-export type BomKind = 'none' | 'utf8' | 'utf16le' | 'utf16be';
+export type BomKind = 'none' | 'utf8' | 'utf16le' | 'utf16be' | 'utf32le' | 'utf32be';
 
 /** decodeToUtf8 的返回：统一 UTF-8 文本 + 来源事实。 */
 export interface DecodedText {
@@ -9,7 +9,7 @@ export interface DecodedText {
   text: string;
   /** detectEncoding 的探测分类（utf8Bom / utf8 / cp932 / unknown） */
   encoding: EncodingKind;
-  /** BOM 探测结果（detectEncoding 归入 unknown 的 UTF-16 在此区分 LE/BE） */
+  /** BOM 探测结果（detectEncoding 归入 unknown 的 UTF-16/UTF-32 在此区分字节序） */
   bom: BomKind;
   /** 源字节总长度（含 BOM） */
   byteLength: number;

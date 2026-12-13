@@ -168,3 +168,51 @@ test("截断：换行正好在第 0 字节时按换行边界处理（lastBreak >
 	// 第一行只有一个换行符，截断后应只剩 "\n"
 	assert.equal(read.text.split("\n[已截断")[0], "\n")
 })
+
+// —— UTF-32（Node 的 Buffer 没有 utf32 编码标签，fixture 手工编码）——
+
+function utf32le(text: string): Buffer {
+	const units = [...text].map((ch) => ch.codePointAt(0) ?? 0)
+	const buf = Buffer.alloc(units.length * 4)
+	units.forEach((cp, i) => buf.writeUInt32LE(cp, i * 4))
+	return buf
+}
+
+test("三入口一致：UTF-32LE 带 BOM（核心库与聊天读取；更新器只认 UTF-8/CP932 不比对）", async () => {
+	const text = "@PRINTFORM 日本語\n"
+	const bytes = Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le(text)])
+	const result = await threePaths("utf32.ERB", bytes)
+	assert.equal(result.core, text)
+	assert.equal(result.chat, text)
+})
+
+test("聊天读取：UTF-32LE 的 .txt 走 iconv 分流也不乱码", async () => {
+	const text = "hello 日本語\n"
+	const filePath = path.join(TMP, "utf32.txt")
+	await fs.writeFile(filePath, Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le(text)]))
+	const chat = await extractTextFromFile(filePath)
+	assert.ok(chat.includes("hello"), chat.slice(0, 60))
+	assert.ok(chat.includes("日本語"), chat.slice(0, 60))
+	assert.ok(!chat.includes("\uFFFD"), "不得出现替换符")
+})
+
+test("截断：UTF-32LE 切在残字节上按 4 字节对齐", async () => {
+	const text = "日本語".repeat(100)
+	const bytes = Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le(text)])
+	const filePath = path.join(TMP, "utf32-odd.ERB")
+	await fs.writeFile(filePath, bytes)
+
+	// 4（BOM）+ 10 个完整字符（40）+ 2 个残字节
+	const read = await readTextFile(filePath, { maxBytes: 4 + 40 + 2 })
+	assert.equal(read.text.split("\n[已截断")[0], text.slice(0, 10), "残字节必须被丢掉")
+	assert.ok(!read.text.includes("\uFFFD"), "不得把半个码位解成替换符")
+	assert.equal(read.lossy, true, "丢了残字节就必须如实标记")
+})
+
+test("三入口一致：UTF-32BE 带 BOM（核心库与聊天读取；更新器只认 UTF-8/CP932 不比对）", async () => {
+	const text = "@PRINTFORM 日本語\n"
+	const bytes = Buffer.concat([Buffer.from([0x00, 0x00, 0xfe, 0xff]), utf32le(text).swap32()])
+	const result = await threePaths("utf32be.ERB", bytes)
+	assert.equal(result.core, text)
+	assert.equal(result.chat, text)
+})

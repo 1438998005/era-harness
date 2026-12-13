@@ -4,6 +4,7 @@
  * 只做**纯函数 + 内存数据**，不碰文件系统：数据由 `./data/index.ts` 静态内联，
  * 这样插件（esbuild 打包）与 MCP server（tsx 直跑）能用同一份实现。
  */
+import { findBuiltinArity, isAritySuppressed } from '../erb/builtins.js';
 import type { ReferenceEntry, ReferenceHit, ReferenceSignature } from './types.js';
 
 /** 单条正文的输出上限：避免一条指令把上下文吃掉 */
@@ -215,6 +216,36 @@ function formatSignature(signature: ReferenceSignature): string {
   return `- ${head}${engines}${overloads}`;
 }
 
+/**
+ * 参数个数行（引擎词表口径，上游 emuera-lsp builtins.tsv）：条目名字命中内建函数表时，
+ * 在签名之后补一行权威的参数个数——手册页的签名表是散文，这一行是引擎语义表的硬数字。
+ * 命中抑制名单（词表与手册确有出入者）的名字不出现在这一行。
+ *
+ * 有签名表 ⇒ 只认**签名名**：`names` 里混着交叉引用别名（如 GDASHSTYLE 页挂着 GDRAWLINE、
+ * SAVEDATA 页挂着 GETTIME），拿别名查词表会印出无关函数的参数个数。
+ * 无签名条目（规格页/教程页）没有权威名字集合，回退按 `names` 查（维持旧行为）。
+ */
+function formatArityNote(entry: ReferenceEntry): string | null {
+  const source = entry.signatures.length > 0 ? entry.signatures.map((s) => s.name) : entry.names;
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const raw of source) {
+    const name = normalizeName(raw);
+    if (!name || seen.has(name) || isAritySuppressed(name)) continue;
+    seen.add(name);
+    const arity = findBuiltinArity(name);
+    if (!arity) continue;
+    const range =
+      arity.minArgs === arity.maxArgs
+        ? `${arity.minArgs} 个`
+        : `${arity.minArgs}–${arity.maxArgs === -1 ? '无上限' : arity.maxArgs} 个`;
+    const variadic = arity.variadic !== '-' ? '（变长）' : '';
+    parts.push(`${name}：${range}${variadic}`);
+  }
+  if (parts.length === 0) return null;
+  return `参数个数（引擎词表）：${parts.join('；')}`;
+}
+
 /** 单条指令的完整排版（工具返回给模型的就是这个） */
 export function formatReferenceEntry(entry: ReferenceEntry): string {
   const lines: string[] = [];
@@ -227,6 +258,10 @@ export function formatReferenceEntry(entry: ReferenceEntry): string {
   }
   if (entry.signatures.length > 0) {
     lines.push('', '## 签名', ...entry.signatures.map(formatSignature));
+  }
+  const arityNote = formatArityNote(entry);
+  if (arityNote) {
+    lines.push('', arityNote);
   }
   if (entry.summary) {
     lines.push('', `> ${entry.summary.slice(0, MAX_SUMMARY_CHARS)}`);

@@ -301,7 +301,7 @@ function push(name, detail, status, problems) {
 //       · 打包脚本确实会先跑 sync:notices。
 {
 	const problems = []
-	const NOTICE_FILES = ["NOTICE-emuera-sk-doc.md", "NOTICE-knowledge-sources.md"]
+	const NOTICE_FILES = ["NOTICE-emuera-sk-doc.md", "NOTICE-knowledge-sources.md", "NOTICE-emuera-lsp-port.md"]
 	for (const name of NOTICE_FILES) {
 		const source = path.join(ROOT, "packages", "era-harness-core", name)
 		const shipped = path.join(ROOT, "NOTICE", name)

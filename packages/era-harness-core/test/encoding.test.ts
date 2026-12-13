@@ -93,6 +93,59 @@ test('decode: UTF-16BE BOM + 奇数字节 → 前半段正常解码 + 尾部替�
   assert.equal(r.lossy, true);
 });
 
+// —— UTF-32（BOM 顺序照引擎口径：4 字节 BOM 先于 2 字节 UTF-16 判断）——
+
+/** Node 的 Buffer 不支持 utf32 编码标签，fixture 手工编码。 */
+function utf32le(text: string): Buffer {
+  const units = [...text].map((ch) => ch.codePointAt(0) ?? 0);
+  const buf = Buffer.alloc(units.length * 4);
+  units.forEach((cp, i) => buf.writeUInt32LE(cp, i * 4));
+  return buf;
+}
+
+function utf32be(text: string): Buffer {
+  const units = [...text].map((ch) => ch.codePointAt(0) ?? 0);
+  const buf = Buffer.alloc(units.length * 4);
+  units.forEach((cp, i) => buf.writeUInt32BE(cp, i * 4));
+  return buf;
+}
+
+test('detectBom: UTF-32 LE/BE；FF FE 开头但不满 4 字节仍是 utf16le', () => {
+  assert.equal(detectBom(Buffer.from([0xff, 0xfe, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00])), 'utf32le');
+  assert.equal(detectBom(Buffer.from([0xff, 0xfe])), 'utf16le');
+  assert.equal(detectBom(Buffer.from([0xff, 0xfe, 0x00])), 'utf16le');
+  assert.equal(detectBom(Buffer.from([0x00, 0x00, 0xfe, 0xff])), 'utf32be');
+});
+
+test('decode: UTF-32LE BOM 剥离并正确解码（修复前被当 UTF-16 解出乱码）', () => {
+  const r = decodeToUtf8(Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le('A日1')]));
+  assert.equal(r.text, 'A日1');
+  assert.equal(r.bom, 'utf32le');
+  assert.equal(r.encoding, 'unknown');
+  assert.equal(r.lossy, false);
+});
+
+test('decode: UTF-32BE BOM 剥离并正确解码（修复前主体被判 cp932）', () => {
+  const r = decodeToUtf8(Buffer.concat([Buffer.from([0x00, 0x00, 0xfe, 0xff]), utf32be('A日1')]));
+  assert.equal(r.text, 'A日1');
+  assert.equal(r.bom, 'utf32be');
+  assert.equal(r.lossy, false);
+});
+
+test('decode: UTF-32 无效码位（代理区/越界）落 U+FFFD 并标 lossy', () => {
+  const surrogate = Buffer.from([0x00, 0xd8, 0x00, 0x00]); // U+D800（代理区，非标量值）
+  const tooBig = Buffer.from([0x00, 0x00, 0x11, 0x00]); // U+110000（> U+10FFFF）
+  const r = decodeToUtf8(Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le('A'), surrogate, tooBig]));
+  assert.equal(r.text, 'A\uFFFD\uFFFD');
+  assert.equal(r.lossy, true);
+});
+
+test('decode: UTF-32 尾部残字节（len % 4 ≠ 0）如实标 lossy（上游静默丢弃，本库按自身契约给信号）', () => {
+  const r = decodeToUtf8(Buffer.concat([Buffer.from([0xff, 0xfe, 0x00, 0x00]), utf32le('AB'), Buffer.from([0x41])]));
+  assert.equal(r.text, 'AB');
+  assert.equal(r.lossy, true);
+});
+
 test('decode: 空缓冲区', () => {
   const r = decodeToUtf8(Buffer.alloc(0));
   assert.equal(r.text, '');

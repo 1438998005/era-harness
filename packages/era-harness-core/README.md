@@ -23,15 +23,18 @@
 ```
 src/log/             日志解析与诊断分类（Phase 0 交付物）
 src/profile/         项目画像提取（Phase 0 交付物）
-src/encoding/        编码安全读取：BOM 探测 + CP932 解码 + decodeToUtf8 / readTextFile
+src/encoding/        编码安全读取：BOM 探测（UTF-8/16/32）+ CP932 解码 + decodeToUtf8 / readTextFile
+src/erb/             引擎口径的 ERB 地基：逻辑行读取、ERH 宏表、_Rename.csv 改名、词表（移植自 emuera-lsp，见 NOTICE）
 src/reference/       官方指令手册：types / parse / query / online（双线并轨）+ data/（生成物）
 src/mcp/server.ts    MCP server 入口（stdio）
 test/                测试（node:test + tsx，fixtures 为程序化合成的脱敏工程）
-scripts/             CLI：analyze-log / profile-project / build-reference
+scripts/             CLI：analyze-log / profile-project / build-reference / build-erb-tables
 docs/log-format.md        Emuera 日志格式规范（解析器行为规格）
 docs/project-profile.md   项目画像格式规范
 docs/encoding.md          编码安全读取规范
+docs/erb-logical-line.md  ERB 逻辑行读取与宏表预扫规范
 NOTICE-emuera-sk-doc.md   指令数据的来源、CC BY-NC 4.0 许可与更新方式
+NOTICE-emuera-lsp-port.md src/erb/ 移植来源（emuera-lsp，MIT）与词表生成方式
 ```
 
 ## 开发

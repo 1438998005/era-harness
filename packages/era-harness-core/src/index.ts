@@ -2,6 +2,44 @@ export { parseLog } from './log/parser.js';
 export { classify, summarizeDiagnostics } from './log/taxonomy.js';
 export type { DiagnosticSummary } from './log/taxonomy.js';
 export { parseEngineInfo } from './log/engine.js';
+export { isIdentifierTerminator } from './erb/identifier.js';
+export { readLogicalLines, splitLines } from './erb/logical-line.js';
+export type {
+  ErbLineKind,
+  ErbLineStats,
+  ErbLogicalLine,
+  ErbReadOptions,
+  ErbReadResult,
+  ErbStructureIssue,
+  ErbStructureIssueKind,
+} from './erb/logical-line.js';
+export {
+  collectDefineMacros,
+  collectErhMacros,
+  cutDefineComment,
+  erhLogicalLines,
+  stripLeadingWs,
+} from './erb/macros.js';
+export type {
+  ErhIssue,
+  ErhLogicalLine,
+  ErhMacroTable,
+  ErhSourceFile,
+} from './erb/macros.js';
+export { applyRename, mapRenamedOffsetToOriginal, parseRenameCsv } from './erb/rename.js';
+export type { RenameApplyResult, RenameSpan } from './erb/rename.js';
+export { BUILTIN_COUNT, findBuiltinArity, isAritySuppressed } from './erb/builtins.js';
+export type { BuiltinArity } from './erb/builtins.js';
+export { isOpcodeName, OPCODE_ALIAS_COUNT, OPCODE_COUNT } from './erb/opcodes.js';
+export {
+  FUNCODE_BYNAME_COUNT,
+  FUNCODE_CODE_COUNT,
+  FUNCODE_FUNC_COUNT,
+  FUNCODE_METHOD_COUNT,
+  FUNCODE_VAR_COUNT,
+  getBuiltinVariable,
+} from './erb/funcodes.js';
+export type { BuiltinVariableInfo } from './erb/funcodes.js';
 export {
   REFERENCE_ENTRIES,
   REFERENCE_ENTRY_COUNT,

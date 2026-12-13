@@ -23,7 +23,7 @@ export type EolKind = 'none' | 'lf' | 'crlf' | 'cr' | 'mixed';
 /** 落盘时可选的行尾——写回必须二选一，不存在「保持混合」这一档。 */
 export type WriteEol = 'lf' | 'crlf';
 
-/** 落盘编码。UTF-16 不在可写集合里：引擎虽能读，但工具链不兼容，写回时降级 UTF-8。 */
+/** 落盘编码。UTF-16/UTF-32 不在可写集合里：引擎虽能读，但工具链不兼容，写回时降级 UTF-8。 */
 export type WriteEncoding = 'utf8' | 'cp932';
 
 /** 脚本扩展名（enc-02：一律 UTF-8 带 BOM） */
@@ -44,7 +44,7 @@ export interface EolCounts {
 export interface FileEncodingFacts {
   /** detectEncoding 的粗分类 */
   encoding: EncodingKind;
-  /** BOM 字节序事实（UTF-16 在系统里归 unknown，靠这个字段区分 LE/BE） */
+  /** BOM 字节序事实（UTF-16/UTF-32 在系统里归 unknown，靠这个字段区分字节序） */
   bom: BomKind;
   eol: EolKind;
   /** 行尾计数，原文混用时据此按多数派归一 */
@@ -186,7 +186,7 @@ function majorityEol(facts: FileEncodingFacts, ext: string): { eol: WriteEol; no
 
 /**
  * 既有文件的写回目标：原编码、原 BOM、原行尾，一个都不动。
- * 唯一例外是 UTF-16（encoding==='unknown'）：不在可写集合，降级 UTF-8 并显式声明。
+ * 唯一例外是 UTF-16/UTF-32（encoding==='unknown'）：不在可写集合，降级 UTF-8 并显式声明。
  */
 function planForExisting(before: FileEncodingFacts, ext: string): WritePlan {
   const { eol, normalized } = majorityEol(before, ext);
@@ -197,9 +197,9 @@ function planForExisting(before: FileEncodingFacts, ext: string): WritePlan {
   if (before.encoding === 'cp932') {
     encoding = 'cp932';
   } else if (before.encoding === 'unknown') {
-    // UTF-16 不在可写集合：降级 UTF-8 属于「不得不换编码」，必须显式声明
+    // UTF-16/UTF-32 不在可写集合：降级 UTF-8 属于「不得不换编码」，必须显式声明
     encodingConverted = true;
-    notes.push('原文是 UTF-16 等不推荐编码，写回降级为 UTF-8（引擎虽能读，但工具链不兼容）');
+    notes.push('原文是 UTF-16/UTF-32 等不推荐编码，写回降级为 UTF-8（引擎虽能读，但工具链不兼容）');
   }
 
   const bom: 'none' | 'utf8' = hasBomFact(before) ? 'utf8' : 'none';

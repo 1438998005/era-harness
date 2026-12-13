@@ -41,15 +41,34 @@ function isStrictUtf8(fileBuffer: Buffer): boolean {
 }
 
 export async function detectEncoding(fileBuffer: Buffer, fileExtension?: string): Promise<string> {
-	// 1) BOM 直判：Emuera 靠 BOM 识别 UTF-8，必须优先于任何猜测
+	// 1) BOM 直判：Emuera 靠 BOM 识别 UTF-8，必须优先于任何猜测。
+	//    顺序照引擎口径：4 字节的 UTF-32 BOM（FF FE 00 00）必须先于 2 字节的 UTF-16 判断。
 	if (fileBuffer.length >= 3 && fileBuffer[0] === 0xef && fileBuffer[1] === 0xbb && fileBuffer[2] === 0xbf) {
 		return "utf8"
+	}
+	if (
+		fileBuffer.length >= 4 &&
+		fileBuffer[0] === 0xff &&
+		fileBuffer[1] === 0xfe &&
+		fileBuffer[2] === 0x00 &&
+		fileBuffer[3] === 0x00
+	) {
+		return "utf-32le"
 	}
 	if (fileBuffer.length >= 2 && fileBuffer[0] === 0xff && fileBuffer[1] === 0xfe) {
 		return "utf16le"
 	}
 	if (fileBuffer.length >= 2 && fileBuffer[0] === 0xfe && fileBuffer[1] === 0xff) {
 		return "utf16be"
+	}
+	if (
+		fileBuffer.length >= 4 &&
+		fileBuffer[0] === 0x00 &&
+		fileBuffer[1] === 0x00 &&
+		fileBuffer[2] === 0xfe &&
+		fileBuffer[3] === 0xff
+	) {
+		return "utf-32be"
 	}
 
 	// 2) 能严格按 UTF-8 解码就是 UTF-8

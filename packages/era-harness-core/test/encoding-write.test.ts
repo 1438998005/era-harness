@@ -107,6 +107,19 @@ test('planSafeWrite: UTF-16 既有文件降级 UTF-8 并显式声明', () => {
   assert.ok(plan.reason.includes('UTF-16'));
 });
 
+test('planSafeWrite: UTF-32 既有文件（00 00 FE FF）不得误判 CP932，走降级路径并如实声明', () => {
+  // 修复前：UTF-32BE 的 BOM 会被 detectEncoding 判成 cp932 → 「按原编码 CP932 写回」
+  const body = Buffer.alloc(4 * 3);
+  'a日1'.split('').forEach((ch, i) => body.writeUInt32BE(ch.codePointAt(0) ?? 0, i * 4));
+  const before = inspectFileBytes(Buffer.concat([Buffer.from([0x00, 0x00, 0xfe, 0xff]), body]));
+  assert.equal(before.encoding, 'unknown');
+  assert.equal(before.bom, 'utf32be');
+  const plan = planSafeWrite(before, 'X.ERB');
+  assert.equal(plan.target.encoding, 'utf8');
+  assert.equal(plan.encodingConverted, true);
+  assert.ok(plan.reason.includes('UTF-32'), plan.reason);
+});
+
 test('planSafeWrite: 原文行尾混用时按多数派归一并标记', () => {
   const before = inspectFileBytes(Buffer.from('a\r\nb\r\nc\n', 'utf8')); // CRLF×2 / LF×1
   assert.equal(before.eol, 'mixed');

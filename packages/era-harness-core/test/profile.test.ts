@@ -122,6 +122,9 @@ test('encoding: detection', () => {
   assert.equal(detectEncoding(Buffer.from('abc', 'utf8')), 'utf8');
   assert.equal(detectEncoding(Buffer.from([0x88, 0x9f, 0x82, 0xb1])), 'cp932');
   assert.equal(detectEncoding(Buffer.from([0xff, 0xfe, 0x41])), 'unknown');
+  // UTF-32BE 的 BOM（00 00 FE FF）修前会掉进严格 UTF-8 校验：纯 ASCII 内容被误判 utf8、
+  // 带 BOM 的被判 cp932（写回路径会因此「保持原编码 CP932」）——必须归入 unknown
+  assert.equal(detectEncoding(Buffer.concat([Buffer.from([0x00, 0x00, 0xfe, 0xff]), Buffer.alloc(8)])), 'unknown');
 });
 
 test('profile: full extraction on synthetic project', async () => {
