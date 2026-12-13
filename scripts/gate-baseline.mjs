@@ -557,7 +557,8 @@ function push(name, detail, status, problems) {
 
 // 1h) 分发边界：`.vscodeignore` 是**显式黑名单**，漏一个文件名就等于把开发资料发给用户。
 //     实证：AGENTS.md（仓库协作说明）从 3.86 一路被打进 vsix 到 3.89.1 才被发现；
-//     本地审计日志 `*-out.txt` 也差点跟着进去（`*.log` 已排，txt 没有）。
+//     本地审计日志 `*-out.txt` 也差点跟着进去（`*.log` 已排，txt 没有）；
+//     webview 构建配置（tsconfig/tailwind 等 6 个）跟着 3.106.1 出过一次包（KB 08 #315）。
 {
 	const problems = []
 	const ignoreRaw = fs.readFileSync(path.join(ROOT, ".vscodeignore"), "utf8")
@@ -567,6 +568,16 @@ function push(name, detail, status, problems) {
 		.filter((line) => line.length > 0 && !line.startsWith("#") && !line.startsWith("!"))
 	const isIgnored = (name) =>
 		patterns.some((pattern) => {
+			if (pattern.startsWith("**/")) {
+				// `**/foo` 跨任意目录层（含根）：无 * 时按路径后缀匹配；带 * 时本工程规则
+				// 都是 `**/*.ext` 形状，按 basename 匹配。这个简化匹配器原先认不出 `**/` 前缀，
+				// `**/.gitignore` 这类规则一直是死规则，等于黑名单上有个洞。
+				const rest = pattern.slice(3)
+				if (!rest.includes("*")) return name === rest || name.endsWith(`/${rest}`)
+				const base = name.slice(name.lastIndexOf("/") + 1)
+				const star = rest.indexOf("*")
+				return base.startsWith(rest.slice(0, star)) && base.endsWith(rest.slice(star + 1))
+			}
 			if (pattern === name) return true
 			const star = pattern.indexOf("*")
 			if (star < 0) return false
@@ -585,10 +596,21 @@ function push(name, detail, status, problems) {
 		if (!name.endsWith(".txt") || name === "LICENSE.txt") continue
 		if (!isIgnored(name)) problems.push(`根目录 ${name} 会进 vsix（删掉或写进 .vscodeignore）`)
 	}
+	// webview-ui 根目录的每个文件都必须被排除：运行时只读 webview-ui/build/，
+	// 其余全是构建配置/源码入口。按目录枚举而非写死名单——下一个新配置文件出现时自动被盯上。
+	for (const entry of fs.readdirSync(path.join(ROOT, "webview-ui"), { withFileTypes: true })) {
+		if (!entry.isFile()) continue
+		const rel = `webview-ui/${entry.name}`
+		if (!isIgnored(rel)) problems.push(`${rel} 会进 vsix（webview 运行时只读 build/，请写进 .vscodeignore）`)
+	}
+	// 反向保护：webview 运行时要读的两份构建产物不得被排除（排错了是白屏）
+	for (const must of ["webview-ui/build/index.html", "webview-ui/build/update-center.html"]) {
+		if (isIgnored(must)) problems.push(`${must} 被排除了，但 webview 运行时要读它（白屏）`)
+	}
 
 	push(
 		"分发边界",
-		problems.length === 0 ? "协作文档（AGENTS/HANDOFF）与本地日志不随包分发" : `${problems.length} 个文件会混进 vsix`,
+		problems.length === 0 ? "协作文档、本地日志与 webview 构建配置不随包分发" : `${problems.length} 个文件会混进 vsix`,
 		problems.length === 0 ? "green" : "red",
 		problems,
 	)

@@ -133,6 +133,10 @@ npm test
 [`NOTICE/NOTICE-emuera-lsp-port.md`](NOTICE/NOTICE-emuera-lsp-port.md)。
 再分发时请原样保留这三份文件与每个数据文件顶部的声明。
 
+**分发边界**：本插件不携带任何游戏内容——分发包里没有游戏脚本（ERB/ERH/CSV）、台词、
+图片或存档，只有程序代码、指令手册数据与机制知识条目。知识条目的来源与许可边界见
+[`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md)。
+
 > 这三份声明的事实源在 `packages/era-harness-core/`，而该目录不进 vsix（源码被 esbuild 内联）。
 > 为保证装到扩展的人也能看到署名，`npm run package` / `npm run vsix` 会先执行
 > `npm run sync:notices` 把它们逐字节复制到仓库根 `NOTICE/`；链接指向的是那份副本。

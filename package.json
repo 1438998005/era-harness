@@ -471,7 +471,7 @@
 		"watch": "npx npm-run-all -p watch:*",
 		"watch:esbuild": "node esbuild.mjs --watch",
 		"watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-		"package": "npm run check-types && npm run build:webview && npm run lint && npm run sync:notices && node esbuild.mjs --production",
+		"package": "npm run check-types && npm run build:webview && npm run lint && npm run sync:notices && node esbuild.mjs --production && node scripts/lint-repo-rules.mjs --bundle",
 		"vsix": "npm run sync:notices && vsce package --baseContentUrl https://github.com/1438998005/era-harness/blob/main --baseImagesUrl https://github.com/1438998005/era-harness/raw/main",
 		"protos": "node scripts/build-proto.mjs",
 		"protos-python": "node scripts/build-python-proto.mjs",

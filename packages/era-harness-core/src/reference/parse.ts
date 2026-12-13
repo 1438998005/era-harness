@@ -56,6 +56,8 @@ const ICON_RE = /!\[\]\([^)]*Icon([A-Za-z]+)\.webp\)/g;
 const FENCE_ATTR_RE = /^(\s*)```+\s*\{\s*#language-([A-Za-z0-9_-]+)[^}]*\}\s*$/;
 const FENCE_TITLE_RE = /^(\s*)```+\s*title="([^"]*)"\s*$/;
 const INTERNAL_LINK_RE = /\[([^\]]*)\]\(\.?\/?[A-Za-z0-9_.-]+\.zh\.md\)/g;
+/** 本机绝对链接：`file:` + 三斜杠 + 盘符或 POSIX 用户目录。上游教程页把文档作者本机的路径写成链接，装到用户机器上就是死链 */
+const LOCAL_FILE_LINK_RE = /\[([^\]]*)\]\(\s*file:\/\/[^)]*\)/g;
 const CODE_TAG_RE = /<code>([\s\S]*?)<\/code>/g;
 
 /** 把一行表格拆成单元格：尊重 `\|` 转义与反引号包裹 */
@@ -167,7 +169,7 @@ function stripFrontMatter(markdown: string): string {
   return after === -1 ? '' : markdown.slice(after + 1);
 }
 
-/** 正文去噪：图标 → 方括号标记，内部链接 → 纯名字，围栏属性 → 语言标记 */
+/** 正文去噪：图标 → 方括号标记，内部链接 → 纯名字，本机绝对链接 → 纯文字，围栏属性 → 语言标记 */
 export function normalizeBody(text: string): string {
   const out: string[] = [];
 
@@ -175,7 +177,8 @@ export function normalizeBody(text: string): string {
     let line = rawLine
       .replace(ICON_RE, (whole, kind: string) => ICON_LABEL[ICON_ENGINE[`icon${kind.toLowerCase()}`] ?? 'etc'] ?? '')
       .replace(CODE_TAG_RE, '`$1`')
-      .replace(INTERNAL_LINK_RE, '$1');
+      .replace(INTERNAL_LINK_RE, '$1')
+      .replace(LOCAL_FILE_LINK_RE, '$1');
 
     const fenceAttr = FENCE_ATTR_RE.exec(line);
     if (fenceAttr) {

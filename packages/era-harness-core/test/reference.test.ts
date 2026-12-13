@@ -119,6 +119,19 @@ test('normalizeBody: 图标→标记、内部链接→纯名字、围栏属性�
   assert.ok(body.includes('```text'));
 });
 
+test('normalizeBody: 本机绝对链接剥成纯文字，裸 file:// 文本不动', () => {
+  // 上游教程页里混着文档作者本机的绝对路径（file: + 三斜杠 + 盘符），随包分发就是死链
+  const body = normalizeBody(
+    '参见 [源码](file:///d:/emuera/em/Runtime/Script/XXXX.cs) 与 [规格](file:///C:/Users/username/a.md)。',
+  );
+  assert.ok(!body.includes('file://'), '本机绝对链接必须整个剥掉');
+  assert.ok(body.includes('参见 源码 与 规格'), '只保留链接文字');
+
+  // 非 markdown 链接语法里的 file:// 文本（如示例、URL 讲解）不属于死链，原样保留
+  const bare = normalizeBody('前缀 file://example.com/a 不是链接。');
+  assert.ok(bare.includes('file://example.com/a'));
+});
+
 test('parseReferencePage: 标题 / 签名 / 重载 / 引擎 / 摘要 / 正文', () => {
   const entry = parseReferencePage('FOOCOLOR', FIXTURE);
 
@@ -201,6 +214,23 @@ test('内置数据: id 唯一、都有摘要与 sourcePath；Reference 页必须
     }
   }
   assert.deepEqual(broken, []);
+});
+
+test('内置数据: 任何字段都不得携带指向本机的 file:// 链接（#315）', () => {
+  const offenders: string[] = [];
+  for (const entry of REFERENCE_ENTRIES) {
+    const fields: Array<[string, string]> = [
+      ['body', entry.body],
+      ['summary', entry.summary],
+      ['names', entry.names.join('\n')],
+    ];
+    for (const [field, value] of fields) {
+      if (value.includes('file://')) {
+        offenders.push(`${entry.id}(${field})`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, []);
 });
 
 test('内置数据: 旧 Reference id 保持扁平形态（312 条零回归）', () => {

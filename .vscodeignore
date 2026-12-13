@@ -68,6 +68,8 @@ buf.yaml
 .clinerules/
 
 # Ignore all webview-ui files except the build directory (https://github.com/microsoft/vscode-webview-ui-toolkit-samples/blob/main/frameworks/hello-world-react-cra/.vscodeignore)
+# webview 运行时只读 webview-ui/build/（updatePanel 读的是 build/update-center.html），
+# 构建配置不该随包——实证 3.106.1 混进了 6 个（KB 08 #315）
 webview-ui/src/**
 webview-ui/public/**
 webview-ui/index.html
@@ -75,6 +77,10 @@ webview-ui/README.md
 webview-ui/package.json
 webview-ui/package-lock.json
 webview-ui/node_modules/**
+webview-ui/tsconfig*.json
+webview-ui/tailwind.config.mjs
+webview-ui/components.json
+webview-ui/update-center.html
 **/.gitignore
 
 # Ignore docs

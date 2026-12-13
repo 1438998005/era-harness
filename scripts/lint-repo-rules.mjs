@@ -9,6 +9,7 @@
  * 用法：
  *   node scripts/lint-repo-rules.mjs              全库（npm run lint）
  *   node scripts/lint-repo-rules.mjs --staged       仅暂存区（pre-commit）
+ *   node scripts/lint-repo-rules.mjs --bundle       只扫 dist/extension.js 产物（npm run package 末尾）
  *   node scripts/lint-repo-rules.mjs --self-test    只跑样例
  */
 import { spawnSync } from "node:child_process"
@@ -39,6 +40,14 @@ export const MACHINE_PATH = new RegExp(
 	].join(""),
 )
 const PRIVATE_PATHS_FILE = "scripts/lint-private-paths.json"
+
+/**
+ * 指向本机绝对位置的 file: 协议链接（三斜杠 + 盘符，或 POSIX 用户目录）。
+ * 实证 3.106.1：上游教程页把文档作者本机的源码路径写成 markdown 链接，
+ * 原样进了 bundle，装到用户机器上就是死链。仓库里正当的 file: 用法只有
+ * 构建脚本的 import.meta.url 判断（双斜杠 + 占位符），不会命中三斜杠形态。
+ */
+export const LOCAL_FILE_URL = /file:\/\/\/(?:[A-Za-z]:[\\/]|home\/|Users\/)/
 
 export const SETTINGS_WRITE = /getConfiguration\s*\([\s\S]{0,240}?\)\s*\.update\s*\(/
 
@@ -185,7 +194,8 @@ function shouldScanContent(rel) {
 	return TEXT_EXT.has(extensionOf(rel))
 }
 
-function scanSource(rel, source, privateFragments) {
+/** 路径规则（本机绝对路径 + 私有片段），源码模式与产物模式共用 */
+function scanPaths(rel, source, privateFragments) {
 	const problems = []
 	const pathMatch = MACHINE_PATH.exec(source)
 	const privateAt = pathMatch ? -1 : firstPrivateIndex(source, privateFragments)
@@ -194,6 +204,11 @@ function scanSource(rel, source, privateFragments) {
 			`${rel}:${lineOf(source, pathMatch ? pathMatch.index : privateAt)} 写了本机绝对路径。仓内用相对路径，或写成 $EMUERA_WS/<相对路径>。`,
 		)
 	}
+	return problems
+}
+
+function scanSource(rel, source, privateFragments) {
+	const problems = scanPaths(rel, source, privateFragments)
 	if (!SETTINGS_EXT.has(extensionOf(rel)) || SETTINGS_ALLOW.has(rel)) {
 		return problems
 	}
@@ -248,6 +263,67 @@ function scanStaged() {
 	return problems
 }
 
+/**
+ * 私有片段的 \uXXXX 转义形态：esbuild 会把非 ASCII 字面量转成 `\u` + 十六进制
+ * （字母默认大写），只按原文查在产物里永远落空。原文、大写、小写三种形态各查一遍。
+ */
+function hexEscapeForms(fragment) {
+	const forms = [fragment]
+	for (const upper of [true, false]) {
+		let out = ""
+		let escaped = false
+		for (const ch of fragment) {
+			const code = ch.codePointAt(0) ?? 0
+			if (code <= 0x7f) {
+				out += ch
+				continue
+			}
+			escaped = true
+			const hex = (n) => n.toString(16).padStart(4, "0")
+			if (code > 0xffff) {
+				// 非增补平面字符按 UTF-16 代理对转义
+				const high = Math.floor((code - 0x10000) / 0x400) + 0xd800
+				const low = ((code - 0x10000) % 0x400) + 0xdc00
+				out += `\\u${hex(high)}\\u${hex(low)}`
+			} else {
+				out += upper ? `\\u${hex(code).toUpperCase()}` : `\\u${hex(code)}`
+			}
+		}
+		if (escaped && !forms.includes(out)) {
+			forms.push(out)
+		}
+	}
+	return forms
+}
+
+function scanBundle() {
+	const rel = "dist/extension.js"
+	const file = path.join(ROOT, rel)
+	if (!fs.existsSync(file)) {
+		return [`${rel} 不存在：先跑 npm run package 生成产物，再扫（--bundle 只认产物）`]
+	}
+	const source = fs.readFileSync(file, "utf8")
+	const privateFragments = loadPrivateFragments()
+	const problems = scanPaths(rel, source, privateFragments)
+	const localMatches = [...source.matchAll(new RegExp(LOCAL_FILE_URL.source, "g"))]
+	if (localMatches.length > 0) {
+		const first = localMatches[0]
+		problems.push(
+			`${rel}:${lineOf(source, first.index)} 产物里出现指向本机的 file: 协议绝对链接 × ${localMatches.length} 处（三斜杠 + 盘符或 POSIX 用户目录）。用户机器上就是死链。`,
+		)
+	}
+	for (const fragment of privateFragments) {
+		for (const form of hexEscapeForms(fragment)) {
+			const at = source.indexOf(form)
+			if (at >= 0) {
+				problems.push(`${rel}:${lineOf(source, at)} 产物里出现私有路径片段（含 \\uXXXX 转义形态）。`)
+				break
+			}
+		}
+	}
+	return problems
+}
+
 function selfTest() {
 	const assert = (cond, message) => {
 		if (!cond) {
@@ -256,6 +332,10 @@ function selfTest() {
 	}
 	assert(MACHINE_PATH.test("C:\\Users\\Alice\\AppData"), "真实 Windows 用户目录要命中")
 	assert(firstPrivateIndex("keep-SamplePrivate-token", ["SamplePrivate"]) >= 0, "本地片段按字面量命中")
+	assert(LOCAL_FILE_URL.test("file:" + "///d:/emuera/x.cs"), "file 协议三斜杠 + 盘符的死链要命中")
+	assert(LOCAL_FILE_URL.test("file:" + "///Users/dev/a.md"), "POSIX 用户目录的死链要命中")
+	assert(!LOCAL_FILE_URL.test("https://example.com/a"), "http 链接不命中")
+	assert(!LOCAL_FILE_URL.test("file://${file}"), "file 协议双斜杠的正当用法（import.meta.url 判断）不命中")
 	assert(!MACHINE_PATH.test("C:\\Users\\username\\.cline"), "文档里的 username 形状不命中")
 	assert(!MACHINE_PATH.test("C:\\Users\\用户名\\AppData"), "中文占位 用户名 不命中")
 	assert(!MACHINE_PATH.test("C:\\Users\\用户名，含中文"), "文档里的 用户名 占位（后跟标点）不命中")
@@ -269,12 +349,14 @@ function selfTest() {
 	assert(SETTINGS_WRITE.test(gcfg + upd), "真正的设置写入要命中")
 	const selfSource = fs.readFileSync(path.join(ROOT, SELF_REL), "utf8")
 	assert(!MACHINE_PATH.test(selfSource), "本脚本源码不得命中路径规则（样例须拆开写）")
+	assert(!LOCAL_FILE_URL.test(selfSource), "本脚本源码不得命中本地绝对链接规则（样例须拆开写）")
 	assert(!SETTINGS_WRITE.test(stripComments(selfSource)), "本脚本源码不得命中设置写入规则（样例须拆开写）")
 }
 
 const args = new Set(process.argv.slice(2))
 const selfOnly = args.has("--self-test")
 const stagedMode = args.has("--staged")
+const bundleMode = args.has("--bundle")
 
 try {
 	selfTest()
@@ -282,7 +364,7 @@ try {
 		console.log("lint-repo-rules: 样例通过")
 		process.exit(0)
 	}
-	const problems = stagedMode ? scanStaged() : scanTracked()
+	const problems = bundleMode ? scanBundle() : stagedMode ? scanStaged() : scanTracked()
 	if (problems.length === 0) {
 		process.exit(0)
 	}
