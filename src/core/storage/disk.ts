@@ -373,6 +373,15 @@ async function getGlobalStorageDir(...subdirs: string[]) {
 	return fullPath
 }
 
+/**
+ * `<globalStorage>/verify-baselines` —— era_verify 解析验证的基线目录。
+ * 只算路径不建目录（目录由写基线的原子写按需创建）；名字不在 GlobalFileNames
+ * 表里，不会被任何清理/同步逻辑读走（同 auditLog.getDiagnosticsDir 的做法）。
+ */
+export function getVerifyBaselinesDir(): string {
+	return path.join(HostProvider.get().globalStorageFsPath, "verify-baselines")
+}
+
 export async function getTaskHistoryStateFilePath(): Promise<string> {
 	return path.join(await ensureStateDirectoryExists(), "taskHistory.json")
 }

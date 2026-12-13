@@ -61,6 +61,7 @@ export const toolParamNames = [
 	"kind",
 	"name",
 	"mode",
+	"baseline",
 	"exe",
 	"debug",
 	"wait_seconds",

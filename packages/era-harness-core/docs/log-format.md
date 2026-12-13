@@ -7,11 +7,13 @@
 
 | 产物 | 说明 |
 |---|---|
-| `YYYYMMDD-HHMMSS.log` | 每次运行生成一份，根目录累积 |
-| `emuera.log` | 最近一次运行的副本（内容与最新日期日志一致） |
+| `YYYYMMDD-HHMMSS.log` | **手动保存才生成**（游戏窗口「文件 → 保存日志」）；不会随运行自动生成（2026-11-03 引擎源码 + 用户纠正，推翻本表旧表述） |
+| `emuera.log` | **运行出错时**（`ConsoleState.Error`）引擎自动写到 exe 目录 |
+| `Analysis.log` | **解析模式**（`--CliDebug <目标>`）把警告写到 exe 目录；**受显示缓冲容量限制，只含最后约 9999 条**（见 §8） |
+| `<引擎目录>/debug/console.log` | **调试模式控制台转储**（`--CliDebug` 隐含调试模式）：全部诊断行、无文件头；调试窗口关闭时写出，强杀/崩溃会留下上一次的旧转储（读取方必须核对 mtime 不早于本次启动） |
 | `bad/bad_apple*.txt` | **已实测为 `@` 字符墙，无任何错误文本**，不要作为错误来源 |
 
-harness 读取策略：优先取根目录最新的 `YYYYMMDD-HHMMSS.log`；`emuera.log` 为兜底。
+harness 读取策略：解析验证优先取 `debug/console.log`（完整）或引擎输出流，`Analysis.log` 只作兜底（可能被尾部截断）；运行日志优先取最新的 `YYYYMMDD-HHMMSS.log`，`emuera.log` 为兜底。
 
 ## 2. 日志结构
 
@@ -45,8 +47,8 @@ eraThe World【画蛇添足版】 0.00                        ← 游戏名 + �
 警告Lv(\d+):(.+):第(\d+)行:(.*)
 ```
 
-- **LvN**：严重度，N 越小越严重（实测 Lv1/Lv2；`MINIMUM WARNING LEVEL:0` 时可能出现 Lv0）
-- **路径**：相对路径，反斜杠分隔，可含中文/方括号/逗号/空格；用 `:第N行:` 锚定切分
+- **LvN**：严重度，N 越小越严重。引擎源码注释（`EmueraConsole.Print.cs` PrintWarning）：0 轻微错误 / 1 可忽略的行 / 2 该行不执行则无害 / 3 致命（实测以 Lv1/Lv2 为主；解析模式绕过「最低警告级别」过滤，`MINIMUM WARNING LEVEL` 配置不影响解析诊断量）
+- **路径**：相对路径（运行日志 / Analysis.log）或**绝对路径**（`debug/console.log`，含盘符冒号如 `D:\...`）；反斜杠分隔，可含中文/方括号/逗号/空格；用 `:第N行:` 锚定切分，路径中的盘符冒号不影响（贪量回溯总取最后一个 `:第\d+行:`）
 - **行号**：1 基；引擎可能输出 `第0行`（如 `[SKIPEND]` 类）
 - **消息**：位置前缀之后的全部文本
 - **源码片段**：诊断行之后连续的non-marker行，直到空行或下一个 marker 行；原样保留
@@ -89,6 +91,8 @@ eraThe World【画蛇添足版】 0.00                        ← 游戏名 + �
 | `arg-type-mismatch` | `不能将"@X"的第N个参数从字符串型转换为整型` | functionName, argIndex | 2 |
 | `unmatched-percent` | `发现没有对应'%'的'%'` | — | 2 |
 | `text-after-command` | `以命令开始的行在命令后有半角空格和水平制表符以外的文字` | — | 2 |
+| `percent-expr-not-string` | `%%中的表达式结果不是字符串`（真实工程条数最多的一类，2026-12-12 实测 3.0 万条） | — | 2 |
+| `case-outside-selectcase` | `case的议论型selectcase一致吗`（`CASE` 分支类型与 `SELECTCASE` 是否一致；实测 900+ 条） | — | 2 |
 | `fatal-unexpected-error` | 致命错误块（见 §4） | exceptionClass 等 | fatal |
 | `other` | 未匹配任何规则（保留原文） | — | — |
 
@@ -101,7 +105,9 @@ eraThe World【画蛇添足版】 0.00                        ← 游戏名 + �
 
 ## 8. 已知边界
 
-- **日志文件带 UTF-8 BOM**（实测），解析前必须剥离，否则首行 `# 环境信息` 匹配失败导致引擎版本丢失。
+- **日志文件带 UTF-8 BOM**（实测），解析前必须剥离，否则首行 `# 环境信息` 匹配失败导致引擎版本丢失；`parseDiagnosticLine` 按单行设计，BOM 由调用方（`readTextFile` / `parseLog`）先剥。
 - 源码片段按“空行/marker 行”截止；游戏输出（`<img …>` 等）若紧贴诊断行无空行会被误并入片段（实测未出现）。
 - 懒加载开启时（`USELAZYLOADING:YES`），未加载文件的诊断可能延迟到实际调用后才出现——单次日志“干净”不等于没问题。
+- **`Analysis.log` 是尾部窗口**（2026-12-12 引擎源码核实）：解析模式把「历史日志行数」（`MaxLog`，默认 5000）强制改写为 10000（`ConfigData.cs`），显示缓冲超限滚动淘汰最旧行（`EmueraConsole.Print.cs`），落盘的是**最后**约 9999 条——工程很大时只覆盖文件枚举序列靠后的文件（实测 4.981 工程 2037 个文件中仅 75 个，全在 readme 树），不能当全量结果用。
+- **`debug/console.log` 的写出时机**（引擎源码核实）：调试窗口关闭时写出（`DebugDialog.saveData` → `DebugDialog_FormClosing`）；`--CliDebug` 隐含 `-Debug`（`Program.cs`）。引擎被强杀/原生崩溃时该文件是上一次的旧转储，读取方必须核对 mtime 不早于本次启动。
 - 日志编码为 UTF-8；游戏脚本本身可能是 Shift-JIS/CP932，读取脚本时另做探测。

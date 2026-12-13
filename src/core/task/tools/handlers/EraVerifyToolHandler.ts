@@ -16,8 +16,17 @@ import {
 } from "@core/era/clidebug"
 import { type EngineCandidate, listEngineCandidates, pickEngine } from "@core/era/game-runner"
 import { getEraProjectProfile } from "@core/era/project-profile"
+import { baselinePathFor } from "@core/era/verify-baseline"
+import {
+	type BaselineApprovalAction,
+	describeBaselineForApproval,
+	formatBaselineSection,
+	formatDiagnosticsSection,
+	formatVerdictLine,
+} from "@core/era/verify-report"
 import { getExtraWorkspaceRoots } from "@core/era/workspace-extra-roots"
 import { formatResponse } from "@core/prompts/responses"
+import { getVerifyBaselinesDir } from "@core/storage/disk"
 import type { ClineSayTool } from "@shared/ExtensionMessage"
 import { getReadablePath, isLocatedInWorkspace } from "@utils/path"
 import { showApprovalNotification } from "@/integrations/notifications"
@@ -34,7 +43,7 @@ import { ToolResultUtils } from "../utils/ToolResultUtils"
 const MAX_OUTPUT_BYTES = 10 * 1024
 const MIN_TIMEOUT_SECONDS = 5
 const MAX_TIMEOUT_SECONDS = 900
-/** 报告里展示的错误/警告行样本上限 */
+/** 报告里展示的对话框样本上限 */
 const MAX_DIAGNOSTIC_SAMPLES = 10
 /** out 流尾部节选长度（完整流可能几 MB，模型只需要能看清结尾发生了什么） */
 const OUT_TAIL_CHARS = 1200
@@ -54,7 +63,12 @@ type VerifyPlan =
 			mode: "parse"
 			/** planVerify 保证 parse 模式必有一个存在的目标 */
 			targetPath: string
+			/** 工程根（诊断路径/消息按它归一；显式指定 target 时为其所在目录） */
+			gameRoot: string
 			timeoutSeconds: number
+			baselineMode: "auto" | "record" | "off"
+			/** 审批卡片用的基线动作形态（按基线文件是否存在探测；planVerify 保证与 baselineMode 一致） */
+			baselineAction: BaselineApprovalAction
 	  }
 	| {
 			kind: "verify"
@@ -64,34 +78,6 @@ type VerifyPlan =
 			targetPath?: undefined
 			timeoutSeconds: number
 	  }
-
-/** 报错行的启发式特征：CliDebug 的 out 事件没有 level 字段，只能按文本认 */
-const ERROR_HINT_RE = /エラー|错误|error|exception|异常/i
-const WARNING_HINT_RE = /警告|warning/i
-
-function countMatchingLines(text: string, regex: RegExp): number {
-	let count = 0
-	for (const line of text.split(/\r?\n/)) {
-		if (regex.test(line)) {
-			count++
-		}
-	}
-	return count
-}
-
-function collectMatchingLines(text: string, regex: RegExp, limit: number): string[] {
-	const hits: string[] = []
-	for (const line of text.split(/\r?\n/)) {
-		const trimmed = line.trim()
-		if (trimmed && regex.test(trimmed)) {
-			hits.push(trimmed.length > 200 ? `${trimmed.slice(0, 200)}…` : trimmed)
-			if (hits.length >= limit) {
-				break
-			}
-		}
-	}
-	return hits
-}
 
 function tail(text: string, maxChars: number): string {
 	const condensed = text.replace(/\n{3,}/g, "\n\n").trimEnd()
@@ -116,8 +102,13 @@ function parseTimeoutSeconds(raw: string | undefined, mode: "parse" | "boot"): n
 	return Math.min(Math.max(MIN_TIMEOUT_SECONDS, value), Math.min(MAX_TIMEOUT_SECONDS, maxValue))
 }
 
-/** 解析模式报告：启发式计数 + 样本 + out 尾部。启发式不可靠时靠尾部原文兜底。 */
-function formatParseResult(engine: EngineCandidate, result: ParseVerificationResult, displayTarget: string): string {
+/** 解析模式报告：结构化诊断段（verify-report）+ 基线段 + out 尾部。 */
+function formatParseResult(
+	engine: EngineCandidate,
+	result: ParseVerificationResult,
+	displayTarget: string,
+	baselineMode: "auto" | "record" | "off",
+): string {
 	const sections: string[] = []
 
 	const lines = [
@@ -141,37 +132,56 @@ function formatParseResult(engine: EngineCandidate, result: ParseVerificationRes
 		statusLines.push(
 			`- 结束方式：${result.endedBy === "cleanly" ? "解析完自行退出" : result.endedBy === "quit" ? "干净退出（quit）" : "超时强杀（进度无损，解析模式不写存档）"}`,
 		)
+		// 结论行（#320）：让模型第一眼就知道这次验证算不算数，而不是只在基线段的数字里暗示
+		statusLines.push(
+			formatVerdictLine({
+				completionSeen: result.completionSeen,
+				sourceKind: result.diagnosticsSource.kind,
+				baselineMode,
+				baseline: result.baseline,
+			}),
+		)
 	}
 	sections.push(`## 结果\n${statusLines.join("\n")}`)
 
-	// stale 的 Analysis.log 是上一次解析留下的旧文件，不能计入本次统计（review 修复批 #3）
-	const analysisUsable = result.analysisLog !== undefined && !result.analysisLog.stale
-	const sourceText = analysisUsable ? `${result.analysisLog?.text}\n${result.outText}` : result.outText
-	const errorCount = countMatchingLines(sourceText, ERROR_HINT_RE)
-	const warningCount = countMatchingLines(sourceText, WARNING_HINT_RE)
-	const errorSamples = collectMatchingLines(sourceText, ERROR_HINT_RE, MAX_DIAGNOSTIC_SAMPLES)
-
-	const diagLines = [`- 错误特征行：约 ${errorCount} 条；警告特征行：约 ${warningCount} 条（按文本启发式计数，仅供排序参考）`]
-	if (errorSamples.length > 0) {
-		diagLines.push("", "### 错误样本")
-		diagLines.push(...errorSamples.map((line) => `- ${line}`))
-	}
-	if (result.analysisLog && result.analysisLog.stale) {
-		diagLines.push(
-			"",
-			`⚠️ exe 目录的 Analysis.log 是**上一次**解析留下的旧文件（修改时间早于本次启动），⛔ 不要当成本次结果分析：${result.analysisLog.path.replace(/\\/g, "/")}。本次没看到解析完成标志，旧文件里的错误大概率已经修过。`,
+	if (result.endedBy !== "spawn-error") {
+		// 结构化诊断段：来源 / 规模 / 级别分布 / Top 类别（取代旧的文本启发式计数）
+		sections.push(
+			formatDiagnosticsSection({
+				source: result.diagnosticsSource,
+				// baseline=off 时没有基线段，诊断段的提示语不得指向「基线对比里的新增项」（#320）
+				baselineCompared: baselineMode !== "off",
+				...(result.analysisLog
+					? {
+							analysisLog: {
+								path: result.analysisLog.path,
+								stale: result.analysisLog.stale,
+								truncated: result.analysisLog.truncated,
+								byteLength: result.analysisLog.byteLength,
+							},
+						}
+					: {}),
+				...(result.consoleLog
+					? {
+							consoleLog: {
+								path: result.consoleLog.path,
+								stale: result.consoleLog.stale,
+								truncated: result.consoleLog.truncated,
+							},
+						}
+					: {}),
+			}),
 		)
-	} else if (result.analysisLog) {
-		diagLines.push(
-			"",
-			`完整结果在 Analysis.log：${result.analysisLog.path.replace(/\\/g, "/")}（${formatBytes(result.analysisLog.byteLength)}${result.analysisLog.truncated ? "，报告里只读了开头" : ""}）`,
-			"",
-			"⚠️ 解析模式会输出**存量全量警告**：孤立的裸标识符警告多为伪阳性（符号在别的文件里），数值⇔字符串类型不匹配与 csv 缺定义才值得优先修。",
-		)
-	} else if (result.endedBy !== "spawn-error") {
-		diagLines.push("", "exe 目录没有生成 Analysis.log（解析可能没走到写报告那一步）。")
+		const baselineText = formatBaselineSection(result.baseline)
+		if (baselineText) {
+			sections.push(baselineText)
+		}
+		if (baselineMode === "off") {
+			sections.push(
+				"## 存量提示\n本次 baseline=off，上面是**全量警告池**（绝大多数不是你这次改动引入的）。下次运行建议用默认 baseline=auto——首次记录基线，之后只报新增与消失。",
+			)
+		}
 	}
-	sections.push(`## 诊断\n${diagLines.join("\n")}`)
 
 	if (result.outText.trim()) {
 		sections.push(`## 引擎输出尾部\n\`\`\`\n${tail(result.outText, OUT_TAIL_CHARS)}\n\`\`\``)
@@ -305,8 +315,11 @@ export class EraVerifyToolHandler implements IFullyManagedTool {
 								exePath: plan.engine.filePath,
 								targetPath: plan.targetPath,
 								timeoutMs: plan.timeoutSeconds * 1000,
+								gameRoot: plan.gameRoot,
+								baseline: { mode: plan.baselineMode, dir: getVerifyBaselinesDir() },
 							}),
 							plan.targetPath.replace(/\\/g, "/"),
+							plan.baselineMode,
 						)
 					: formatBootResult(
 							plan.engine,
@@ -374,16 +387,21 @@ export class EraVerifyToolHandler implements IFullyManagedTool {
 			operationIsLocatedInWorkspace: await isLocatedInWorkspace(plan.engine.filePath),
 			note:
 				plan.mode === "parse"
-					? `解析验证：强制编译并全量收警告，最长等 ${plan.timeoutSeconds} 秒，结束时自动关闭引擎`
+					? `解析验证：强制编译并全量收警告（${describeBaselineForApproval(plan.baselineAction)}${plan.baselineAction === "off" ? "" : "；基线文件在扩展全局存储的 verify-baselines/ 下"}），最长等 ${plan.timeoutSeconds} 秒，结束时自动关闭引擎`
 					: `启动观察：跑到标题画面取控制台报错再自动关闭，最长等 ${plan.timeoutSeconds} 秒`,
 			...withContent,
 		}
 	}
 
-	/** 解析目标：显式参数 > 探测到的 ERB 目录 > 工程根（兜底时在报告里提示备份噪音风险） */
-	private async resolveParseTarget(config: TaskConfig, explicitTarget: string | undefined): Promise<string | undefined> {
+	/** 解析目标与归一根：显式参数 > 探测到的 ERB 目录 > 工程根（兜底时在报告里提示备份噪音风险） */
+	private async resolveParseTarget(
+		config: TaskConfig,
+		explicitTarget: string | undefined,
+	): Promise<{ target: string; gameRoot: string } | undefined> {
 		if (explicitTarget) {
-			return path.isAbsolute(explicitTarget) ? explicitTarget : path.resolve(config.cwd, explicitTarget)
+			const target = path.isAbsolute(explicitTarget) ? explicitTarget : path.resolve(config.cwd, explicitTarget)
+			// 显式指定 target 时工程根未知：用目标所在目录做归一根（诊断路径按它变相对）
+			return { target, gameRoot: path.dirname(target) }
 		}
 		const extraRoots = await getExtraWorkspaceRoots(config.cwd)
 		const profile = getEraProjectProfile(config.cwd, extraRoots)
@@ -395,13 +413,13 @@ export class EraVerifyToolHandler implements IFullyManagedTool {
 			const candidate = path.join(root, dirName)
 			try {
 				if ((await fs.stat(candidate)).isDirectory()) {
-					return candidate
+					return { target: candidate, gameRoot: root }
 				}
 			} catch {
 				// 探测出的目录名不存在（结构变过）就试下一个
 			}
 		}
-		return root
+		return { target: root, gameRoot: root }
 	}
 
 	/** 互斥冲突的用户可读消息。plan 阶段与执行前复查共用（review 批 B2）。 */
@@ -476,30 +494,69 @@ export class EraVerifyToolHandler implements IFullyManagedTool {
 		}
 
 		if (mode === "parse") {
-			const target = await this.resolveParseTarget(config, (block.params.target || "").trim() || undefined)
-			const targetExists = target
-				? await fs.stat(target).then(
+			const resolved = await this.resolveParseTarget(config, (block.params.target || "").trim() || undefined)
+			const targetExists = resolved
+				? await fs.stat(resolved.target).then(
 						(stat) => stat.isDirectory() || stat.isFile(),
 						() => false,
 					)
 				: false
-			if (!target || !targetExists) {
+			if (!resolved || !targetExists) {
 				return {
 					kind: "message",
 					text: [
 						"## 解析目标不存在",
-						target ? `\`${target.replace(/\\/g, "/")}\` 不存在。` : "没有探测到 era 工程根，无法自动选择 ERB 目录。",
+						resolved
+							? `\`${resolved.target.replace(/\\/g, "/")}\` 不存在。`
+							: "没有探测到 era 工程根，无法自动选择 ERB 目录。",
 						"用 target 参数指定一个 .ERB 文件或包含 ERB 的目录（解析模式会递归编译目录下全部 *.ERB）。",
 					].join("\n"),
 				}
 			}
+			const rawBaseline = (block.params.baseline || "auto").trim().toLowerCase()
+			if (rawBaseline !== "auto" && rawBaseline !== "record" && rawBaseline !== "off") {
+				return {
+					kind: "message",
+					text: [
+						"## baseline 参数无效",
+						`\`${rawBaseline}\` 不是合法值。baseline 只能是：`,
+						"- `auto`（默认）：首次运行记录基线，之后只报新增/消失的警告；",
+						"- `record`：强制重建基线（更新游戏或换了解析目标后用）；",
+						"- `off`：不做比对，回显全量警告池。",
+					].join("\n"),
+				}
+			}
+			// 只读探一次基线文件是否存在（不存在/读不了都按「首次记录」措辞；真正的判定在执行阶段）
+			const baselineFilePath = baselinePathFor(getVerifyBaselinesDir(), {
+				gameRoot: resolved.gameRoot,
+				engineFile: engine.fileName,
+				parseTarget: resolved.target,
+			})
+			let baselineFileExists = false
+			try {
+				await fs.access(baselineFilePath)
+				baselineFileExists = true
+			} catch {
+				// 不存在 → 首次记录
+			}
+			const baselineAction: BaselineApprovalAction =
+				rawBaseline === "off"
+					? "off"
+					: rawBaseline === "record"
+						? "recreate"
+						: baselineFileExists
+							? "compare"
+							: "record-first"
 			return {
 				kind: "verify",
 				engine,
 				candidates,
 				mode: "parse",
-				targetPath: target,
+				targetPath: resolved.target,
+				gameRoot: resolved.gameRoot,
 				timeoutSeconds: parseTimeoutSeconds(block.params.timeout_seconds, "parse"),
+				baselineMode: rawBaseline,
+				baselineAction,
 			}
 		}
 

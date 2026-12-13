@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { parseLog } from '../src/log/parser.js';
+import { parseDiagnosticLine, parseLog } from '../src/log/parser.js';
 import { classify, summarizeDiagnostics } from '../src/log/taxonomy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -182,4 +182,67 @@ test('classify: unit rules', () => {
   assert.deepEqual(classify('没有闭合的"""'), { kind: 'unclosed-triple-quote' });
   assert.deepEqual(classify("发现没有对应'%'的'%'"), { kind: 'unmatched-percent' });
   assert.equal(classify('某种没见过的新警告').kind, 'other');
+});
+
+// —— 真实工程条数最多的两类固定文案（2026-12-12 实测；不单列会全部落进 other）——
+
+test('classify: real-project high-volume kinds', () => {
+  assert.deepEqual(classify('%%中的表达式结果不是字符串'), { kind: 'percent-expr-not-string' });
+  assert.deepEqual(classify('case的议论型selectcase一致吗'), { kind: 'case-outside-selectcase' });
+  // 近似变体不误收：单 %、尾部带附加说明的都不匹配固定文案
+  assert.equal(classify('%中的表达式结果不是字符串').kind, 'other');
+  assert.equal(classify('%%中的表达式结果不是字符串（附注）').kind, 'other');
+  assert.equal(classify('CASE的议论型selectcase一致吗').kind, 'other');
+});
+
+test('parseDiagnosticLine: absolute Windows path with drive colon parses; non-diagnostic line returns null', () => {
+  const line = '警告Lv2:D:\\proj\\ERB\\A.ERB:第141行:%%中的表达式结果不是字符串';
+  const d = parseDiagnosticLine(line);
+  assert.ok(d);
+  assert.equal(d.kind, 'percent-expr-not-string');
+  assert.equal(d.severity, 2);
+  assert.equal(d.file, 'D:\\proj\\ERB\\A.ERB');
+  assert.equal(d.line, 141);
+  assert.equal(d.message, '%%中的表达式结果不是字符串');
+  assert.equal(d.raw, line);
+  assert.deepEqual(d.sourceLines, []);
+
+  assert.equal(parseDiagnosticLine('警告 Lv1: x.erb 3行目'), null);
+  assert.equal(parseDiagnosticLine('错误: 未定义标识符 hoge'), null);
+  assert.equal(parseDiagnosticLine(''), null);
+  // 带 BOM 的单行不匹配（调用方读文件时由 readTextFile/parseLog 先剥 BOM）
+  assert.equal(parseDiagnosticLine('\uFEFF警告Lv2:a.ERB:第1行:无法解析的行'), null);
+});
+
+test('inline: header-less console dump (bare warning lines) parses every line', () => {
+  // debug/console.log 没有任何文件头：BOM 后直接一行一条警告，路径是绝对路径
+  const text = [
+    '警告Lv2:D:\\proj\\ERB\\A.ERB:第141行:%%中的表达式结果不是字符串',
+    '警告Lv2:D:\\proj\\ERB\\B.ERB:第1131行:case的议论型selectcase一致吗',
+    '警告Lv1:D:\\proj\\ERB\\C.ERB:第7行:无法解析的标识符"x"',
+  ].join('\n');
+  const s = parseLog(`\uFEFF${text}`);
+  assert.equal(s.diagnostics.length, 3);
+  assert.equal(s.diagnostics[0]?.kind, 'percent-expr-not-string');
+  assert.equal(s.diagnostics[1]?.kind, 'case-outside-selectcase');
+  assert.equal(s.diagnostics[2]?.kind, 'unresolved-identifier');
+  assert.equal(s.diagnostics[2]?.identifier, 'x');
+  // 无头文本里引擎/变体都拿不到，如实为 null
+  assert.equal(s.engine, null);
+  assert.equal(s.variant, null);
+});
+
+test('summarize: high-volume kinds land in byKind instead of other', () => {
+  const s = parseLog(
+    [
+      '警告Lv2:a.ERB:第1行:%%中的表达式结果不是字符串',
+      '警告Lv2:b.ERB:第2行:%%中的表达式结果不是字符串',
+      '警告Lv2:c.ERB:第3行:case的议论型selectcase一致吗',
+    ].join('\n'),
+  );
+  const sum = summarizeDiagnostics(s.diagnostics);
+  assert.equal(sum.total, 3);
+  assert.equal(sum.byKind['percent-expr-not-string'], 2);
+  assert.equal(sum.byKind['case-outside-selectcase'], 1);
+  assert.equal(sum.byKind['other'], undefined);
 });

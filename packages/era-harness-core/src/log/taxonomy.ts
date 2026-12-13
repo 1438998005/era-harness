@@ -78,6 +78,16 @@ const RULES: Array<{ kind: DiagnosticKind; match: Matcher }> = [
     kind: 'text-after-command',
     match: (msg) => (/以命令开始的行在命令后有/.test(msg) ? { kind: 'text-after-command' } : null),
   },
+  // 真实工程里条数最多的两类固定文案（2026-12-12 实测 4.981：分别 3.0 万 / 900+ 条），
+  // 不单列会全部落进 other，把 byKind 排行稀释成噪音。
+  {
+    kind: 'percent-expr-not-string',
+    match: (msg) => (/^%%中的表达式结果不是字符串$/.test(msg) ? { kind: 'percent-expr-not-string' } : null),
+  },
+  {
+    kind: 'case-outside-selectcase',
+    match: (msg) => (/^case的议论型selectcase一致吗$/.test(msg) ? { kind: 'case-outside-selectcase' } : null),
+  },
 ];
 
 /** 把引擎消息文本分类为结构化诊断类型，并抽取标识符/函数名/参数序号。 */

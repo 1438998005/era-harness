@@ -12,6 +12,8 @@ export type DiagnosticKind =
   | 'arg-type-mismatch'
   | 'unmatched-percent'
   | 'text-after-command'
+  | 'percent-expr-not-string'
+  | 'case-outside-selectcase'
   | 'fatal-unexpected-error'
   | 'other';
 

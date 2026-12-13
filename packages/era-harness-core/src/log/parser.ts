@@ -58,26 +58,14 @@ export function parseLog(text: string): LogSession {
 
     const diagMatch = DIAG_RE.exec(line);
     if (diagMatch) {
-      const severity = Number(diagMatch[1]) as 0 | 1 | 2 | 3 | 4;
-      const cls = classify(diagMatch[4] ?? '');
+      const diag = buildDiagnostic(diagMatch, line);
       const snippet: string[] = [];
       let j = i + 1;
       while (j < lines.length && !isSnippetBoundary(lines[j] ?? '')) {
         snippet.push(lines[j] as string);
         j++;
       }
-      const diag: Diagnostic = {
-        kind: cls.kind,
-        severity,
-        file: diagMatch[2] ?? '',
-        line: Number(diagMatch[3]),
-        message: diagMatch[4] ?? '',
-        sourceLines: snippet,
-        raw: line,
-      };
-      if (cls.identifier !== undefined) diag.identifier = cls.identifier;
-      if (cls.functionName !== undefined) diag.functionName = cls.functionName;
-      if (cls.argIndex !== undefined) diag.argIndex = cls.argIndex;
+      diag.sourceLines = snippet;
       session.diagnostics.push(diag);
       i = j;
       continue;
@@ -127,6 +115,36 @@ export function parseLog(text: string): LogSession {
   }
 
   return session;
+}
+
+/** 由一条已匹配的诊断行构造结构化诊断（分类 + 字段抽取；片段由调用方回填）。 */
+function buildDiagnostic(match: RegExpExecArray, raw: string): Diagnostic {
+  const severity = Number(match[1]) as 0 | 1 | 2 | 3 | 4;
+  const cls = classify(match[4] ?? '');
+  const diag: Diagnostic = {
+    kind: cls.kind,
+    severity,
+    file: match[2] ?? '',
+    line: Number(match[3]),
+    message: match[4] ?? '',
+    sourceLines: [],
+    raw,
+  };
+  if (cls.identifier !== undefined) diag.identifier = cls.identifier;
+  if (cls.functionName !== undefined) diag.functionName = cls.functionName;
+  if (cls.argIndex !== undefined) diag.argIndex = cls.argIndex;
+  return diag;
+}
+
+/**
+ * 单行解析：`警告LvN:<路径>:第<N>行:<消息>`。
+ * `debug/console.log` 与引擎输出流都没有 `# 日志` 头，逐行喂给本函数即可；
+ * 路径中的盘符冒号（`D:\...`）不影响切分——正则以 `:第N行:` 锚定。
+ * 非诊断行返回 null。
+ */
+export function parseDiagnosticLine(line: string): Diagnostic | null {
+  const m = DIAG_RE.exec(line);
+  return m ? buildDiagnostic(m, line) : null;
 }
 
 function isSnippetBoundary(line: string): boolean {

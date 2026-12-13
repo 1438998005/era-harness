@@ -1,7 +1,26 @@
 import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process"
 import fs from "node:fs/promises"
 import path from "node:path"
+import { parseLog } from "@eraharness/log/parser"
 import { listRunningGames, type RunningGame, sleep } from "./game-runner"
+import {
+	type BaselineComparison,
+	type BaselineContext,
+	type BaselineMode,
+	baselinePathFor,
+	skippedBaseline,
+	tryApplyBaseline,
+} from "./verify-baseline"
+import {
+	type AggregatedDiagnostics,
+	aggregateParsedDiagnostics,
+	type ConsoleLogDiagnostics,
+	chooseDiagnosticSource,
+	collectConsoleLogDiagnostics,
+	consoleLogPathFor,
+	createDiagnosticSink,
+	type DiagnosticSourceKind,
+} from "./verify-diagnostics"
 
 /**
  * Emuera `--CliDebug` 协议客户端（era_verify 的底座，KB 17 §17.6）。
@@ -64,6 +83,19 @@ type SpawnFn = typeof spawn
 
 /** 握手等待默认时长：引擎启动 + 配置加载（大工程 lazyloading 索引也在这一段） */
 const HANDSHAKE_TIMEOUT_MS = 30_000
+
+/**
+ * 输出缓冲上限。解析模式一次能吐 6 万+ 行（4.981 实测 65,720 条警告），
+ * 会话存活期间 outTexts/events 原先无上限，扩展宿主内存随解析时长线性上涨。
+ * 超限淘汰最旧；被淘汰的行数在 getOutText() 开头如实标注。
+ */
+const MAX_OUT_LINES = 20_000
+const MAX_OUT_BYTES = 4 * 1024 * 1024
+/**
+ * 事件缓冲上限。只淘汰最旧的 `out` 事件——wait/dialog/state/result 是
+ * 「是否到达输入等待」「模态对话框」「最后状态」等判据，一条都不能丢。
+ */
+const MAX_EVENTS = 10_000
 
 // —— 活动会话登记（互斥用，review 修复批 #4）——
 //
@@ -133,9 +165,16 @@ export class CliDebugSession {
 	private exitWaiters: Array<{ resolve: () => void }> = []
 	/** 互斥登记键（登记时的 exePath）。注销必须用同一把键——spawnFn 注入时 child.spawnfile 与它不同源 */
 	private registryKey: string | undefined
+	/** 每行 out 文本的字节预算（含换行）；超限淘汰最旧行 */
+	private outBytes = 0
+	/** 因上限被淘汰的 out 行数（getOutText 开头如实标注） */
+	private droppedOutLines = 0
+	/** out 行监听（解析验证用它把行喂给诊断聚合器） */
+	private readonly onOutLine: ((line: string) => void) | undefined
 
-	private constructor(child: ChildProcess) {
+	private constructor(child: ChildProcess, onOutLine?: (line: string) => void) {
 		this.child = child
+		this.onOutLine = onOutLine
 		child.stdout?.setEncoding("utf8")
 		child.stdout?.on("data", (chunk: string) => {
 			this.buffer += chunk
@@ -160,6 +199,7 @@ export class CliDebugSession {
 		args: readonly string[],
 		spawnFn: SpawnFn = spawn,
 		handshakeTimeoutMs = HANDSHAKE_TIMEOUT_MS,
+		onOutLine?: (line: string) => void,
 	): Promise<CliDebugSession> {
 		const options: SpawnOptions = {
 			cwd: path.dirname(exePath),
@@ -168,7 +208,7 @@ export class CliDebugSession {
 			windowsHide: false,
 		}
 		const child = spawnFn(exePath, ["--CliDebug", ...args], options)
-		const session = new CliDebugSession(child)
+		const session = new CliDebugSession(child, onOutLine)
 		// spawn 即登记，不等握手：spawn→hello 之间最长 30s 的窗口里互斥查询也必须能看到
 		// 这个进程，否则第二个入口会趁机双开（全项目 review 批 B1）。
 		// 撞键即抛（复审批 F4）：同 exe 已有活着的会话时，覆盖式 set 会互踢登记——
@@ -233,9 +273,10 @@ export class CliDebugSession {
 		return this.spawnError
 	}
 
-	/** 全部 out 事件文本（按到达顺序拼接，事件间以换行分隔） */
+	/** 全部 out 事件文本（按到达顺序拼接，事件间以换行分隔）；因上限被淘汰的行数在开头标注 */
 	getOutText(): string {
-		return this.outTexts.join("\n")
+		const prefix = this.droppedOutLines > 0 ? `（前面已略 ${this.droppedOutLines} 行）\n` : ""
+		return prefix + this.outTexts.join("\n")
 	}
 
 	/** 事件快照（含 dialog/wait/state 等） */
@@ -446,11 +487,26 @@ export class CliDebugSession {
 		}
 		if (event.type === "out" && typeof event.text === "string") {
 			this.outTexts.push(event.text)
+			this.outBytes += Buffer.byteLength(event.text, "utf8") + 1
+			// 超限批量淘汰最旧（稳态时每行只淘汰常数行，不会 O(n²)）
+			while (this.outTexts.length > MAX_OUT_LINES || this.outBytes > MAX_OUT_BYTES) {
+				const dropped = this.outTexts.shift()
+				if (dropped === undefined) break
+				this.outBytes -= Buffer.byteLength(dropped, "utf8") + 1
+				this.droppedOutLines += 1
+			}
+			this.notifyOutLine(event.text)
 			if (PARSE_COMPLETION_RE.test(event.text)) {
 				this.completionMarkSeen = true
 			}
 		}
 		this.events.push(event)
+		// 事件缓冲只压 `out`：wait/dialog/state/result 是行为判据，永不淘汰
+		if (this.events.length > MAX_EVENTS) {
+			const oldestOut = this.events.findIndex((candidate) => candidate.type === "out")
+			if (oldestOut >= 0) this.events.splice(oldestOut, 1)
+			else this.events.shift()
+		}
 		// 唤醒等这个事件的人
 		for (let i = this.eventWaiters.length - 1; i >= 0; i--) {
 			const waiter = this.eventWaiters[i]
@@ -459,6 +515,16 @@ export class CliDebugSession {
 				this.eventWaiters.splice(i, 1)
 				waiter.resolve(event)
 			}
+		}
+	}
+
+	/** 带兜底的 onOutLine 调用：回调跑在 stdout 数据事件里，抛出去就是扩展宿主的未捕获异常（#320） */
+	private notifyOutLine(text: string): void {
+		if (!this.onOutLine) return
+		try {
+			this.onOutLine(text)
+		} catch {
+			// 聚合器出错只丢诊断计数（报告条数会变少），不得影响会话与文本窗口
 		}
 	}
 }
@@ -475,13 +541,23 @@ export interface ParseVerificationResult {
 	completionSeen: boolean
 	/** 进程如何收场：cleanly=自行退出 / quit=干净退出 / killed=强杀 / spawn-error */
 	endedBy: "cleanly" | "quit" | "killed" | "spawn-error"
-	/** 全部 stdout out 文本（调用方负责再截断） */
+	/** 全部 stdout out 文本（调用方负责再截断；超限淘汰的行数在开头标注） */
 	outText: string
 	/** exe 目录的 Analysis.log（引擎解析模式产物；不存在则 undefined）。`stale`=上一次解析留下的旧文件 */
 	analysisLog:
 		| { path: string; text: string; byteLength: number; truncated: boolean; mtimeMs: number; stale: boolean }
 		| undefined
 	hello: CliDebugHello | undefined
+	/** 输出流的聚合诊断（全部 out 行边到边计数；不受 getOutText 的行数上限影响） */
+	streamDiagnostics: AggregatedDiagnostics
+	/** `debug/console.log` 转储：完整诊断源。stale=引擎被强杀/崩溃留下的上一次转储（诊断为空） */
+	consoleLog: ConsoleLogDiagnostics | undefined
+	/** Analysis.log 的聚合诊断（仅未过期时解析；它是显示缓冲的尾部窗口，只有最后约 9999 条） */
+	analysisDiagnostics: AggregatedDiagnostics
+	/** 三选一后的诊断来源（输出流 / console.log / Analysis.log 兜底） */
+	diagnosticsSource: { kind: DiagnosticSourceKind; diagnostics: AggregatedDiagnostics }
+	/** 基线记录/比对结果（baseline=off 或未提供时 undefined；解析没跑完=skipped/incomplete，写盘失败=failed） */
+	baseline: BaselineComparison | undefined
 }
 
 /** 解析模式默认总时长；全仓级实测 120 秒起步，超大工程给足余量 */
@@ -493,6 +569,12 @@ const ANALYSIS_LOG_MAX_BYTES = 8 * 1024 * 1024
 /**
  * 解析验证：`--CliDebug <target>`，强制编译目标并全量收警告。
  * 看到「解析完成」标志即收尾（引擎解析完不会自行退出）；总超时兜底。
+ *
+ * 诊断来源：输出流与 `debug/console.log`（完整转储，quit 关窗时写出）取条数多者，
+ * 两者都为空才退回 `Analysis.log`（显示缓冲尾部窗口，只有最后约 9999 条）。
+ * `baseline` 启用时按 auto/record 语义对选中来源做基线记录或比对；
+ * **只在解析完整跑完（看到完成标志）时才读写基线**，残缺解析一律 skipped（#317），
+ * 基线读写失败降级为 failed/skipped，不吞诊断主结果（#318）。
  */
 export async function runCliDebugParse(options: {
 	exePath: string
@@ -500,10 +582,24 @@ export async function runCliDebugParse(options: {
 	timeoutMs?: number
 	/** 测试注入点：默认真 spawn（测试用 node 当假引擎时替换参数） */
 	spawnFn?: SpawnFn
+	/** 工程根：诊断路径/消息按它归一（缺省则不做根剥离，仅斜杠/大小写归一） */
+	gameRoot?: string
+	/** 基线：mode=auto|record 时 dir 必填；off / 未提供则不做基线 */
+	baseline?: { mode: BaselineMode; dir: string }
+	/** 测试注入点：quit 宽限（默认 15 秒，超时强杀），与 runCliDebugBootWatch 同名 */
+	quitGraceMs?: number
 }): Promise<ParseVerificationResult> {
 	const timeoutMs = Math.min(PARSE_MAX_TIMEOUT_MS, Math.max(10_000, options.timeoutMs ?? PARSE_DEFAULT_TIMEOUT_MS))
 	const startedAt = Date.now()
-	const session = await CliDebugSession.start(options.exePath, [options.targetPath], options.spawnFn)
+	// 诊断聚合器挂在会话的 out 行上：真正的全量计数不经过 getOutText 的上限窗口
+	const sink = createDiagnosticSink(options.gameRoot)
+	const session = await CliDebugSession.start(
+		options.exePath,
+		[options.targetPath],
+		options.spawnFn,
+		HANDSHAKE_TIMEOUT_MS,
+		(line) => sink.addLine(line),
+	)
 
 	let completionSeen = false
 	let endedBy: ParseVerificationResult["endedBy"] = "killed"
@@ -522,7 +618,7 @@ export async function runCliDebugParse(options: {
 			await sleep(250)
 		}
 		if (!session.isExited()) {
-			await session.quit()
+			await session.quit(options.quitGraceMs ?? QUIT_GRACE_MS)
 			endedBy = session.wasKilled() ? "killed" : "quit"
 		}
 	} finally {
@@ -549,6 +645,46 @@ export async function runCliDebugParse(options: {
 		analysisLog = undefined
 	}
 
+	// Analysis.log 是显示缓冲的尾部窗口（最后约 9999 条），过期/截断时如实降级
+	let analysisDiagnostics: AggregatedDiagnostics = { total: 0, classes: [] }
+	if (analysisLog && !analysisLog.stale) {
+		analysisDiagnostics = aggregateParsedDiagnostics(parseLog(analysisLog.text).diagnostics, options.gameRoot)
+	}
+
+	// debug/console.log 在 quit 关窗时写出（强杀/崩溃会留下上一次的旧转储，
+	// collectConsoleLogDiagnostics 按 mtime 判 stale）
+	const consoleLog = await collectConsoleLogDiagnostics({
+		consoleLogPath: consoleLogPathFor(path.dirname(options.exePath)),
+		startedAtMs: startedAt,
+		gameRoot: options.gameRoot,
+	})
+
+	const selection = chooseDiagnosticSource({ stream: sink.snapshot(), consoleLog, analysisLog: analysisDiagnostics })
+
+	let baseline: BaselineComparison | undefined
+	if (options.baseline && options.baseline.mode !== "off") {
+		if (!completionSeen) {
+			// 解析没跑完（超时/崩溃/被中止）：残缺结果既不能当基线也不能判新增——
+			// 记进去会让之后每次完整运行都误报「新增」，record 还会把好基线冲掉（#317）
+			baseline = skippedBaseline("incomplete", selection.diagnostics)
+		} else if (!options.baseline.dir) {
+			// 目录未配置：宁可不做基线也不能把文件写到宿主进程 CWD（#318：不再抛错吞掉主结果）
+			baseline = skippedBaseline("unreadable", selection.diagnostics, "基线目录未配置")
+		} else {
+			const context: BaselineContext = {
+				gameRoot: options.gameRoot ?? path.dirname(options.targetPath),
+				engineFile: path.basename(options.exePath),
+				parseTarget: options.targetPath,
+			}
+			baseline = await tryApplyBaseline({
+				mode: options.baseline.mode,
+				path: baselinePathFor(options.baseline.dir, context),
+				current: selection.diagnostics,
+				context,
+			})
+		}
+	}
+
 	return {
 		engineFile: path.basename(options.exePath),
 		target: options.targetPath,
@@ -558,6 +694,11 @@ export async function runCliDebugParse(options: {
 		outText: session.getOutText(),
 		analysisLog,
 		hello: session.getHello(),
+		streamDiagnostics: sink.snapshot(),
+		consoleLog,
+		analysisDiagnostics,
+		diagnosticsSource: selection,
+		baseline,
 	}
 }
 
