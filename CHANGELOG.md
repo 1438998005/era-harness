@@ -3,6 +3,22 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 未发布
+
+### 变更 · 免费池 2026-12-21 同步（#326）
+
+- 移除已失效的 Muse Ember 1.1（限时免费 12-15 到期：Kilo 免费行整行消失 + POST 404，
+  OpenRouter `:free` 同步消失，只剩付费行）与 Beam 1.0（`reflection/beam-contributor`：
+  Kilo 免费行整行消失 + POST 401 `PAID_MODEL_AUTH_REQUIRED`，付费行更名
+  `reflection/beam-1.0-501b-a23b`，OpenRouter 端点 404）。
+- Solar Mini 4.5（`upstage/solar-mini-4-5-free`）入池接第 7 位、INTELLECT-4
+  （`prime-intellect/intellect-4:free`）入池接第 9 位（2026-12-21 用户裁定，暂算合成分
+  76.5 / 74.8，均零实弹）；池规模保持 24（OVH 15 + Kilo 9），带图链 4 → 3。
+- OpenRouter `:free` 快照 11 → 14（Muse Ember 出；INTELLECT-4、Toolcall Fast（CDM 不收）、
+  GLM 5.3、GLM Latest 别名入）。
+- 回归：test:free 期望表 / 死项清单 / 带图链 / 快照断言全套同步，test:update 快照 14 项；
+  `free-router.ts` 输出上限注释不再引用已出池的 Muse Ember。
+
 ## 3.106.1 — 2026-12-13
 
 > 修补版：**`era_reference` 查询输出补「参数个数（引擎词表）」行**；**修复 UTF-32 文件被误判编码**

@@ -4,8 +4,8 @@
  * 数据来源（2026-11-28 复核，KB 08 #279）：
  * - Kilo 侧以运行时 listing `GET https://api.kilo.ai/api/gateway/models` 的 `isFree === true` 行为准
  *   （context_length / top_provider.max_completion_tokens / architecture.input_modalities）；
- *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster`、`reflection/beam-contributor`
- *   同样是免费行；反过来去掉 `:free` 的付费行绝不能拿来补位。
+ *   **判据不是 `:free` 后缀**：无后缀的 `stealth/glyph-cluster`、`upstage/solar-mini-4-5-free`
+ *   同样是免费行；反过来去掉 `:free`/`-free` 的付费行绝不能拿来补位。
  * - OVH 侧以端点 `GET /v1/models`（无 key 可拉）的 context_length **与 max_completion_tokens**
  *   为准（2026-11-24 起端点已登记输出上限，本批全部换实证值，不再保守估值）。
  *   **但目录存在 ≠ 推理端点可用**：退役生效日必须逐个 `POST /v1/chat/completions` 实测
@@ -14,15 +14,15 @@
  *   只有带图探针（1×1 PNG data URL）通过才声明，未验证保守 false。
  *
  * 池顺序（2026-11-24 全池重排 + 扩池，KB 08 #267；2026-11-28 渠道复核修订，KB 08 #279；
- * 2026-12-07 / 2026-12-08 / 2026-12-10 渠道复核修订；此前版本见 git 与 KB 07 §7.9）：
+ * 2026-12-07 / 2026-12-08 / 2026-12-10 / 2026-12-21 渠道复核修订；此前版本见 git 与 KB 07 §7.9）：
  * DeepSeek-V4.1-Flash-1017(ovh) → Qwen3.8-27B(ovh) → Qwen3.6-27B(ovh) →
  * Nemotron 3.5 Super VL(kilo) → Qwen3.5-397B(ovh) → Qwen3.6-35B-A3B(ovh) →
- * Muse Ember 1.1(kilo) → Glyph Cluster(kilo) → Flint v1.1(kilo) →
+ * Solar Mini 4.5(kilo) → Glyph Cluster(kilo) → INTELLECT-4(kilo) → Flint v1.1(kilo) →
  * Nemotron 3 Ultra(kilo) → Nemotron3 Nano 30B(ovh) → gpt-oss-20b(ovh) →
  * gpt-oss-120b(ovh) → Laguna XS 2.1(ovh) → Mistral Small 3.2(ovh) → Llama 3.3 70B(ovh) →
  * Nemotron 3 Nano Omni(kilo) → Nemotron3 Omni 30B(ovh) → Qwen3-VL-30B(ovh，32K 链尾) →
  * Qwen2.5-VL-72B(ovh，32K 链尾) → Qwen3.5-9B(ovh) → Nemotron 3.5 Lightning(kilo) →
- * LFM3-1.7B(kilo) → Beam 1.0(kilo，beam-contributor，回归待实弹，池尾垫底)。
+ * LFM3-1.7B(kilo)。
  * （共 24 项：OVH 15 + Kilo 9，池首 DeepSeek-V4.1-Flash-1017。2026-11-24 扩池**新增 9 项**、
  *   **移除 1 项** cohere/north-mini-code:free（明细见 git 与 KB 07 §7.9）。2026-11-28 复核
  *   （KB 08 #279，三源完整清单 + POST 实证）：**移除** dots-studio/dots-3-note-preview:free
@@ -45,7 +45,15 @@
  *   **入池** meta/muse-ember-1.1:free 接第 7 位（2026-12-10 用户裁定，合成分暂算 76.5；
  *   ⚠️ Meta 官方写明限时免费至 2026-12-15，到期后 Kilo listing 门控自动出链，下个版本复核后
  *   移除）；OVH 15 项零漂移，OpenRouter :free 快照成员换位（particle-1 出、muse-ember-1.1 入）
- *   仍 11，池仍 24。）
+ *   仍 11，池仍 24。2026-12-21 复核（KB 08 #326，三源程序化全量拉取 + POST 实证）：
+ *   **移除** meta/muse-ember-1.1:free——限时免费 12-15 到期，Kilo 免费行整行消失 + POST 404
+ *   （付费行仍在，POST 401 PAID_MODEL_AUTH_REQUIRED），OpenRouter :free 变体同步消失；
+ *   **移除** reflection/beam-contributor——Kilo 清单整行消失 + POST 401 PAID_MODEL_AUTH_REQUIRED
+ *   （付费行已更名 reflection/beam-1.0-501b-a23b，OpenRouter 端点 404）；
+ *   **入池** upstage/solar-mini-4-5-free 接第 7 位（合成分暂算 76.5 = 外部暂定 90 × 0.85）
+ *   与 prime-intellect/intellect-4:free 接第 9 位（74.8 = 外部暂定 88 × 0.85），均经 2026-12-21
+ *   用户裁定、零实弹；OVH 15 项零漂移（catalog available/EOL 与 12-08 一致），OpenRouter :free
+ *   快照 11 → 14（muse-ember 出，intellect-4 / toolcall-fast / glm-5.3 / glm-latest 入），池仍 24。）
  *
  * 排序口径（2026-11-24 用户裁定，取代 #241「三源并重」与 #229/#241 的位次裁定）：
  * **合成分 = 外部强度 × 70% + 实弹 × 30%**（有实弹分者）；无实弹分 = 外部强度 × 风险系数
@@ -53,7 +61,7 @@
  * 外部强度取自能力基准的横向归一（AA 智能指数 / Terminal-Bench / llm-stats 的 HLE·GPQA·
  * SWE-V 等；**Kilo 调用量榜不用**——它衡量被采用程度，不衡量能力），逐模型证据表见
  * KB 07 §7.9 修订块与工作区 `免费模型实弹打分表-v4.0.md`。两条位置硬规则：
- * ① 打分表 v4.1 A 组未合格三项（Qwen3.5-9B / Lightning / LFM3-1.7B）与回归待实弹的 Beam 1.0 垫底；
+ * ① 打分表 v4.1 A 组未合格三项（Qwen3.5-9B / Lightning / LFM3-1.7B）垫底；
  * ② 登记窗口 < 64K 的排到非失败组末尾（Qwen3-VL-30B / Qwen2.5-VL-72B，32K 窗口对工程任务
  *    太短，排分再高也不该挡在长上下文候选前面）。
  * 外部权重敏感性（2026-11-24 重算复核，#277）：70% 上下各取 60%/80% 重算——取 60% 时
@@ -62,8 +70,8 @@
  * #279 移除 dots 后 dots 之后的位次各前移一位；2026-12-07 移除 flint-v1.0 后 flint 之后的
  * 位次再各前移一位——条目注释里的 #N 仍是 #267 时代编号，读位次以本顺序表为准。）
  * 回升/复测判据不变：#267 新增的 9 项里 ERNIE、Flint v1.0、Particle-1 已出池，余 6 项，加
- * #299 入池的 Flint v1.1 与 #301 入池的 Muse Ember 1.1 共 8 项零实弹，位置暂定；按打分表
- * 八连发逐个补测后复核
+ * #299 入池的 Flint v1.1 与 2026-12-21 入池的 Solar Mini 4.5、INTELLECT-4 共 9 项零实弹，
+ * 位置暂定；按打分表九连发逐个补测后复核
  * （建议第一发 DeepSeek-V4.1-Flash-1017）。带图链不单独定序，仍是 `filter(vision)`：
  * 首位 Super VL（池序 #4 顺延）。
  *
@@ -140,6 +148,9 @@ export interface FreeCandidate {
  * Flint v1.1 入池接第 9 位（2026-12-09 用户裁定），池仍 24。
  * 2026-12-10 渠道复核（KB 08 #301）：移除 Particle-1（listing 消失 + POST 404）、
  * Muse Ember 1.1 入池接第 7 位（2026-12-10 用户裁定，限时免费至 2026-12-15），池仍 24。
+ * 2026-12-21 渠道复核（KB 08 #326）：移除 Muse Ember 1.1（限时到期，免费行消失 + POST 404）
+ * 与 Beam 1.0（免费行消失 + POST 401，付费行更名）；Solar Mini 4.5 入池接第 7 位、
+ * INTELLECT-4 入池接第 9 位（2026-12-21 用户裁定，均零实弹），池仍 24。
  */
 export const FREE_POOL: readonly FreeCandidate[] = [
 	{
@@ -208,22 +219,22 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// #6：合成分 77.9（外部 82×0.7，XML 探针通过 ×0.95 → 77.9）。AA 头对头与 Qwen3.8-27B 接近，
 		// 厂商 SWE-V 73.4；零实弹，位置暂定。
 	},
+	// meta/muse-ember-1.1:free 已于 2026-12-21 复核移除（KB 08 #326）：限时免费 12-15 到期，
+	// Kilo 免费行整行消失 + POST 404（付费行 401 PAID_MODEL_AUTH_REQUIRED），OpenRouter :free 同步消失。
 	{
-		id: "meta/muse-ember-1.1:free",
+		id: "upstage/solar-mini-4-5-free",
 		lane: "kilo",
 		wire: "chat",
-		displayName: "Muse Ember 1.1",
-		contextWindow: 1_048_576, // Kilo / OpenRouter 两源 listing（2026-12-10 复核）
-		maxOutput: 524_288, // listing 聚合值随首选端点漂移（Meta 端点 943,718 / Google 端点 524,288）；请求侧仍受 FREE_REQUEST_MAX_OUTPUT 钳制
-		vision: true, // listing 含 image；2026-12-10 带图探针通过（64×64 纯色图红 / 蓝各一张，均答对）
-		// #8（#267 时代编号，接 Particle-1 的号；现池序第 7 位）：合成分 76.5（外部强度暂定 90 × 0.85 未探）。
-		// AA 智能指数 41 / tbench.ai 官方榜 Terminal-Bench 4.1 47.3% 第 18 名（独立榜单）。
-		// ⚠️ 限时免费：Meta 官方博客写明免费至 2026-12-15——到期后 Kilo listing 门控自动出链，
-		// 下个版本复核后移除（KB 08 #301 开放项）。2026-12-10 用户裁定入池。
+		displayName: "Solar Mini 4.5",
+		contextWindow: 524_288, // Kilo listing 实证（2026-12-21 复核）
+		maxOutput: 131_072,
+		vision: false, // listing 仅 text
+		// 池序第 7 位（2026-12-21 用户裁定入池）：合成分暂算 76.5（外部强度暂定 90 × 0.85 未探）。
+		// Upstage 34B-A3B（3B 活跃，权重未公开）；AA 智能指数 24.45（v5.0.2）/ 约 23（v5.1），高于
+		// Qwen3.8-27B 的 20；厂商 TB 2.1 82.4 / OfficeQA Pro 69.9（6/7 项胜 Qwen3.8-27B），但厂商榜
+		// 混合 harness、独立 Plotly DataAnalyticsBench 仅 51/64、幻觉率 20%。免费行 listing 无到期日，
+		// tools+reasoning，mayTrainOnYourPrompts=true。零实弹，位置暂定。
 	},
-	// particle-ai/particle-1:free 已于 2026-12-10 复核移除（KB 08 #301）：Kilo 清单整行消失 +
-	// POST 404（model_not_found），OpenRouter :free 变体同步消失（只剩付费行）；本槽位由
-	// meta/muse-ember-1.1:free 接位（2026-12-10 用户裁定）。
 	{
 		id: "stealth/glyph-cluster",
 		lane: "kilo",
@@ -234,7 +245,21 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		vision: false,
 		nativeTools: true, // 2026-11-09 实测：listing `supports_function_calling: true`，原生探针 `finish_reason=tool_calls`（KB 08 #254）
 		// #9：合成分 75.0（实弹 75，无外部跑分 → 只用实弹分；与 test/free/spec.ts 的
-		// BLENDED_SCORES 单源表一致）。stealth 槽位仍零基准分，位次靠实弹。
+		// BLENDED_SCORES 单源表一致）。stealth 槽位仍零基准分，位次靠实弹。现池序第 8 位。
+	},
+	{
+		id: "prime-intellect/intellect-4:free",
+		lane: "kilo",
+		wire: "chat",
+		displayName: "INTELLECT-4",
+		contextWindow: 1_048_576, // Kilo / OpenRouter 两源 listing（2026-12-21 复核）
+		maxOutput: 131_072,
+		vision: false, // listing 仅 text
+		// 池序第 9 位（2026-12-21 用户裁定入池）：合成分暂算 74.8（外部强度暂定 88 × 0.85 未探）。
+		// Prime Intellect 284B-A13B（MIT，2026-12-18 发布）；厂商 RLM harness 自测 14 项均值 54.3、
+		// TB 2.1 81.0、HLE-Diamond 68.3（自评框架有主场优势，尚无独立 AA 指数；本表内优于
+		// DeepSeek-V4-Flash-0731 的 48.0，但低于池首 DeepSeek-V4.1-Flash-1017 的换代提升）。
+		// Kilo 免费行 2026-12-19 上架，OpenRouter 同源 :free；mayTrainOnYourPrompts=true。零实弹，位置暂定。
 	},
 	{
 		id: "recursive/flint-v1.1:free",
@@ -244,7 +269,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		contextWindow: 262_144, // Kilo / OpenRouter 两源 listing（2026-12-08 复核）
 		maxOutput: 235_929,
 		vision: false, // listing 仅 text
-		// #11（#267 时代编号，继承 v1.0；现池序第 9 位）：合成分 63.8（外部 75 × 0.85 未探）。
+		// #11（#267 时代编号，继承 v1.0；现池序第 10 位）：合成分 63.8（外部 75 × 0.85 未探）。
 		// v1.0 的直接换代，2026-12-09 用户裁定入池；证据见 KB 07 §7.9 提案表；
 		// XML 探针未复测，实弹后按系数微调
 	},
@@ -334,7 +359,7 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		displayName: "Nemotron 3 Nano Omni (30B-A3B)",
 		contextWindow: 256_000, // Kilo listing 实证
 		maxOutput: 65_536,
-		vision: true, // listing 含 audio+image+video；带图链第 3 位
+		vision: true, // listing 含 audio+image+video；带图链第 2 位（#326 Muse Ember 出池后顺延）
 		// #18：合成分 24.8（外部 26×0.7 + 实弹 22×0.3）。感知子代理定位，非主力编码链路。
 	},
 	{
@@ -402,23 +427,8 @@ export const FREE_POOL: readonly FreeCandidate[] = [
 		// #24：A 组未合格（A=9）垫底。1.73B 三混合架构，官方「not recommended for agentic coding」、
 		// 强制推理不可关闭（reasoning:false → 400）。2026-11-24 探活复活（前两日 429）。
 	},
-	{
-		id: "reflection/beam-contributor",
-		lane: "kilo",
-		wire: "chat",
-		displayName: "Beam 1.0",
-		contextWindow: 1_048_576, // Kilo listing 实证（2026-12-07 复核，与 beam-free 时代同值）
-		maxOutput: 131_072,
-		vision: false, // listing input_modalities 仅 text（2026-12-07 复核）
-		// #25（池尾，回归待实弹）：Reflection AI 501B-A23B（Apache 2.0），外部跑分不低（SWE-V 80.9~81.6、
-		// TB 2.1 80.1、SWE-Pro-Hard 77.2；2026-12-07 取证补 AA 现行尺度指数 18，为全榜重标定口径），
-		// 但 2026-11-11 移除（KB 08 #255）的历史是渠道下线 + v1.4 三次实弹 44 轮全无有效响应；
-		// 2026-11-28 以 beam-free 回归池尾（用户裁定）。2026-12-07 起免费行改版为 beam-contributor
-		// （原 id POST 404 / 新 id 200 实证）：同一 Beam 1.0 权重、贡献者条款（prompts 可能被
-		// Reflection 用于改进模型——Kilo 渠道 mayTrainOnYourPrompts=true 徽标已覆盖该语义），
-		// 登记值与池尾垫底位置不变。注意 id 无 `:free` 后缀但 isFree=true，
-		// Kilo listing 门控按逐字相等匹配。
-	},
+	// reflection/beam-contributor 已于 2026-12-21 复核移除（KB 08 #326）：Kilo 清单整行消失 +
+	// POST 401 PAID_MODEL_AUTH_REQUIRED（付费行已更名 reflection/beam-1.0-501b-a23b，OpenRouter 端点 404）。
 ]
 
 /**

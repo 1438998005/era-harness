@@ -6,16 +6,19 @@
  * **不按优先级依次尝试、结果不可复现**。这里列出的只是「可能被选中的模型」，
  * 不是路由顺序，也不保证一定命中清单内（采样 35% 命中池外独有免费模型）。
  *
- * 数据来源：2026-12-10 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 11 项，
- * 程序化全量拉取比对；上一版为 2026-12-08 共 11 项）。本轮变动：`particle-ai/particle-1:free`
- * 从官方清单消失（同一轮复核里 Kilo 清单整行消失 + POST 404，只剩付费行），`meta/muse-ember-1.1:free`
- * 新入官方清单（Kilo 侧同轮新上架，两源同步；KB 08 #301）。
- * 上一轮（2026-12-08）变动：`baidu/ernie-5.5-flash-preview:free` 从官方清单消失（同一轮复核里
- * Kilo 清单整行消失 + POST 404，两源同步；OpenRouter 侧只剩付费行，KB 08 #299）。
- * 再上一轮（2026-12-07）变动：`recursive/flint-v1.0:free` 由换代 `recursive/flint-v1.1:free`
- * （slug 20261202）顶替；新增 `~recursive/flint-latest:free`
- * （官方「latest」别名变体行，与 v1.1 同权重同窗口）与 `scaledown/toolcall:free`
- * （ScaleDown 约束解码模型：只回工具调用、不产正文，不是通用聊天模型）。
+ * 数据来源：2026-12-21 实测 `GET https://openrouter.ai/api/v1/models`（`:free` 后缀 14 项，
+ * 程序化全量拉取比对；上一版为 2026-12-10 共 11 项）。本轮变动：`meta/muse-ember-1.1:free`
+ * 从官方清单消失（Kilo 同轮免费行整行消失 + POST 404，只剩付费行；KB 08 #326）；新增
+ * `prime-intellect/intellect-4:free`（Kilo 同轮上架，两源同步，已由用户裁定入池）、
+ * `scaledown/toolcall-fast:free`（ScaleDown 约束解码模型，只回工具调用、不产正文，同
+ * `scaledown/toolcall:free` 不收）、`z-ai/glm-5.3:free` 与官方 latest 别名行
+ * `~z-ai/glm-latest:free`（Kilo 侧无免费行，不收）。
+ * 上一轮（2026-12-10）变动：`particle-ai/particle-1:free` 从官方清单消失（Kilo 清单整行消失 +
+ * POST 404，只剩付费行），`meta/muse-ember-1.1:free` 新入官方清单（Kilo 侧同轮新上架；KB 08 #301）。
+ * 再上一轮（2026-12-08）变动：`baidu/ernie-5.5-flash-preview:free` 从官方清单消失（KB 08 #299）。
+ * 更早（2026-12-07）变动：`recursive/flint-v1.0:free` 由换代 `recursive/flint-v1.1:free`
+ * （slug 20261202）顶替；新增官方 latest 别名行 `~recursive/flint-latest:free` 与
+ * `scaledown/toolcall:free`（ScaleDown 约束解码模型：只回工具调用、不产正文，不是通用聊天模型）。
  * `dots-studio/dots-3-note-preview:free` 与 `inclusionai/ling-3.2-flash:free` 维持 11-28 的
  * 「已消失」结论（付费行 ling-3.2-air 在列但无 :free 变体）；更早的 `cohere/north-mini-code:free`、
  * `xingchen-agi/xing4.0-29b-a4b:free`、`liquid/lfm-2.5-2.6b:free` 已于 2026-11-24 刷新时移除。
@@ -40,9 +43,9 @@ export const OPENROUTER_UNKNOWN_CONTEXT_WINDOW = 0
 export const OPENROUTER_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/models"
 
 /**
- * 内置静态快照（2026-12-10 实测 11 项，按 id 稳定排序；上一版 2026-12-08 共 11 项，
- * 本轮 Particle-1 `:free` 变体消失、Muse Ember 1.1 `:free` 变体入列）。只用于展示与失败回落，
- * ⛔ 绝不进 `FREE_POOL`、不参与候选链。
+ * 内置静态快照（2026-12-21 实测 14 项，按 id 稳定排序；上一版 2026-12-10 共 11 项，
+ * 本轮 Muse Ember 1.1 `:free` 消失，INTELLECT-4 / Toolcall Fast / GLM 5.3 / GLM Latest 入列）。
+ * 只用于展示与失败回落，⛔ 绝不进 `FREE_POOL`、不参与候选链。
  */
 export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = Object.freeze([
 	{
@@ -53,7 +56,6 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 	},
 	{ id: "google/gemma-4-31b-it:free", name: "Google: Gemma 4 31B (free)", contextWindow: 262_144, vision: true },
 	{ id: "liquid/lfm-3-1.7b:free", name: "LiquidAI: LFM3-1.7B (free)", contextWindow: 262_144, vision: false },
-	{ id: "meta/muse-ember-1.1:free", name: "Meta: Muse Ember 1.1 (free)", contextWindow: 1_048_576, vision: true },
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
 		name: "NVIDIA: Nemotron 3 Nano Omni (free)",
@@ -78,9 +80,18 @@ export const OPENROUTER_FREE_MODELS_SNAPSHOT: readonly OpenRouterFreeModel[] = O
 		contextWindow: 1_000_000,
 		vision: true,
 	},
+	{
+		id: "prime-intellect/intellect-4:free",
+		name: "Prime Intellect: INTELLECT-4 (free)",
+		contextWindow: 1_048_576,
+		vision: false,
+	},
 	{ id: "recursive/flint-v1.1:free", name: "Recursive: Flint 1.1 (free)", contextWindow: 262_144, vision: false },
+	{ id: "scaledown/toolcall-fast:free", name: "ScaleDown: Toolcall Fast (free)", contextWindow: 100_000, vision: false },
 	{ id: "scaledown/toolcall:free", name: "ScaleDown: Toolcall (free)", contextWindow: 1_000_000, vision: false },
+	{ id: "z-ai/glm-5.3:free", name: "Z.ai: GLM 5.3 (free)", contextWindow: 1_048_576, vision: false },
 	{ id: "~recursive/flint-latest:free", name: "Recursive: Flint Latest (free)", contextWindow: 262_144, vision: false },
+	{ id: "~z-ai/glm-latest:free", name: "Z.ai: GLM Latest (free)", contextWindow: 1_048_576, vision: false },
 ])
 
 type UnknownRecord = Record<string, unknown>
