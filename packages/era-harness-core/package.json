@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "era harness 核心库：Emuera 日志解析、诊断分类（Phase 0）、编码安全读取与 MCP server（Phase 1）",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "bin": {
     "era-harness-mcp": "dist/src/mcp/server.js"
   },

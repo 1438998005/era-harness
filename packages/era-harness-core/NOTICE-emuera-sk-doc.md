@@ -30,9 +30,9 @@
 
 - 上游内容采用 **CC BY-NC 4.0**（Creative Commons 署名—非商业性使用 4.0 国际）。
   协议全文：<http://creativecommons.org/licenses/by-nc/4.0/>
-- 本仓库的**代码**采用 **Apache-2.0**。
+- 本仓库的**自有代码**采用 **MITNC-1.0**（见根 `LICENSE`；上游 Apache-2.0 部分见 `LICENSE-APACHE`）。
 - 两者分开管理：内置指令数据（`src/reference/data/`）保持 CC BY-NC 4.0，
-  不得以 Apache-2.0 名义再分发，也不得用于商业用途。
+  不得按本仓库代码许可（MITNC-1.0）或 Apache-2.0 再分发，也不得用于商业用途。
 
 ## 署名
 

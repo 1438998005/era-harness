@@ -10,7 +10,7 @@
 	"engines": {
 		"vscode": "^1.84.0"
 	},
-	"license": "Apache-2.0",
+	"license": "SEE LICENSE IN LICENSE",
 	"publisher": "eraharness",
 	"repository": {
 		"type": "git",

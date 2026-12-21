@@ -3,7 +3,7 @@
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
 // 上游版本：41451be6091363e37ed066aaf04416decbf0127f
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
-//       与本仓库代码的 Apache-2.0 分开管理，见 NOTICE-emuera-sk-doc.md
+//       与自有代码的 MITNC-1.0 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_01: readonly ReferenceEntry[] = [

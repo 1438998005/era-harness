@@ -83,7 +83,7 @@ npm run gate:full     # 再加根 npm run compile（慢，批次收尾用）
 
 ## 4. 内嵌数据 NOTICE 纪律
 
-- **两套内嵌数据许可不同，⛔ 混放**：`src/knowledge/`（代码 Apache-2.0；条目＝机制与纪律的**事实性提炼**）与 `src/reference/data/`（指令手册，上游 **CC BY-NC 4.0**，见 `NOTICE-emuera-sk-doc.md`）。
+- **两套内嵌数据许可不同，⛔ 混放**：`src/knowledge/`（自有代码与 A 类条目 MITNC-1.0；条目＝机制与纪律的**事实性提炼**）与 `src/reference/data/`（指令手册，上游 **CC BY-NC 4.0**，见 `NOTICE-emuera-sk-doc.md`）。
 - 条目内容 ⛔ 复制游戏脚本正文、⛔ 带路径/行号的工程状态、⛔ 铁律短句里出现行号与绝对路径、⛔ 收某一工程的魔改现状现算值——那些留 shared-trae 正本，不随 vsix 分发。
 - 正本先行：改知识先改 shared-trae `knowledge/<domain>/`，回来同步 `source.snapshotAt`；内嵌副本是**快照**。
 

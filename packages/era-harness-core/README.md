@@ -129,7 +129,9 @@ Cline 的 MCP 配置（`cline_mcp_settings.json`，参考 `mcp-settings.example.
 
 ## 许可
 
-代码采用 [Apache-2.0](LICENSE)（Copyright 2026 era harness contributors）。
+本包自有代码采用 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE；Copyright 2026 era harness contributors，source-available，非 OSI 开源许可）。
+
+`src/erb/` 的移植代码与词表遵循上游 MIT 许可，本库对移植代码的修改以 MITNC-1.0 发布；见 [NOTICE-emuera-lsp-port.md](NOTICE-emuera-lsp-port.md)。
 
 `src/reference/data/` 下的内置指令数据派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，
 采用 **CC BY-NC 4.0**（署名—非商业性使用），**与代码许可分开管理**。

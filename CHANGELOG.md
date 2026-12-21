@@ -8,7 +8,8 @@
 > 功能版：免费渠道 2026-12-21 复核同步（#326）——Muse Ember 1.1（限时免费到期）与 Beam 1.0
 > 出池，Solar Mini 4.5 入池第 7 位、INTELLECT-4 入池第 9 位；OpenRouter `:free` 快照 11 → 14。
 > 无新增设置项；池仍 24（OVH 15 + Kilo 9），带图链 4 → 3。落地后代码审查订正（#327）只改
-> 注释 / 测试口径与知识库索引。
+> 注释 / 测试口径与知识库索引。同日项目自有代码与 A 类知识条目转为 MITNC-1.0（上游
+> Apache-2.0 / MIT 与 CC BY-NC 4.0 数据许可保持不变，见 `LICENSE` / `LICENSE-APACHE` 与 `NOTICE/`）。
 
 ### 变更 · 免费池 2026-12-21 同步（#326）
 
@@ -23,6 +24,17 @@
   GLM 5.3、GLM Latest 别名入）。
 - 回归：test:free 期望表 / 死项清单 / 带图链 / 快照断言全套同步，test:update 快照 14 项；
   `free-router.ts` 输出上限注释不再引用已出池的 Muse Ember。
+
+### 变更 · 许可证转为 MITNC-1.0（2026-12-21）
+
+- 项目自有代码与 A 类知识条目改为 **MITNC-1.0（MIT + NO CLAUDE，source-available，非 OSI 开源）**：
+  根 `LICENSE` 换成 MITNC-1.0 全文并附许可范围声明，`package.json` / 核心库 `package.json` 及
+  两份 lockfile 根条目的 `license` 改为 `SEE LICENSE IN LICENSE`。
+- 上游 Cline / Cline Chinese 派生部分仍按 **Apache-2.0** 授权，原根 `LICENSE` 完整保留为
+  `LICENSE-APACHE`；`src/erb/` 上游移植代码与词表仍为 MIT（本库修改按 MITNC-1.0 发布），
+  内置指令数据与 B 类知识条目仍为 CC BY-NC 4.0。
+- 根 `NOTICE/` 三份声明与核心库同源声明、根 / 核心库 `README.md`、`CONTRIBUTING.md` 同步更新，
+  明确 MITNC-1.0 不追溯撤销历史版本已授出的 Apache-2.0 权利。
 
 ## 3.106.1 — 2026-12-13
 

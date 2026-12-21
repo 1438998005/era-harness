@@ -5,7 +5,7 @@
 > `ErbLoader.cs:39-167 AddKeyWord`、`EraStreamReader.cs:179`、`LexicalAnalyzer.cs:315-328,647-690`
 > 的移植。语义基线 = Emuera 1.824 + eraTW 4.981。
 > **适用范围**：本核心库 `src/erb/`（`identifier.ts` / `logical-line.ts` / `macros.ts` / `rename.ts`）。
-> **许可**：移植代码随本库以 Apache-2.0 发布；上游出处与版权行见包根 `NOTICE-emuera-lsp-port.md`。
+> **许可**：移植代码随本库以 MITNC-1.0 发布（上游 MIT 授权不变）；上游出处与版权行见包根 `NOTICE-emuera-lsp-port.md`。
 > **更新**：2026-12-13（来源：上游源码逐条对照 + 真实工程只读实测）
 
 ## 1. 职责与边界

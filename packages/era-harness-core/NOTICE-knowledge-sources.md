@@ -28,13 +28,14 @@ shared-trae 是 Emuera 集群的私有枢纽仓（`$EMUERA_WS/emuera/shared-trae
 B 类的正本**不在 shared-trae**，因此：
 - 候选池里用 `sources: ["external:<外部引用>"]` 声明（`check-knowledge-pool.mjs` 会改为校验本文件里是否逐字登记该引用）；
 - 内容是**改写**而非逐字摘录，数值（如目标工程 `#LOCALSIZE` 10,970 处 / `#LOCALSSIZE` 10,908 处）来自本机真项目 `grep` 实扫，不是上游原文；
-- 许可随上游走 **CC BY-NC 4.0**，⛔ 不得按 Apache-2.0 再分发，也不得用于商业用途。
+- 许可随上游走 **CC BY-NC 4.0**，⛔ 不得按代码许可（MITNC-1.0）或 Apache-2.0 再分发，也不得用于商业用途。
 
 ## 许可与边界
 
-- 代码（含本模块的 TypeScript）为 **Apache-2.0**。
-- A 类条目内容与代码同为 **Apache-2.0**——系本集群自有知识的事实性提炼
-  （2026-12-13 项目所有者裁定补标）；B 类条目内容仍随上游走 **CC BY-NC 4.0**（见上节）。
+- 自有代码（含本模块的 TypeScript）为 **MITNC-1.0**。
+- A 类条目内容与代码同为 **MITNC-1.0**——系本集群自有知识的事实性提炼
+  （2026-12-13 项目所有者裁定补标；2026-12-21 随项目代码许可变更为 MITNC-1.0）；
+  B 类条目内容仍随上游走 **CC BY-NC 4.0**（见上节）。
 - 条目内容为**机制与纪律的事实性提炼**：⛔ 不复制任何游戏脚本正文、错误消息外的长文本、
   或带路径/行号的工程状态——那些留在 shared-trae 正本，不随 vsix 分发。
 - 与指令数据（`src/reference/data/`，CC BY-NC 4.0，见 `NOTICE-emuera-sk-doc.md`）分开管理：

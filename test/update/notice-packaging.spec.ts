@@ -59,3 +59,20 @@ test("④ 打包脚本会先刷新副本（package / vsix 都接 sync:notices）
 	assert.ok(scripts.package?.includes("sync:notices"), "npm run package 必须先跑 sync:notices")
 	assert.ok(scripts.vsix?.includes("sync:notices"), "npm run vsix 必须先跑 sync:notices")
 })
+
+test("⑤ 根许可为 MITNC-1.0，同时保留上游 Apache-2.0 全文与元数据声明", () => {
+	const license = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8")
+	assert.match(license, /MIT \+ NO CLAUDE License \(MITNC-1\.0\)/)
+	assert.match(license, /SPDX-License-Identifier: LicenseRef-MITNC-1\.0/)
+	assert.match(license, /Copyright \(c\) 2026 era harness contributors/)
+	const apache = fs.readFileSync(path.join(ROOT, "LICENSE-APACHE"), "utf8")
+	assert.match(apache, /Apache License/)
+	assert.match(apache, /Version 2\.0/)
+	assert.match(apache, /Cline\.chinese|Cline Chinese/)
+	const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as { license?: string }
+	const corePkg = JSON.parse(fs.readFileSync(path.join(ROOT, "packages/era-harness-core/package.json"), "utf8")) as {
+		license?: string
+	}
+	assert.equal(pkg.license, "SEE LICENSE IN LICENSE")
+	assert.equal(corePkg.license, "SEE LICENSE IN LICENSE")
+})

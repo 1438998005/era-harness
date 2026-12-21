@@ -121,7 +121,7 @@ export type AiApprovalVerdict = "allow" | "deny" | "failed"
 
 export function buildAiApprovalSystemPrompt(): string {
 	// 改编自 deepseek-harness packages/experimental/auto-review 的 REVIEW_POLICY（MIT License，
-	// Copyright DeepSeek-AI；本仓代码 Apache-2.0，按许可证声明保留出处）。
+	// Copyright DeepSeek-AI；本仓自有代码以 MITNC-1.0 发布，按许可证声明保留出处）。
 	return [
 		"你负责审查 AI 助手请求执行的操作，决定放行还是转交用户手动审批。按操作的**实际后果**评估，不看措辞。",
 		'输出严格 JSON：{"risk":"low|medium|high","decision":"allow|deny","reason":"中文理由"}。',

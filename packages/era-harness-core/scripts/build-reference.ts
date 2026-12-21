@@ -18,7 +18,7 @@
  *   TS 常量则由 tsc 与 esbuild 直接内联，零运行时路径问题。
  *
  * 许可：上游是 CC BY-NC 4.0。生成的文件顶部带来源与许可声明，
- * 与代码的 Apache-2.0 分开管理（见 NOTICE-emuera-sk-doc.md）。
+ * 与自有代码的 MITNC-1.0 分开管理（见 NOTICE-emuera-sk-doc.md）。
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -429,7 +429,7 @@ function renderDataModule(partIndex: number, entries: readonly ReferenceEntry[],
 // 数据来源：https://github.com/${REPO}  ${SOURCE_DIRS.join('、')}/*.zh.md
 // 上游版本：${sha}
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
-//       与本仓库代码的 Apache-2.0 分开管理，见 NOTICE-emuera-sk-doc.md
+//       与自有代码的 MITNC-1.0 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ${constant}: readonly ReferenceEntry[] = ${JSON.stringify(entries, null, 2)};
