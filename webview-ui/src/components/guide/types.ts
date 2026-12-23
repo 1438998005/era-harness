@@ -48,3 +48,24 @@ export interface GuideGlossaryItem {
 	term: string
 	plain: string
 }
+
+/** 「我还是听不懂，请你详细解释」按钮指向的教程词条类型 */
+export type GuideExplainTarget =
+	| { kind: "article"; title: string; id?: string }
+	| { kind: "knowledge"; title: string; id: string }
+	| { kind: "manual"; title: string; id: string }
+	| { kind: "glossary"; title: string }
+	| { kind: "feature"; title: string; where?: string }
+
+/** 插件功能导览条目：一个按钮 / 功能 / 页面的说明 */
+export interface GuideFeatureTourItem {
+	id: string
+	group: string
+	title: string
+	/** 在哪里能看到它 */
+	where: string
+	/** 点了 / 打开后会发生什么 */
+	effect: string
+	/** 给小白的使用建议或提醒（可选） */
+	tip?: string
+}

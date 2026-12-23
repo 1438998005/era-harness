@@ -35,8 +35,13 @@ export interface ExtensionStateContextType extends ExtensionState {
 	showWorktrees: boolean
 	showAnnouncement: boolean
 	expandTaskHeader: boolean
+	/** 教程「详细解释」按钮预填给聊天输入框的文本（一次性；ChatView 消费后清空） */
+	pendingChatInput: string | null
 
 	// Setters
+	setPendingChatInput: (value: string | null) => void
+	/** 把一段文字预填进聊天输入框并切回聊天页（不自动发送，也不执行任何操作） */
+	prefillChatInput: (text: string) => void
 	setShowAnnouncement: (value: boolean) => void
 	setShouldShowAnnouncement: (value: boolean) => void
 	setMcpServers: (value: McpServer[]) => void
@@ -95,6 +100,7 @@ export const ExtensionStateContextProvider: React.FC<{
 	const [showHistory, setShowHistory] = useState(false)
 	const [showWorktrees, setShowWorktrees] = useState(false)
 	const [showAnnouncement, setShowAnnouncement] = useState(false)
+	const [pendingChatInput, setPendingChatInput] = useState<string | null>(null)
 
 	// Helper for MCP view
 	const closeMcpView = useCallback(() => {
@@ -170,6 +176,21 @@ export const ExtensionStateContextProvider: React.FC<{
 		setShowHistory(false)
 		setShowWorktrees(false)
 	}, [setShowSettings, closeMcpView, setShowHistory, setShowWorktrees])
+
+	// 教程「我还是听不懂，请你详细解释」：把问题放进聊天输入框并切回聊天页，由用户按回车发送
+	const prefillChatInput = useCallback(
+		(text: string) => {
+			if (!text) {
+				return
+			}
+			hideSettings()
+			closeMcpView()
+			hideHistory()
+			hideWorktrees()
+			setPendingChatInput(text)
+		},
+		[hideSettings, closeMcpView, hideHistory, hideWorktrees],
+	)
 
 	const [state, setState] = useState<ExtensionState>({
 		version: "",
@@ -565,6 +586,9 @@ export const ExtensionStateContextProvider: React.FC<{
 		showHistory,
 		showWorktrees,
 		showAnnouncement,
+		pendingChatInput,
+		setPendingChatInput,
+		prefillChatInput,
 		globalClineRulesToggles: state.globalClineRulesToggles || {},
 		localClineRulesToggles: state.localClineRulesToggles || {},
 		localCursorRulesToggles: state.localCursorRulesToggles || {},

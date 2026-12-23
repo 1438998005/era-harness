@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
+import { buildExplainPrompt } from "./explainPrompt"
 import { GuideCard, GuideNote } from "./GuideUi"
 import { GUIDE_MANUAL, GUIDE_MANUAL_GROUPS } from "./manualData"
 
@@ -75,7 +76,12 @@ export function GuideManualBrowser() {
 			) : (
 				<div className="flex flex-col gap-2">
 					{filtered.map((item) => (
-						<GuideCard key={item.id} meta={`${item.group} · ${item.id}`} oneLine={item.oneLine} title={item.title}>
+						<GuideCard
+							explainPrompt={buildExplainPrompt({ id: item.id, kind: "manual", title: item.title })}
+							key={item.id}
+							meta={`${item.group} · ${item.id}`}
+							oneLine={item.oneLine}
+							title={item.title}>
 							<p className="m-0 text-xs leading-relaxed">{item.detail}</p>
 						</GuideCard>
 					))}

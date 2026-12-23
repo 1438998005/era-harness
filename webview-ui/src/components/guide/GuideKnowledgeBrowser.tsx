@@ -1,3 +1,4 @@
+import { buildExplainPrompt } from "./explainPrompt"
 import { GuideCard, GuideNote } from "./GuideUi"
 import { GUIDE_KNOWLEDGE } from "./knowledgeData"
 
@@ -11,6 +12,7 @@ export function GuideKnowledgeBrowser() {
 			{GUIDE_KNOWLEDGE.map((item, index) => (
 				<GuideCard
 					defaultOpen={index === 0}
+					explainPrompt={buildExplainPrompt({ id: item.id, kind: "knowledge", title: item.title })}
 					key={item.id}
 					meta={`条目 id：${item.id}`}
 					oneLine={item.oneLine}

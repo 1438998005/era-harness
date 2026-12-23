@@ -289,6 +289,20 @@ describe("结构性：审查先于 ask，全审批点在允许清单内或被显
 		assert.match(source, /\{ aiReview: !requiresApprovalPerLLM \}/)
 	})
 
+	it("execute_command 缺 requires_approval 不再报缺参重试：仅显式 false 视为安全，缺失/畸形默认需批准", () => {
+		const source = readRepo("src/core/task/tools/handlers/ExecuteCommandToolHandler.ts")
+		assert.equal(
+			source.includes('sayAndCreateMissingParamError(this.name, "requires_approval")'),
+			false,
+			"缺 requires_approval 不得再报缺参重试（2026-12-23 deepseek-flash 诊断）",
+		)
+		assert.match(
+			source,
+			/requiresApprovalPerLLM = \(requiresApprovalRaw\?\.trim\(\)\.toLowerCase\(\) \?\? ""\) !== "false"/,
+			"只认显式 false 为安全，其余一律按需要批准",
+		)
+	})
+
 	it("AutoApprove.isWriteWithinScope 追加在两个既有方法之后（run-game 顺序断言不被打扰）", () => {
 		const source = readRepo("src/core/task/tools/autoApprove.ts")
 		const withPathIdx = source.indexOf("async shouldAutoApproveToolWithPath(")

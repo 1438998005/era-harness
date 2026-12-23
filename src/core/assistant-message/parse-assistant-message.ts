@@ -187,6 +187,13 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 			// 3: 开参数。引号残缺（实测 name="path>，2026-10-24 真实任务取证）也能配对：
 			//    开/闭引号都可省略，参数名必须是不含引号/空白/尖括号的标识符。
 			`<${DSML_DELIMITER}\\s*parameter\\s+name="?([^">\\s>]+)"?[^>]*>`,
+			// 3a: 漏写 parameter 关键字、只剩 name 属性（2026-12-23 诊断包 deepseek-flash：
+			//     `<D name="requires_approval">false</D parameter>`）→ 按开参数还原。
+			`<${DSML_DELIMITER}\\s*name\\s*=\\s*"?([^">\\s>]+)"?[^>]*>`,
+			// 3b: 漏写 parameter name=、分隔符后直接跟参数名（同批诊断：
+			//     `<D requires_approval>false</requires_approval>`）。只认已知参数名，
+			//     排除 invoke/parameter/calls 以免抢掉后面 calls 包裹清理。
+			`<${DSML_DELIMITER}\\s*(?!(?:invoke|parameter|calls)\\s*>)([a-z_][a-z0-9_]*)\\s*>`,
 			`</${DSML_DELIMITER}\\s*parameter\\s*>`, // 4: 关参数
 			// 4b: 链式闭标签（2026-10-25 任务 1792900662485 msg7/9/11/43 取证，v3.91.10
 			//     复测残留的主形态）：闭标签内嵌下一参数的 opener——
@@ -202,6 +209,10 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 			// 8: 裸闭标签（同批取证：task_progress 由普通 </task_progress> 收口后，工具闭
 			//    只剩 `</D>`，无 keyword；turn 19 还连发两个）。
 			`</${DSML_DELIMITER}\\s*>`,
+			// 8b: 连 `<D` 都漏掉、只剩行内/行首的 `|参数名>`（2026-12-23 诊断 idx57：
+			//     `</D>|requires_approval>false</requires_approval>`）。仅在工具开着且当前
+			//     不在参数值里时按开参数还原，避免误伤正文或文件内容。
+			`(?<=[>\\n])[|｜]([a-z_][a-z0-9_]*)\\s*>`,
 			// 9: 散落的裸分隔符（两侧不挨着尖括号/竖线才算孤立）。配不上任何标签时清掉；
 			//    有工具/参数开着时语义不明，保留原样交给后续修复。
 			`(?<![<${DSML_VLINE}/])${DSML_DELIMITER}(?![>${DSML_VLINE}])`,
@@ -213,10 +224,13 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 		match: string,
 		invokeName?: string,
 		dsmlParamName?: string,
+		dsmlNameAttrParam?: string,
+		dsmlShorthandParam?: string,
 		chainParamName?: string,
 		gluedParamName?: string,
 		openTagName?: string,
 		closeTagName?: string,
+		strayPipeParam?: string,
 	): string => {
 		// 1: DSML 开工具
 		if (invokeName) {
@@ -227,6 +241,18 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 		if (dsmlParamName) {
 			openParam = dsmlParamName
 			return `<${dsmlParamName}>`
+		}
+		// 3a/3b/8b: 畸形 DSML 开参数（缺 parameter、缺 name=、只剩 |参数名>）
+		if (dsmlNameAttrParam || dsmlShorthandParam || strayPipeParam) {
+			const name = (dsmlNameAttrParam || dsmlShorthandParam || strayPipeParam) as string
+			const known = (toolParamNames as readonly string[]).includes(name)
+			// 8b 还要求工具已打开；任何情况下都不在别的参数值里改（防腐蚀文件内容）
+			const contextOk = strayPipeParam ? !!openTool && openParam === null : openParam === null
+			if (!known || !contextOk) {
+				return match
+			}
+			openParam = name
+			return `<${name}>`
 		}
 		// 4b: 链式闭标签 = 关当前参数 + 开下一参数。下一参数名不在白名单时只关不开
 		//     （其值落进工具块当正文被丢弃——比吞进前一参数值污染安全）。
@@ -295,7 +321,20 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 	}
 
 	const normalized = text.replace(pattern, (match, ...groups: unknown[]) => {
-		const [invokeName, dsmlParamName, chainParamName, gluedParamName, openTagName, closeTagName] = groups as [
+		const [
+			invokeName,
+			dsmlParamName,
+			dsmlNameAttrParam,
+			dsmlShorthandParam,
+			chainParamName,
+			gluedParamName,
+			openTagName,
+			closeTagName,
+			strayPipeParam,
+		] = groups as [
+			string | undefined,
+			string | undefined,
+			string | undefined,
 			string | undefined,
 			string | undefined,
 			string | undefined,
@@ -303,7 +342,18 @@ function normalizeDsmlMarkup(text: string, stats?: ParseRepairStats): string {
 			string | undefined,
 			string | undefined,
 		]
-		const result = replacer(match, invokeName, dsmlParamName, chainParamName, gluedParamName, openTagName, closeTagName)
+		const result = replacer(
+			match,
+			invokeName,
+			dsmlParamName,
+			dsmlNameAttrParam,
+			dsmlShorthandParam,
+			chainParamName,
+			gluedParamName,
+			openTagName,
+			closeTagName,
+			strayPipeParam,
+		)
 		if (stats && result !== match) {
 			stats.dsml++
 		}

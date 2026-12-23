@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { GUIDE_BASICS } from "./basicsData"
-import { GuideBlocks, GuideCard, GuideNote } from "./GuideUi"
+import { buildExplainPrompt } from "./explainPrompt"
+import { GuideBlocks, GuideCard, GuideExplainButton, GuideNote } from "./GuideUi"
 import { GUIDE_GLOSSARY, GUIDE_KOJO } from "./kojoData"
 import { GUIDE_WORKSPACE } from "./workspaceData"
 
@@ -55,13 +56,19 @@ export function GuideArticleBrowser() {
 							style={{ borderColor: "var(--vscode-panel-border)" }}>
 							<span className="text-xs font-semibold">{item.term}</span>
 							<span className="text-xs leading-relaxed text-description">{item.plain}</span>
+							<GuideExplainButton prompt={buildExplainPrompt({ kind: "glossary", title: item.term })} />
 						</div>
 					))}
 				</div>
 			) : (
 				<div className="flex flex-col gap-2">
 					{(tab === "kojo" ? GUIDE_KOJO : [...GUIDE_BASICS, ...GUIDE_WORKSPACE]).map((article, index) => (
-						<GuideCard defaultOpen={index === 0} key={article.id} oneLine={article.oneLine} title={article.title}>
+						<GuideCard
+							defaultOpen={index === 0}
+							explainPrompt={buildExplainPrompt({ id: article.id, kind: "article", title: article.title })}
+							key={article.id}
+							oneLine={article.oneLine}
+							title={article.title}>
 							<GuideBlocks blocks={article.blocks} />
 							{article.verified && <GuideNote text={`核验说明：${article.verified}`} />}
 						</GuideCard>

@@ -79,22 +79,34 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 		[messageHandlers, isProcessing],
 	)
 
+	// 只有在「取消」按钮真的显示且可点时，Esc 才用来取消；否则不要抢占全局 Esc
+	// （否则在空对话首页、审批卡片或设置弹窗里按 Esc 也会误发 cancelTask，还吞掉其他 Esc 处理）。
+	const canCancelWithEscape =
+		!!task &&
+		!scrollBehavior.showScrollToBottom &&
+		buttonConfig.enableButtons &&
+		(buttonConfig.primaryAction === "cancel" || buttonConfig.secondaryAction === "cancel")
+
 	// Keyboard event handler
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				event.preventDefault()
-				event.stopPropagation()
-				handleActionClick("cancel")
+			if (event.key !== "Escape" || event.defaultPrevented || isProcessing) {
+				return
 			}
+			event.preventDefault()
+			event.stopPropagation()
+			handleActionClick("cancel")
 		},
-		[handleActionClick],
+		[handleActionClick, isProcessing],
 	)
 
 	useEffect(() => {
+		if (!canCancelWithEscape) {
+			return
+		}
 		window.addEventListener("keydown", handleKeyDown)
 		return () => window.removeEventListener("keydown", handleKeyDown)
-	}, [handleKeyDown])
+	}, [canCancelWithEscape, handleKeyDown])
 
 	if (!task) {
 		return null

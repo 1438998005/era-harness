@@ -88,7 +88,11 @@ export class ExecuteCommandToolHandler implements IFullyManagedTool {
 	async execute(config: TaskConfig, block: ToolUse): Promise<ToolResponse> {
 		let command: string | undefined = block.params.command
 		const requiresApprovalRaw: string | undefined = block.params.requires_approval
-		let requiresApprovalPerLLM = requiresApprovalRaw?.toLowerCase() === "true"
+		// requires_approval 只是模型给的风险提示位，不是执行命令的前提。
+		// 2026-12-23 诊断（deepseek-flash + DSML）：模型把参数标签写残（漏 parameter / 漏 <D）时
+		// 解析层已容错（parse-assistant-message 的 3a/3b/8b）；若仍缺失或值畸形，按安全默认
+		// 「需要批准」继续，不再报红字要求整轮重试（只认显式 false 为安全，见知识库 06 D31 修订）。
+		const requiresApprovalPerLLM = (requiresApprovalRaw?.trim().toLowerCase() ?? "") !== "false"
 		const timeoutParam: string | undefined = block.params.timeout
 
 		// Extract provider using the proven pattern from ReportBugHandler
@@ -104,17 +108,6 @@ export class ExecuteCommandToolHandler implements IFullyManagedTool {
 				"era harness tried to use execute_command without value for required parameter 'command'. Retrying...",
 			)
 			return formatResponse.toolError(formatResponse.executeCommandMissingCommandError())
-		}
-
-		if (!requiresApprovalRaw) {
-			// 第一次漏参数：报错让它纠正。
-			// 第二次起按「需要批准」降级继续执行：这是个布尔值细节，不是任务能力问题，
-			// 不应该因为它把整个任务推向 mistake_limit_reached（小模型会稳定漏，见知识库 D31）。
-			if (config.taskState.consecutiveMistakeCount === 0) {
-				config.taskState.consecutiveMistakeCount++
-				return await config.callbacks.sayAndCreateMissingParamError(this.name, "requires_approval")
-			}
-			requiresApprovalPerLLM = true
 		}
 
 		config.taskState.consecutiveMistakeCount = 0

@@ -4,20 +4,24 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { StateServiceClient } from "@/services/grpc-client"
 import Section from "../settings/Section"
 import { GuideArticleBrowser } from "./GuideArticleBrowser"
+import { GuideFeatureTourBrowser } from "./GuideFeatureTourBrowser"
 import { GuideKnowledgeBrowser } from "./GuideKnowledgeBrowser"
 import { GuideManualBrowser } from "./GuideManualBrowser"
 import { GuideKnowledgeBasePanel, GuideWorkspacePanel } from "./GuideStatusPanels"
+import { GuideNote } from "./GuideUi"
 import { GUIDE_KNOWLEDGE } from "./knowledgeData"
 import { GUIDE_MANUAL } from "./manualData"
+import { GUIDE_UI_TOUR } from "./uiTourData"
 
 interface GuideSectionProps {
 	renderSectionHeader: (tabId: string) => JSX.Element | null
 }
 
-type GuideTab = "articles" | "knowledge" | "manual"
+type GuideTab = "articles" | "features" | "knowledge" | "manual"
 
 const TABS: { id: GuideTab; label: string }[] = [
 	{ id: "articles", label: "入门与口上" },
+	{ id: "features", label: `插件功能导览（${GUIDE_UI_TOUR.length} 条）` },
 	{ id: "knowledge", label: `内置知识条目（${GUIDE_KNOWLEDGE.length} 条）` },
 	{ id: "manual", label: `指令手册导读（${GUIDE_MANUAL.length} 条）` },
 ]
@@ -36,7 +40,7 @@ const tabButtonStyle = (active: boolean) => ({
  *
  * 1. 重新打开新手引导（沿用 welcomeViewCompleted 生命周期，不新增持久化字段）；
  * 2. 当前工作区状态 + 专属知识库联动；
- * 3. 浏览内置手册导读与 8 条内置知识条目的原创中文摘要。
+ * 3. 浏览入门文章、插件功能导览、内置知识条目与指令手册导读（每张卡片都带「详细解释」按钮）。
  */
 const GuideSection = ({ renderSectionHeader }: GuideSectionProps) => {
 	const { setShowWelcome } = useExtensionState()
@@ -98,7 +102,9 @@ const GuideSection = ({ renderSectionHeader }: GuideSectionProps) => {
 						</button>
 					))}
 				</div>
+				<GuideNote text="每个词条末尾都带一个「我还是听不懂，请你详细解释」按钮（折叠卡片先点开）：点了会跳回聊天页，并把针对这条词条的问题填进输入框——你按回车发送，AI 就会用更简单的话再讲一遍（不会自动发送，也不会改文件）。" />
 				{tab === "articles" && <GuideArticleBrowser />}
+				{tab === "features" && <GuideFeatureTourBrowser />}
 				{tab === "knowledge" && <GuideKnowledgeBrowser />}
 				{tab === "manual" && <GuideManualBrowser />}
 			</Section>

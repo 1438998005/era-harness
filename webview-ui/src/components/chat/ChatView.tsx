@@ -28,6 +28,7 @@ import {
 	TaskSection,
 	useChatState,
 	useMessageHandlers,
+	usePendingChatInput,
 	useScrollBehavior,
 	WelcomeSection,
 } from "./chat-view"
@@ -61,6 +62,8 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		focusChainSettings,
 		hooksEnabled,
 		didHydrateState,
+		pendingChatInput,
+		setPendingChatInput,
 	} = useExtensionState()
 	const isProdHostedApp = userInfo?.apiBaseUrl === "https://app.cline.bot"
 	const shouldShowQuickWins = isProdHostedApp && (!taskHistory || taskHistory.length < QUICK_WINS_HISTORY_THRESHOLD)
@@ -94,6 +97,14 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		setExpandedRows,
 		textAreaRef,
 	} = chatState
+
+	// 教程「详细解释」按钮预填的输入（一次性消费，不自动发送）
+	usePendingChatInput({
+		pendingChatInput,
+		setInputValue,
+		clearPendingChatInput: setPendingChatInput,
+		textAreaRef,
+	})
 
 	useEffect(() => {
 		const handleCopy = async (e: ClipboardEvent) => {

@@ -3,6 +3,48 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 3.109.0 — 2026-12-23
+
+> 功能版：设置 → 新手引导新增「插件功能导览」36 条，逐个说明 era harness 自己的按钮、开关与页面；
+> 所有教程词条（入门文章、功能导览、内置知识、指令手册）新增「我还是听不懂，请你详细解释」
+> 按钮，点击后跳回聊天页并把针对该词条的问题预填到输入框（不自动发送）。同批修复代码审查
+> 发现的 ActionButtons 全局 Esc 误取消、价格断言时段依赖，以及 deepseek-flash 畸形 DSML
+> 参数导致的 `requires_approval` 缺参重试提示。
+
+### 新增 · 插件功能导览（36 条）
+
+- 设置 → 新手引导新增「插件功能导览」标签：按侧栏右上角、空对话首页、输入框周围、对话里的
+  按钮、设置页各标签、编辑器快捷入口分组讲解每个按钮/开关/页面的位置、作用、效果与使用时机，
+  并支持搜索与分组筛选。
+- 文案按纯小白口径撰写，标出「先不用管」项；导览数据独立成 `uiTourData.ts` 并带自动校验测试。
+
+### 新增 · 教程词条「我还是听不懂，请你详细解释」
+
+- 入门文章、插件功能导览、内置知识条目、指令手册导读的每张词条卡片末尾新增按钮：点击后
+  切回聊天页，并通过 `pendingChatInput` 通道把该词条专属问题预填到输入框，由用户自行确认发送。
+- 预填文案由 `explainPrompt.ts` 统一生成（含词条标题、所在位置与解释要求），不自动发送、
+  不改文件；折叠卡片需先展开再点击。
+
+### 修复 · 代码审查与本轮问题
+
+- `ActionButtons` 的全局 Esc 监听改为仅在焦点位于组件内时生效，避免在其他输入框/弹窗按 Esc
+  误触发取消任务；补 `ActionButtons.test.tsx` 4 例。
+- `ModelQuickSwitchMenu` 价格断言改为 `within` 限定到对应来源行，消除 DeepSeek 峰价时段
+  与静态价撞车导致的时红时绿。
+- DSML 解析容错：支持漏写 `parameter name=`、漏写 `parameter`、只剩 `|name>` 片段三种畸形开参数
+  （带白名单与 `openParam` 守卫），修复模型已给 `requires_approval=false` 却报「without value for
+  required parameter 'requires_approval'. Retrying...」的问题。
+- `ExecuteCommandToolHandler` 不再因缺少 `requires_approval` 参数报错重试；仅显式 `false` 视为
+  无需批准，缺失或畸形一律按需要批准继续（安全默认）。
+- 回归：`test/toolcall/fixtures.json` 新增 4 例畸形参数回放，`test/update/ai-approval.spec.ts`
+  新增源码守卫。
+
+### 验证
+
+- 双端 `tsc` 0 错；`webview-ui` 33 文件 199 用例全绿；`test:update` 1346 例、`test:free` 72 例、
+  `test:toolcall` 70 例全绿；`npm run package` 与 `npm run vsix` 成功产出
+  `era-harness-3.109.0.vsix`。
+
 ## 3.108.0 — 2026-12-23
 
 > 功能版：纯小白向中文新手引导（5 步首启 + 倒计时关闭确认）、设置页「新手引导」标签

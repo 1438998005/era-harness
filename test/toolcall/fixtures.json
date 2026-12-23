@@ -799,6 +799,58 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "2026-12-23 deepseek-flash DSML 缺 parameter 关键字：<D requires_approval> 不得丢参",
+			"raw": "\n\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"execute_command\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">echo hi</｜｜DSML｜｜ parameter>\n<｜｜DSML｜｜ requires_approval>false</requires_approval>\n</execute_command>",
+			"expectTools": [
+				{
+					"name": "execute_command",
+					"params": {
+						"command": "echo hi",
+						"requires_approval": "false"
+					}
+				}
+			]
+		},
+		{
+			"name": "2026-12-23 deepseek-flash DSML 缺 parameter 关键字：<D name=\"requires_approval\"> 不得丢参",
+			"raw": "\n\n<｜｜DSML｜｜ invoke name=\"execute_command\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">echo hi</｜｜DSML｜｜ parameter>\n<｜｜DSML｜｜ name=\"requires_approval\">false</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>",
+			"expectTools": [
+				{
+					"name": "execute_command",
+					"params": {
+						"command": "echo hi",
+						"requires_approval": "false"
+					}
+				}
+			]
+		},
+		{
+			"name": "2026-12-23 deepseek-flash DSML 只剩 |requires_approval>（裸闭标签后）不得丢参",
+			"raw": "\n\n<｜｜DSML｜｜ invoke name=\"execute_command\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">echo hi</｜｜DSML｜｜>|requires_approval>false</requires_approval>\n</｜｜DSML｜｜>",
+			"expectTools": [
+				{
+					"name": "execute_command",
+					"params": {
+						"command": "echo hi",
+						"requires_approval": "false"
+					}
+				}
+			]
+		},
+		{
+			"name": "2026-12-23 反例：write_to_file 的 content 值里出现 |path> 不得被新容错当成参数",
+			"raw": "<｜｜DSML｜｜ invoke name=\"write_to_file\">\n<｜｜DSML｜｜ parameter name=\"path\" string=\"true\">notes.txt</｜｜DSML｜｜ parameter>\n<｜｜DSML｜｜ parameter name=\"content\" string=\"true\">line1\n|path>literal\n</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>",
+			"expectTools": [
+				{
+					"name": "write_to_file",
+					"params": {
+						"path": "notes.txt",
+						"content": "line1\n|path>literal"
+					}
+				}
+			]
 		}
 	]
 }
