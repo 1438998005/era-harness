@@ -70,6 +70,8 @@ export const IDENTITY_MODES: IdentityModeDef[] = [
 
 export const IDENTITY_STORAGE_KEY = "era.identity.mode"
 export const IDENTITY_ASK_STORAGE_KEY = "era.identity.askOnNew"
+/** 首启引导里已经选过身份：下一次进入空对话时不再重复弹身份选择框（只跳过一次） */
+export const IDENTITY_SKIP_NEXT_PROMPT_KEY = "era.identity.skipNextPrompt"
 
 const IDENTITY_TAG_RE = /^\s*<era-identity\s+mode="([a-z]+)"\s*>[\s\S]*?<\/era-identity>\s*/
 
@@ -125,6 +127,37 @@ export function readAskOnNew(): boolean {
 export function storeAskOnNew(value: boolean): void {
 	try {
 		localStorage.setItem(IDENTITY_ASK_STORAGE_KEY, value ? "1" : "0")
+	} catch {
+		// 同上
+	}
+}
+
+/** 在首启引导里选过身份后调用：让紧随其后的空对话不再重复弹选择框。 */
+export function markIdentityChosenInOnboarding(): void {
+	try {
+		sessionStorage.setItem(IDENTITY_SKIP_NEXT_PROMPT_KEY, "1")
+	} catch {
+		// sessionStorage 不可用时静默降级：最多多弹一次身份选择框
+	}
+}
+
+/** 读取并清除「跳过下一次身份询问」标记；返回 true 表示本次应跳过。 */
+export function consumeIdentitySkipNextPrompt(): boolean {
+	try {
+		if (sessionStorage.getItem(IDENTITY_SKIP_NEXT_PROMPT_KEY) === "1") {
+			sessionStorage.removeItem(IDENTITY_SKIP_NEXT_PROMPT_KEY)
+			return true
+		}
+	} catch {
+		// 同上
+	}
+	return false
+}
+
+/** 丢弃遗留的跳过标记（例如引导是在已有对话时重播的，不应影响以后的新对话）。 */
+export function clearIdentitySkipNextPrompt(): void {
+	try {
+		sessionStorage.removeItem(IDENTITY_SKIP_NEXT_PROMPT_KEY)
 	} catch {
 		// 同上
 	}

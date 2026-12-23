@@ -1,19 +1,17 @@
 import { AutoApprovalSettings } from "@shared/AutoApprovalSettings"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { updateAutoApproveSettings } from "@/components/chat/auto-approve-menu/AutoApproveSettingsAPI"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { getIdentityMode, IdentityMode, readAskOnNew, readStoredIdentityMode, storeAskOnNew, storeIdentityMode } from "./identity"
-
-const ALL_ACTIONS_ON: AutoApprovalSettings["actions"] = {
-	readFiles: true,
-	readFilesExternally: true,
-	editFiles: true,
-	editFilesExternally: true,
-	executeSafeCommands: true,
-	executeAllCommands: true,
-	useBrowser: true,
-	useMcp: true,
-}
+import { applyIdentityAutoApproval } from "./applyIdentityPreset"
+import {
+	clearIdentitySkipNextPrompt,
+	consumeIdentitySkipNextPrompt,
+	getIdentityMode,
+	IdentityMode,
+	readAskOnNew,
+	readStoredIdentityMode,
+	storeAskOnNew,
+	storeIdentityMode,
+} from "./identity"
 
 /**
  * 身份状态：当前模式、选择弹窗开关、「新对话是否询问」开关。
@@ -38,12 +36,18 @@ export function useIdentity(messageCount: number, didHydrate: boolean) {
 		}
 		if (messageCount > 0) {
 			askedForCurrentTask.current = false
+			// 已有对话时不消费「引导里刚选过身份」的标记，直接丢弃，避免以后新对话被误跳过
+			clearIdentitySkipNextPrompt()
 			return
 		}
 		if (askedForCurrentTask.current) {
 			return
 		}
 		askedForCurrentTask.current = true
+		// 首启引导里已经选过身份：这次进入空对话不再重复弹同一个选择框
+		if (consumeIdentitySkipNextPrompt()) {
+			return
+		}
 		if (askOnNew) {
 			setPickerOpen(true)
 		}
@@ -53,31 +57,7 @@ export function useIdentity(messageCount: number, didHydrate: boolean) {
 		async (next: IdentityMode) => {
 			setMode(next)
 			storeIdentityMode(next)
-
-			const def = getIdentityMode(next)
-			try {
-				if (def.autoApproveAll) {
-					if (!previousActionsRef.current) {
-						previousActionsRef.current = autoApprovalSettings.actions
-					}
-					await updateAutoApproveSettings({
-						...autoApprovalSettings,
-						version: (autoApprovalSettings.version ?? 1) + 1,
-						actions: ALL_ACTIONS_ON,
-					})
-				} else if (previousActionsRef.current) {
-					// 从「权限全开」切回其他身份，恢复切换前的批准档位
-					await updateAutoApproveSettings({
-						...autoApprovalSettings,
-						version: (autoApprovalSettings.version ?? 1) + 1,
-						actions: previousActionsRef.current,
-					})
-					previousActionsRef.current = null
-				}
-			} catch (error) {
-				console.error("Failed to apply identity permission preset:", error)
-			}
-
+			previousActionsRef.current = await applyIdentityAutoApproval(next, autoApprovalSettings, previousActionsRef.current)
 			setPickerOpen(false)
 		},
 		[autoApprovalSettings],

@@ -1,6 +1,7 @@
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
 import { ResetStateRequest } from "@shared/proto/cline/state"
 import {
+	BookOpen,
 	Brain,
 	CheckCheck,
 	FlaskConical,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils"
 import { StateServiceClient } from "@/services/grpc-client"
 import { Tab, TabContent, TabList, TabTrigger } from "../common/Tab"
 import ViewHeader from "../common/ViewHeader"
+import GuideSection from "../guide/GuideSection"
 import SectionHeader from "./SectionHeader"
 import AboutSection from "./sections/AboutSection"
 import ApiConfigurationSection from "./sections/ApiConfigurationSection"
@@ -33,7 +35,7 @@ import TerminalSettingsSection from "./sections/TerminalSettingsSection"
 const IS_DEV = process.env.IS_DEV
 
 // Tab definitions
-type SettingsTabID = "api-config" | "features" | "knowledge" | "terminal" | "general" | "memory" | "about" | "debug"
+type SettingsTabID = "api-config" | "guide" | "features" | "knowledge" | "terminal" | "general" | "memory" | "about" | "debug"
 interface SettingsTab {
 	id: SettingsTabID
 	name: string
@@ -50,6 +52,13 @@ export const SETTINGS_TABS: SettingsTab[] = [
 		tooltipText: "API Configuration",
 		headerText: "API Configuration",
 		icon: SlidersHorizontal,
+	},
+	{
+		id: "guide",
+		name: "新手引导",
+		tooltipText: "新手引导",
+		headerText: "新手引导",
+		icon: BookOpen,
 	},
 	{
 		id: "features",
@@ -136,6 +145,7 @@ const SettingsView = ({ onDone, targetSection }: SettingsViewProps) => {
 	const TAB_CONTENT_MAP: Record<SettingsTabID, React.FC<any>> = useMemo(
 		() => ({
 			"api-config": ApiConfigurationSection,
+			guide: GuideSection,
 			general: GeneralSettingsSection,
 			features: FeatureSettingsSection,
 			knowledge: KnowledgeBaseSection,

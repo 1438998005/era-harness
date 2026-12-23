@@ -2,6 +2,8 @@ import React from "react"
 import ChatTextArea from "@/components/chat/ChatTextArea"
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
 import { WorkspaceGateBanner } from "@/components/chat/WorkspaceGateBanner"
+import { hasOpenWorkspace } from "@/components/chat/workspaceGate"
+import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ChatState, MessageHandlers, ScrollBehavior } from "../../types/chatTypes"
 
 interface InputSectionProps {
@@ -40,6 +42,11 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	} = chatState
 
 	const { isAtBottom, scrollToBottomAuto } = scrollBehavior
+	const { workspaceRoots } = useExtensionState()
+	// 没有工作区时锁住输入：WorkspaceGateBanner 会说明原因，useMessageHandlers 里还有第二道门。
+	const workspaceReady = hasOpenWorkspace(workspaceRoots)
+	const effectiveDisabled = sendingDisabled || !workspaceReady
+	const effectivePlaceholder = workspaceReady ? placeholderText : "请先点上方按钮选择游戏文件夹，打开工作区后才能开始对话…"
 
 	return (
 		<>
@@ -66,11 +73,11 @@ export const InputSection: React.FC<InputSectionProps> = ({
 				}}
 				onSelectFilesAndImages={selectFilesAndImages}
 				onSend={() => messageHandlers.handleSendMessage(inputValue, selectedImages, selectedFiles)}
-				placeholderText={placeholderText}
+				placeholderText={effectivePlaceholder}
 				ref={textAreaRef}
 				selectedFiles={selectedFiles}
 				selectedImages={selectedImages}
-				sendingDisabled={sendingDisabled}
+				sendingDisabled={effectiveDisabled}
 				setInputValue={setInputValue}
 				setSelectedFiles={setSelectedFiles}
 				setSelectedImages={setSelectedImages}

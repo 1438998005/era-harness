@@ -3,6 +3,7 @@ import { EmptyRequest, StringRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest, NewTaskRequest } from "@shared/proto/cline/task"
 import { useCallback, useRef } from "react"
 import { buildIdentityDirective, IdentityMode } from "@/components/chat/identity/identity"
+import { hasOpenWorkspace } from "@/components/chat/workspaceGate"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { SlashServiceClient, TaskServiceClient } from "@/services/grpc-client"
 import type { ButtonActionType } from "../shared/buttonConfig"
@@ -17,7 +18,7 @@ export function useMessageHandlers(
 	chatState: ChatState,
 	identityMode: IdentityMode = "self",
 ): MessageHandlers {
-	const { backgroundCommandRunning } = useExtensionState()
+	const { backgroundCommandRunning, workspaceRoots } = useExtensionState()
 	const {
 		setInputValue,
 		activeQuote,
@@ -34,6 +35,12 @@ export function useMessageHandlers(
 	// Handle sending a message
 	const handleSendMessage = useCallback(
 		async (text: string, images: string[], files: string[]) => {
+			// 工作区门控（第二道）：输入框已锁，但快捷键/其他入口调用进来也要挡住。
+			// 没有工作区时宿主 initTask 的 cwd 会是空串，读不到游戏目录也写不了文件。
+			if (!hasOpenWorkspace(workspaceRoots)) {
+				console.warn("[ChatView] 未打开工作区文件夹，已阻止发送消息")
+				return
+			}
 			let messageToSend = text.trim()
 			const hasContent = messageToSend || images.length > 0 || files.length > 0
 
@@ -171,6 +178,7 @@ export function useMessageHandlers(
 			setEnableButtons,
 			chatState,
 			messages,
+			workspaceRoots,
 		],
 	)
 

@@ -444,7 +444,7 @@
 		"useAtContext": "在聊天输入中使用 @ 添加文件、文件夹或 URL 作为任务上下文。",
 		"mcpServers": "设置 MCP 服务器，让 era harness 访问外部工具和 API。",
 		"checkpoints": "era harness 会在变更后创建检查点 — 你随时可以还原到之前的状态。",
-		"compactCommand": "使用 /compact 压缩长对话，释放上下文窗口空间。",
+		"compactCommand": "使用 /smol 压缩长对话，释放上下文窗口空间。",
 		"autoApprove": "为文件读取等只读工具启用自动批准，加快探索速度。",
 		"quoteButton": "使用引用按钮选择 era harness 回复中的文本，并在你的回复中引用它。",
 		"dragDropImages": "你可以将图片拖放到聊天中，与 era harness 分享截图。",

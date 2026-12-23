@@ -444,7 +444,7 @@
 		"useAtContext": "Use @ in the chat input to add files, folders, or URLs as context for your task.",
 		"mcpServers": "Set up MCP Servers to give era harness access to external tools and APIs.",
 		"checkpoints": "era harness creates checkpoints after changes — you can always restore to a previous state.",
-		"compactCommand": "Use /compact to condense long conversations and free up context window space.",
+		"compactCommand": "Use /smol to condense long conversations and free up context window space.",
 		"autoApprove": "Enable auto-approve for read-only tools like file reads to speed up exploration.",
 		"quoteButton": "Use the quote button to select text from era harness's response and reference it in your reply.",
 		"dragDropImages": "You can drag and drop images into the chat to share screenshots with era harness.",
