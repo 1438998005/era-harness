@@ -32,6 +32,7 @@ import {
 	RefreshCwIcon,
 	SearchIcon,
 	SettingsIcon,
+	SparklesIcon,
 	SquareArrowOutUpRightIcon,
 	SquareMinusIcon,
 	TerminalIcon,
@@ -776,6 +777,35 @@ export const ChatRowContent = memo(
 						</div>
 					)
 				}
+				case "advisor": {
+					// 顾问审阅卡片（tool 模式调用 / proactive 定期审阅 / 交付前审阅共用）：
+					// 不写这个 case 会落进 default → <InvisibleSpacer/>，顾问审阅在聊天区完全不可见。
+					const outcomeKey =
+						tool.advisorOutcome === "no_concerns"
+							? "chatRow.advisorNoConcerns"
+							: tool.advisorOutcome === "timed_out"
+								? "chatRow.advisorTimedOut"
+								: tool.advisorOutcome === "failed"
+									? "chatRow.advisorFailed"
+									: "chatRow.advisorAdvice"
+					return (
+						<div>
+							<div className={HEADER_CLASSNAMES}>
+								<SparklesIcon className="size-2" />
+								<span className="font-bold">{t("chatRow.advisorReview")}</span>
+								{tool.modelLabel && <span className="text-xs opacity-60">{tool.modelLabel}</span>}
+								<span className="text-xs opacity-60" title={t("chatRow.advisorTooltip")}>
+									· {t(outcomeKey)}
+								</span>
+							</div>
+							{tool.content && (
+								<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
+									<MarkdownRow markdown={tool.content} />
+								</div>
+							)}
+						</div>
+					)
+				}
 				default:
 					return <InvisibleSpacer />
 			}
@@ -1008,7 +1038,7 @@ export const ChatRowContent = memo(
 						)
 					case "generate_explanation": {
 						let explanationInfo: ClineSayGenerateExplanation = {
-							title: "code changes",
+							title: "代码改动",
 							fromRef: "",
 							toRef: "",
 							status: "generating",

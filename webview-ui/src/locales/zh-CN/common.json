@@ -209,7 +209,8 @@
 		"unknown": "未知",
 		"abort": "中止",
 		"timeoutError": "执行超过 30 秒。请检查是否存在无限循环或为网络请求添加超时设置。",
-		"validationError": "钩子返回了无效的 JSON。请查看下方错误详情获取更多信息。"
+		"validationError": "钩子返回了无效的 JSON。请查看下方错误详情获取更多信息。",
+		"exitCode": "退出码"
 	},
 	"diffEdit": {
 		"openFileInEditor": "在编辑器中打开文件"
@@ -340,6 +341,12 @@
 		"ranGame": "era harness 启动了游戏引擎：",
 		"wantsToStopGame": "era harness 想要结束游戏进程：",
 		"stoppedGame": "era harness 结束了游戏进程：",
+		"advisorReview": "顾问审阅",
+		"advisorAdvice": "给出建议",
+		"advisorNoConcerns": "未发现问题",
+		"advisorTimedOut": "咨询超时",
+		"advisorFailed": "未能给出建议",
+		"advisorTooltip": "由顾问模型审阅主模型的工作；建议仅供参考，主模型会自行判断是否采纳。",
 		"collapseSummary": "收起摘要",
 		"expandSummary": "展开摘要",
 		"loadingMcpDocs": "正在加载 MCP 文档",
@@ -472,8 +479,12 @@
 		"searches": "次搜索",
 		"performed": "执行了",
 		"context": "上下文",
-		"summaryClineAction": "era harness {{action}}{{parts}}",
-		"summaryPartsSeparator": "，"
+		"summaryClineAction": "era harness {{action}} {{parts}}",
+		"summaryPartsSeparator": "，",
+		"listedLabel": "列出目录",
+		"listedRecursivelyLabel": "递归列出",
+		"definitionsLabel": "代码定义",
+		"searchLabel": "搜索"
 	},
 	"stickyUserMessage": {
 		"scrollToMessage": "滚动到你的消息：{{text}}",

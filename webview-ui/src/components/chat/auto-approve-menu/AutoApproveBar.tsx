@@ -113,11 +113,10 @@ const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 				<div className="pt-4 pb-3.5 px-3.5">
 					<div className="text-sm mb-1">{t("autoApprove.yolo")}</div>
 					<div className="text-muted-foreground text-xs">
-						YOLO mode is enabled.{" "}
+						{t("autoApprove.yoloModeEnabled")}{" "}
 						<span className="underline cursor-pointer hover:text-foreground" onClick={handleNavigateToFeatures}>
-							Disable it in Settings
+							{t("autoApprove.disableInSettings")}
 						</span>
-						.
 					</div>
 				</div>
 			</div>

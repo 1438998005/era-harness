@@ -82,6 +82,15 @@ export interface ExtensionState {
 	yoloModeToggled?: boolean
 	/** 08 #289：AI 审批开关（审批弹窗复选框 ↔ updateSettings ↔ postState 往返） */
 	aiApprovalToggled?: boolean
+	/** 顾问（Advisor）：全局设置与当前对话覆盖（单对话覆盖随 taskStateCache 生效） */
+	advisorEnabled?: boolean
+	advisorDefaultProvider?: string
+	advisorDefaultModelId?: string
+	advisorMode?: string
+	advisorTimeoutSeconds?: number
+	advisorReviewEverySteps?: number
+	advisorTaskProvider?: string
+	advisorTaskModelId?: string
 	useAutoCondense?: boolean
 	subagentsEnabled?: boolean
 	clineWebToolsEnabled?: ClineFeatureSetting
@@ -208,6 +217,7 @@ export interface ClineSayTool {
 		| "summarizeTask"
 		| "useSkill"
 		| "runGame"
+		| "advisor"
 	path?: string
 	diff?: string
 	content?: string
@@ -227,6 +237,12 @@ export interface ClineSayTool {
 	cwd?: string
 	/** `runGame` 专用：一句话补充说明（PID、等待时长等） */
 	note?: string
+	/** `advisor` 专用：本次使用的顾问模型展示名 */
+	modelLabel?: string
+	/** `advisor` 专用：审阅结果（advice / no_concerns / timed_out / failed） */
+	advisorOutcome?: string
+	/** `advisor` 专用：触发方式（tool / proactive / final） */
+	advisorTrigger?: string
 }
 
 export interface ClineSayHook {

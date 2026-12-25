@@ -26,8 +26,8 @@ export const ModelAutocomplete = ({
 	placeholder,
 }: ModelAutocompleteProps) => {
 	const { t } = useTranslation("settings")
-	const effectiveLabel = label ?? t("settings.modelAutocomplete.modelLabel")
-	const effectivePlaceholder = placeholder ?? t("settings.modelAutocomplete.searchPlaceholder")
+	const effectiveLabel = label ?? t("modelAutocomplete.modelLabel")
+	const effectivePlaceholder = placeholder ?? t("modelAutocomplete.searchPlaceholder")
 	const [searchTerm, setSearchTerm] = useState(selectedModelId || "")
 	const [isDropdownVisible, setIsDropdownVisible] = useState(false)
 	const [selectedIndex, setSelectedIndex] = useState(-1)
@@ -193,7 +193,7 @@ export const ModelAutocomplete = ({
 						value={searchTerm}>
 						{searchTerm && (
 							<div
-								aria-label={t("settings.modelAutocomplete.clearSearch")}
+								aria-label={t("modelAutocomplete.clearSearch")}
 								className="input-icon-button codicon codicon-close"
 								onClick={() => {
 									setSearchTerm("")
@@ -211,7 +211,7 @@ export const ModelAutocomplete = ({
 					</VSCodeTextField>
 					{isDropdownVisible && (
 						<DropdownList
-							aria-label={t("settings.modelAutocomplete.modelSuggestions")}
+							aria-label={t("modelAutocomplete.modelSuggestions")}
 							id={listboxId}
 							ref={dropdownListRef}
 							role="listbox"

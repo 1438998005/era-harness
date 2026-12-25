@@ -209,7 +209,7 @@ const ContextWindow: React.FC<ContextWindowProgressProps> = ({
 									onFocus={handleFocus}
 									ref={progressBarRef}>
 									<Progress
-										aria-label={t("contextWindow.contextWindowUsage")}
+										aria-label={t("contextWindow.tokenUsage")}
 										color="success"
 										value={tokenData.percentage}
 									/>

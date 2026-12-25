@@ -196,4 +196,10 @@ export const UNCOVERED_SETTINGS: Record<string, string> = {
   oca_reasoning_effort: 'OCA 供应商专用推理强度，v1 不收录',
   opt_out_of_remote_config: '退出远端配置，文案内联在设置页 JSX，v1 不收录',
   ai_approval_toggled: 'AI 审批开关（实验性，08 #289），文案内联在聊天审批弹窗 AutoApproveModal 的 JSX 里，v1 不收录',
+  advisor_enabled: '顾问开关（Advisor，2026-12-25；移植自 MiniMax Code MIT），文案内联在设置页 AdvisorSettingsSection 的 JSX 里，v1 不收录',
+  advisor_default_provider: '默认顾问模型的 provider（空串 = 跟随主模型），文案内联在 AdvisorSettingsSection，v1 不收录',
+  advisor_default_model_id: '默认顾问模型的 model id，文案内联在 AdvisorSettingsSection，v1 不收录',
+  advisor_mode: '顾问介入方式（tool = 主模型按需调用 / proactive = 主动审阅），文案内联在 AdvisorSettingsSection，v1 不收录',
+  advisor_timeout_seconds: '单次顾问咨询超时秒数（默认 300），文案内联在 AdvisorSettingsSection，v1 不收录',
+  advisor_review_every_steps: '主动审阅的步数间隔（proactive 模式，默认 10），v1 不收录',
 };

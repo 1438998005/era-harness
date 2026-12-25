@@ -19,6 +19,7 @@ import { computeAssociationsForOwner, healAssociations } from "./associations"
 import { BuiltinComplationItems } from "./completionData"
 import { DeclarationProvider } from "./declarationProvider"
 import { DefinitionRepository } from "./definitionProvider"
+import { registerErbIndentFeatures } from "./indentProvider"
 import { readSymbolInformations, SymbolInformationRepository } from "./symbolProvider"
 
 const ERABASIC_EXTENSION_ID = "sasami.erabasic"
@@ -37,6 +38,7 @@ export function registerEraBasicLanguageSupport(context: ExtensionContext): void
 	context.subscriptions.push(statusBarItem)
 
 	const selector: vscode.DocumentSelector = { language: LANGUAGE_ID }
+	registerErbIndentFeatures(context, selector)
 
 	function setupProviders(): void {
 		if (registrations.length > 0) {

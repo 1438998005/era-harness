@@ -10,6 +10,7 @@ import type { CommandExecutionOptions } from "@integrations/terminal"
 import { McpHub } from "@services/mcp/McpHub"
 import { ClineAsk, ClineSay } from "@shared/ExtensionMessage"
 import { ClineContent } from "@shared/messages/content"
+import { Logger } from "@shared/services/Logger"
 import { ClineDefaultTool, toolUseNames } from "@shared/tools"
 import { ClineAskResponse } from "@shared/WebviewMessage"
 import { isParallelToolCallingEnabled } from "@/utils/model-utils"
@@ -42,6 +43,7 @@ import { IPartialBlockHandler, ToolExecutorCoordinator } from "./tools/ToolExecu
 import { ToolValidator } from "./tools/ToolValidator"
 import { TaskConfig, validateTaskConfig } from "./tools/types/TaskConfig"
 import { createUIHelpers } from "./tools/types/UIHelpers"
+import { noteAdvisorToolStepAndMaybeReview } from "./tools/utils/advisor"
 import { aiApprovalAuditDetail } from "./tools/utils/aiApprovalCore"
 import { ToolDisplayUtils } from "./tools/utils/ToolDisplayUtils"
 import { ToolResultUtils } from "./tools/utils/ToolResultUtils"
@@ -721,6 +723,16 @@ export class ToolExecutor {
 					}
 				} else {
 					invalidateRepeatWindowForPath(this.taskState, block.params?.path)
+				}
+			}
+
+			// 顾问（proactive 模式）：累计助手步，达到间隔即自动审阅并把建议注入下一轮。
+			// 开关关 / tool 模式 / 子代理 / advisor 与 attempt_completion 自身都在函数内直接返回。
+			if (!this.taskState.abort && block.name !== ClineDefaultTool.ADVISOR && block.name !== ClineDefaultTool.ATTEMPT) {
+				try {
+					await noteAdvisorToolStepAndMaybeReview(config, block.name)
+				} catch (error) {
+					Logger.warn(`[advisor] proactive review failed: ${error}`)
 				}
 			}
 

@@ -39,7 +39,7 @@ const HistoryViewItem = ({
 	handleHistorySelect,
 	selectedItems,
 }: HistoryViewItemProps) => {
-	const { t } = useTranslation("common")
+	const { t } = useTranslation("misc")
 	const [expanded, setExpanded] = useState(false)
 
 	const isFavoritedItem = useMemo(

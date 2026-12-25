@@ -139,16 +139,29 @@ export class ClineToolSet {
 		}))
 	}
 
+	private static getDynamicAdvisorToolSpecs(variant: PromptVariant, context: SystemPromptContext): ClineToolSpec[] {
+		if (context.advisorEnabled !== true || context.isSubagentRun) {
+			return []
+		}
+		const tool = ClineToolSet.getToolByNameWithFallback(ClineDefaultTool.ADVISOR, variant.family)
+		return tool ? [tool.config] : []
+	}
+
 	public static getEnabledToolSpecs(variant: PromptVariant, context: SystemPromptContext): ClineToolSpec[] {
 		const registeredTools = ClineToolSet.getEnabledTools(variant, context).map((tool) => tool.config)
 		const dynamicSubagentTools = ClineToolSet.getDynamicSubagentToolSpecs(variant, context)
+		const dynamicAdvisorTools = ClineToolSet.getDynamicAdvisorToolSpecs(variant, context)
 
 		const includesDynamicSubagents = dynamicSubagentTools.length > 0
 		const filteredRegistered = includesDynamicSubagents
 			? registeredTools.filter((tool) => tool.id !== ClineDefaultTool.USE_SUBAGENTS)
 			: registeredTools
 
-		return [...filteredRegistered, ...dynamicSubagentTools]
+		const extra = [...dynamicSubagentTools, ...dynamicAdvisorTools].filter(
+			(tool) => !filteredRegistered.some((registered) => registered.id === tool.id),
+		)
+
+		return [...filteredRegistered, ...extra]
 	}
 
 	/**

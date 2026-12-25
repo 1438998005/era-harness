@@ -56,7 +56,7 @@ export class AskFollowupQuestionToolHandler implements IToolHandler, IPartialBlo
 		// Show notification if enabled
 		if (config.autoApprovalSettings.enableNotifications) {
 			showSystemNotification({
-				subtitle: "era harness has a question...",
+				subtitle: "era harness 有一个问题想问你…",
 				message: question.replace(/\n/g, " "),
 			})
 		}

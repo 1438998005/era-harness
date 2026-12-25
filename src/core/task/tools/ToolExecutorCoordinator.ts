@@ -4,6 +4,7 @@ import { ClineDefaultTool } from "@/shared/tools"
 import type { ToolResponse } from "../index"
 import { AccessMcpResourceHandler } from "./handlers/AccessMcpResourceHandler"
 import { ActModeRespondHandler } from "./handlers/ActModeRespondHandler"
+import { AdvisorToolHandler } from "./handlers/AdvisorToolHandler"
 import { ApplyPatchHandler } from "./handlers/ApplyPatchHandler"
 import { AskFollowupQuestionToolHandler } from "./handlers/AskFollowupQuestionToolHandler"
 import { AttemptCompletionHandler } from "./handlers/AttemptCompletionHandler"
@@ -120,6 +121,7 @@ export class ToolExecutorCoordinator {
 		[ClineDefaultTool.RUN_GAME]: (v: ToolValidator) => new RunGameToolHandler(v),
 		[ClineDefaultTool.ERA_VERIFY]: (v: ToolValidator) => new EraVerifyToolHandler(v),
 		[ClineDefaultTool.GLOBAL_MEMORY]: (v: ToolValidator) => new GlobalMemoryToolHandler(v),
+		[ClineDefaultTool.ADVISOR]: (_v: ToolValidator) => new AdvisorToolHandler(),
 	}
 
 	/**

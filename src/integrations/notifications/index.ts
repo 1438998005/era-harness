@@ -13,7 +13,7 @@ export interface ApprovalNotificationOptions {
 	requiresExplicitApproval?: boolean
 }
 
-const EXPLICIT_APPROVAL_NOTIFICATION_SUFFIX = " (explicit approval required)"
+const EXPLICIT_APPROVAL_NOTIFICATION_SUFFIX = "（需手动确认）"
 const MAX_APPROVAL_NOTIFICATION_LENGTH = 140
 
 type ExecaFn = typeof execa
@@ -81,7 +81,7 @@ export function buildWindowsToastNotificationScript(options: NotificationOptions
     $textNodes.Item(1).InnerText = $message
 
     $toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
-    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Cline').Show($toast)
+    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('era harness').Show($toast)
     `
 }
 
@@ -123,7 +123,7 @@ async function showLinuxNotification(options: NotificationOptions): Promise<void
 
 export async function showSystemNotification(options: NotificationOptions): Promise<void> {
 	try {
-		const { title = "Cline", message } = options
+		const { title = "era harness", message } = options
 
 		if (!message) {
 			throw new Error("Message is required")
@@ -162,7 +162,7 @@ export async function showApprovalNotification(
 	}
 
 	await showSystemNotification({
-		subtitle: "Approval Required",
+		subtitle: "需要批准",
 		message: createApprovalNotificationMessage(options),
 	})
 }

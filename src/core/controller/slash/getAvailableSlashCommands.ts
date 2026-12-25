@@ -39,7 +39,7 @@ export async function getAvailableSlashCommands(controller: Controller, _request
 			commands.push(
 				SlashCommandInfo.create({
 					name: fileName,
-					description: `Custom workflow: ${fileName}`,
+					description: `自定义工作流：${fileName}`,
 					section: "custom",
 					cliCompatible: true,
 				}),
@@ -55,7 +55,7 @@ export async function getAvailableSlashCommands(controller: Controller, _request
 				commands.push(
 					SlashCommandInfo.create({
 						name: fileName,
-						description: `Custom workflow: ${fileName}`,
+						description: `自定义工作流：${fileName}`,
 						section: "custom",
 						cliCompatible: true,
 					}),
@@ -71,7 +71,7 @@ export async function getAvailableSlashCommands(controller: Controller, _request
 			commands.push(
 				SlashCommandInfo.create({
 					name: workflow.name,
-					description: `Remote workflow: ${workflow.name}`,
+					description: `远程工作流：${workflow.name}`,
 					section: "custom",
 					cliCompatible: true,
 				}),

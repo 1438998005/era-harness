@@ -160,7 +160,7 @@ const formatTiers = (
 
 			return (
 				<span key={`tier-${tier.contextWindow}`} style={{ paddingLeft: "15px" }}>
-					{formatPrice(price, currency)}/million tokens (
+					{formatPrice(price, currency)} / 百万 tokens（
 					{tier.contextWindow === Number.POSITIVE_INFINITY || tier.contextWindow >= Number.MAX_SAFE_INTEGER ? (
 						<span>
 							{">"} {prevLimit.toLocaleString()}
@@ -170,7 +170,7 @@ const formatTiers = (
 							{"<="} {tier.contextWindow?.toLocaleString()}
 						</span>
 					)}
-					{" tokens)"}
+					{" tokens）"}
 					{index < arr.length - 1 && <br />}
 				</span>
 			)

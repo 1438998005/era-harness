@@ -63,6 +63,7 @@ export const EXPLAIN_TOOL_LABELS: Record<ClineSayTool["tool"], string> = {
 	summarizeTask: "总结任务",
 	useSkill: "调用技能",
 	runGame: "启动游戏",
+	advisor: "咨询顾问",
 }
 
 function truncateField(value: unknown, max: number = EXPLAIN_APPROVAL_MAX_FIELD_CHARS): string {

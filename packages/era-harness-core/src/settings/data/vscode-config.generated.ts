@@ -23,6 +23,15 @@ export const VSCODE_CONFIG_SETTINGS: SettingRecord[] = [
     source: 'vscode-config',
   },
   {
+    key: 'eraHarness.erabasic.indentCommentRow',
+    title: 'indentCommentRow',
+    summary: '整理 ERB 缩进时是否连 ; 注释行一起对齐到当前块深度。默认关闭：保持注释与字符画原有缩进不动。',
+    valueType: 'boolean',
+    category: 'erabasic',
+    storage: 'vscode-config:eraHarness.erabasic.indentCommentRow',
+    source: 'vscode-config',
+  },
+  {
     key: 'eraHarness.ui.hideBuiltinChatOnStartup',
     title: 'hideBuiltinChatOnStartup',
     summary: '每次 era harness 启动时自动关闭右侧辅助侧栏（VS Code 内置 Copilot 聊天默认停靠处）。注意会关闭整个辅助侧栏，若把其他视图放在右栏请关闭本项。',

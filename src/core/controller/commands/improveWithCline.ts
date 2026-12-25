@@ -15,7 +15,7 @@ export async function improveWithCline(
 		Logger.log("❌ No text selected and no notebook context")
 		HostProvider.window.showMessage({
 			type: ShowMessageType.INFORMATION,
-			message: "Please select some code to improve.",
+			message: "请先选中要改进的代码。",
 		})
 		return {}
 	}

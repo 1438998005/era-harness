@@ -40,6 +40,7 @@ export enum ClineDefaultTool {
 	RUN_GAME = "run_game",
 	ERA_VERIFY = "era_verify",
 	GLOBAL_MEMORY = "global_memory",
+	ADVISOR = "advisor",
 }
 
 // Array of all tool names for compatibility

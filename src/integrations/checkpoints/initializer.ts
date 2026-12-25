@@ -9,7 +9,7 @@ import pTimeout from "p-timeout"
 export async function ensureCheckpointInitialized({
 	checkpointManager,
 	timeoutMs = 15_000,
-	timeoutMessage = "Checkpoints taking too long to initialize. Consider re-opening Cline in a project that uses git, or disabling checkpoints.",
+	timeoutMessage = "检查点初始化耗时过长。建议在 Git 项目目录中重新打开 era harness，或在设置中关闭检查点功能。",
 }: {
 	checkpointManager: ICheckpointManager | undefined
 	timeoutMs?: number

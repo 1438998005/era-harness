@@ -14,7 +14,7 @@ export async function explainWithCline(
 	if (!request.selectedText?.trim() && !notebookContext) {
 		HostProvider.window.showMessage({
 			type: ShowMessageType.INFORMATION,
-			message: "Please select some code to explain.",
+			message: "请先选中要解释的代码。",
 		})
 		return {}
 	}

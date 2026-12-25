@@ -229,6 +229,15 @@ export const ExtensionStateContextProvider: React.FC<{
 		yoloModeToggled: false,
 		// 08 #289：与 state-keys.ts 的单源默认保持一致（扩展回包前的占位值）
 		aiApprovalToggled: false,
+		// 顾问（Advisor）：与 state-keys.ts 的单源默认保持一致（扩展回包前的占位值）
+		advisorEnabled: false,
+		advisorDefaultProvider: "",
+		advisorDefaultModelId: "",
+		advisorMode: "tool",
+		advisorTimeoutSeconds: 300,
+		advisorReviewEverySteps: 10,
+		advisorTaskProvider: "__default__",
+		advisorTaskModelId: "",
 		customPrompt: undefined,
 		// 08 #176：与 state-keys.ts 的单源默认保持一致（扩展回包前的占位值）
 		useAutoCondense: true,

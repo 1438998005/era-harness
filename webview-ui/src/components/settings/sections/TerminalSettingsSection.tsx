@@ -113,40 +113,40 @@ export const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = (
 						</p>
 					</div>
 
-						<div className="mb-4">
-							<div className="mb-2">
-								<label className="font-medium block mb-1">{t("settingsSections.shellIntegrationTimeout")}</label>
-								<div className="flex items-center">
-									<VSCodeTextField
-										className="w-full"
-										onBlur={handleInputBlur}
-										onChange={(event) => handleTimeoutChange(event as Event)}
-										placeholder={t("settingsSections.shellIntegrationPlaceholder")}
-										value={inputValue}
-									/>
-								</div>
-								{inputError && <div className="text-(--vscode-errorForeground) text-xs mt-1">{inputError}</div>}
+					<div className="mb-4">
+						<div className="mb-2">
+							<label className="font-medium block mb-1">{t("settingsSections.shellIntegrationTimeout")}</label>
+							<div className="flex items-center">
+								<VSCodeTextField
+									className="w-full"
+									onBlur={handleInputBlur}
+									onChange={(event) => handleTimeoutChange(event as Event)}
+									placeholder={t("settingsSections.shellIntegrationPlaceholder")}
+									value={inputValue}
+								/>
 							</div>
-							<p className="text-xs text-(--vscode-descriptionForeground)">
-								{t("settingsSections.shellIntegrationDescription")}
-							</p>
+							{inputError && <div className="text-(--vscode-errorForeground) text-xs mt-1">{inputError}</div>}
 						</div>
-						<div className="mb-4">
-							<div className="flex items-center mb-2">
-								<VSCodeCheckbox
-									checked={terminalReuseEnabled ?? true}
-									onChange={(event) => handleTerminalReuseChange(event as Event)}>
-									{t("settingsSections.enableAggressiveTerminalReuse")}
-								</VSCodeCheckbox>
-							</div>
-							<p className="text-xs text-(--vscode-descriptionForeground)">
-								{t("settingsSections.terminalReuseDescription")}
-							</p>
+						<p className="text-xs text-(--vscode-descriptionForeground)">
+							{t("settingsSections.shellIntegrationDescription")}
+						</p>
+					</div>
+					<div className="mb-4">
+						<div className="flex items-center mb-2">
+							<VSCodeCheckbox
+								checked={terminalReuseEnabled ?? true}
+								onChange={(event) => handleTerminalReuseChange(event as Event)}>
+								{t("settingsSections.enableAggressiveTerminalReuse")}
+							</VSCodeCheckbox>
 						</div>
+						<p className="text-xs text-(--vscode-descriptionForeground)">
+							{t("settingsSections.terminalReuseDescription")}
+						</p>
+					</div>
 					{isVsCodePlatform && (
 						<div className="mb-4">
 							<label className="font-medium block mb-1" htmlFor="terminal-execution-mode">
-							{t("settingsSections.terminalExecutionMode")}
+								{t("settingsSections.terminalExecutionMode")}
 							</label>
 							<VSCodeDropdown
 								className="w-full"
@@ -164,23 +164,23 @@ export const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = (
 					<TerminalOutputLineLimitSlider />
 					<div className="mt-5 p-3 bg-(--vscode-textBlockQuote-background) rounded border border-(--vscode-textBlockQuote-border)">
 						<p className="text-[13px] m-0">
-							<strong>{t("settingsSections.havingTerminalIssues")}</strong> Check our{" "}
+							<strong>{t("settingsSections.havingTerminalIssues")}</strong> 建议先查看
 							<a
-								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
+								className="text-(--vscode-textLink-foreground) underline hover:no-underline ml-1"
 								href="https://docs.cline.bot/troubleshooting/terminal-quick-fixes"
 								rel="noopener noreferrer"
 								target="_blank">
 								{t("settingsSections.terminalQuickFixes")}
-							</a>{" "}
-							or the{" "}
+							</a>
+							，或参考
 							<a
-								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
+								className="text-(--vscode-textLink-foreground) underline hover:no-underline mx-1"
 								href="https://docs.cline.bot/troubleshooting/terminal-integration-guide"
 								rel="noopener noreferrer"
 								target="_blank">
-									{t("settingsSections.completeTroubleshootingGuide")}
+								{t("settingsSections.completeTroubleshootingGuide")}
 							</a>
-							.
+							。终端文档来自上游 Cline（链接保留）。
 						</p>
 					</div>
 				</div>

@@ -170,7 +170,8 @@ const SearchResultsDisplay: React.FC<SearchResultsDisplayProps> = ({
 										fontWeight: "500",
 										color: "var(--vscode-foreground)",
 									}}>
-									Workspace: {section.workspace}
+									{t("searchResults.workspace")}
+									{section.workspace}
 								</span>
 							</div>
 

@@ -1,50 +1,33 @@
-name: 🐛 Bug Report
-description: File a bug report
+name: 🐛 问题反馈（Bug 报告）
+description: 报告 era harness 插件或核心库的问题
 labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
-        **Important:** All bug reports must be reproducible using Claude Sonnet 4.5. Cline uses complex prompts so less capable models may not work as expected.
-  - type: dropdown
-    id: plugin-type
-    attributes:
-      label: Plugin Type
-      description: Which plugin are you reporting a bug for?
-      options:
-        - VSCode Extension
-        - JetBrains Plugin
-        - CLI
-      default: 0
-    validations:
-      required: true
+        **感谢反馈！** 请尽量提供可复现的步骤与脱敏后的报错日志。
+        注意：请勿在 Issue 中粘贴 API 密钥、Token，或附带未脱敏的成人向游戏原文。
   - type: input
     id: cline-version
     attributes:
-      label: Cline Version
-      description: What version of Cline are you using? (You can find this at the bottom of the Settings view)
-      placeholder: 'e.g., 1.2.3'
+      label: era harness 版本
+      description: 你正在使用的 era harness 版本号（可在「设置 → 关于」底部查看）
+      placeholder: '例如：3.109.0'
     validations:
       required: true
-  - type: checkboxes
-    id: beta
-    attributes:
-      label: Beta version
-      options:
-        - label: I am using a beta version of Cline
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: Also tell us, what did you expect to happen?
-      placeholder: Tell us what you see!
+      label: 发生了什么？
+      description: 请描述实际现象，以及你原本期望的行为
+      placeholder: 告诉我你看到了什么！
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: How do you trigger this bug? Please walk us through it step by step.
+      label: 复现步骤
+      description: 如何触发这个问题？请按步骤说明（脱敏后的脚本片段、操作顺序等）
       value: |
         1.
         2.
@@ -54,23 +37,37 @@ body:
   - type: input
     id: provider-model
     attributes:
-      label: Provider/Model
-      description: What provider and model were you using when the issue occurred?
-      placeholder: 'e.g., cline:anthropic/claude-sonnet-4.5, gemini:gemini-2.5-pro-exp-03-25'
+      label: 模型服务商 / 模型
+      description: 问题发生时使用的服务商与模型（例如 deepseek / deepseek-chat，或 free 免费通道）
+      placeholder: '例如：deepseek / deepseek-chat'
+    validations:
+      required: false
+  - type: input
+    id: operating-system
+    attributes:
+      label: 操作系统
+      description: 例如 Windows 10 / Windows 11 / macOS / Linux
+      placeholder: '例如：Windows 11'
     validations:
       required: false
   - type: textarea
     id: system-info
     attributes:
-      label: System Information
-      description: What operating system and hardware are you using?
-      placeholder: |
-        Operating System: Windows 11, macOS Sonoma, Ubuntu 22.04, etc.
-        Hardware: CPU, GPU, RAM specifications if relevant
-        e.g.,
-        OS: Windows 11
-        CPU: Intel Core i7-11700K
-        GPU: NVIDIA GeForce RTX 3070
-        RAM: 32GB DDR4
+      label: 运行环境信息
+      description: VS Code / Emuera 引擎版本、Node.js 版本与硬件架构等
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或 API 输出（请脱敏）
+      description: 粘贴报错堆栈或输出文本即可，请勿包含密钥或成人向原文
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 其他补充信息
+      description: 其他有助于定位问题的背景（如目标工程编码、使用的指令方言等）
     validations:
       required: false

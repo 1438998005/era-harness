@@ -203,14 +203,14 @@ const HookMessage = memo(({ message, CommandOutput }: HookMessageProps) => {
 								flexShrink: 0,
 							}}>
 							{isRunning
-								? "Running"
+								? t("hookMessage.running")
 								: isFailed
-									? "Failed"
+									? t("hookMessage.failed")
 									: isCancelled
-										? "Aborted"
+										? t("hookMessage.aborted")
 										: isCompleted
-											? "Completed"
-											: "Unknown"}
+											? t("hookMessage.completed")
+											: t("hookMessage.unknown")}
 						</span>
 						{metadata.exitCode !== undefined && metadata.exitCode !== 0 && (
 							<span
@@ -218,7 +218,7 @@ const HookMessage = memo(({ message, CommandOutput }: HookMessageProps) => {
 									color: "var(--vscode-descriptionForeground)",
 									fontSize: "12px",
 								}}>
-								(exit: {metadata.exitCode})
+								({t("hookMessage.exitCode")}: {metadata.exitCode})
 							</span>
 						)}
 					</div>
@@ -247,7 +247,7 @@ const HookMessage = memo(({ message, CommandOutput }: HookMessageProps) => {
 								cursor: "pointer",
 								fontFamily: "inherit",
 							}}>
-							Abort
+							{t("hookMessage.abort")}
 						</button>
 					)}
 				</div>

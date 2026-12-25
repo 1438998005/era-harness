@@ -65,6 +65,7 @@ import { DeepSeekWebClient } from "@services/deepseek-web/DeepSeekWebClient"
 import { featureFlagsService } from "@services/feature-flags"
 import { listFiles } from "@services/glob/list-files"
 import { McpHub } from "@services/mcp/McpHub"
+import { isAdvisorEnabled, normalizeAdvisorMode } from "@shared/advisor"
 import { ApiConfiguration } from "@shared/api"
 import { findLast, findLastIndex } from "@shared/array"
 import { resolveEffectiveSubagentProvider } from "@shared/aux-model"
@@ -2209,6 +2210,12 @@ Speak in ${languageInstructionMap[preferredLanguage] || preferredLanguage}.`
 			preferredLanguageInstructions,
 			globalMemory: formatGlobalMemoryForPrompt(globalMemoryDocument),
 			globalMemoryEnabled: globalMemoryDocument.enabled,
+			// 顾问工具仅在 tool 模式暴露；proactive 模式由运行时定期与交付前主动审阅（不暴露工具）
+			advisorEnabled:
+				isAdvisorEnabled({
+					advisorEnabled: this.stateManager.getGlobalSettingsKey("advisorEnabled"),
+					isSubagentExecution: false,
+				}) && normalizeAdvisorMode(this.stateManager.getGlobalSettingsKey("advisorMode")) === "tool",
 			knowledgeBaseSection,
 			yoloModeToggled: this.stateManager.getGlobalSettingsKey("yoloModeToggled"),
 			// #94：免费 provider 下子代理一律关（只派生、不改用户设置，切回其它模型自动恢复）。
@@ -2762,8 +2769,8 @@ Speak in ${languageInstructionMap[preferredLanguage] || preferredLanguage}.`
 			const autoApprovalSettings = this.stateManager.getGlobalSettingsKey("autoApprovalSettings")
 			if (autoApprovalSettings.enableNotifications) {
 				showSystemNotification({
-					subtitle: "Error",
-					message: "Cline is having trouble. Would you like to continue the task?",
+					subtitle: "执行遇到阻碍",
+					message: "era harness 多次尝试仍未能推进任务，是否继续？",
 				})
 			}
 			const { response, text, images, files } = await this.ask(
@@ -3766,7 +3773,7 @@ Speak in ${languageInstructionMap[preferredLanguage] || preferredLanguage}.`
 				})
 
 				const baseErrorMessage =
-					"Invalid API Response: The provider returned an empty or unparsable response. This is a provider-side issue where the model failed to generate valid output or returned tool calls that Cline cannot process. Retrying the request may help resolve this issue."
+					"API 返回了空内容或无法解析的响应（服务商侧问题：模型未生成有效文本，或返回了 era harness 无法识别的工具调用格式）。重试请求通常可以恢复。"
 				const errorText = reqId ? `${baseErrorMessage} (Request ID: ${reqId})` : baseErrorMessage
 
 				await this.say("error", errorText)

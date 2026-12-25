@@ -78,7 +78,7 @@ const ErrorRow = memo(({ message, errorType, apiRequestFailedMessage, apiReqStre
 						return (
 							<p className="m-0 whitespace-pre-wrap text-error wrap-anywhere">
 								{errorMessage}
-								{requestId && <div>Request ID: {requestId}</div>}
+								{requestId && <div>请求 ID：{requestId}</div>}
 							</p>
 						)
 					}
@@ -96,7 +96,7 @@ const ErrorRow = memo(({ message, errorType, apiRequestFailedMessage, apiReqStre
 								{providerId && <span className="uppercase">[{providerId}] </span>}
 								{showErrorCode && <span className="mr-1">{errorCode}</span>}
 								{errorMessage}
-								{requestId && <div>Request ID: {requestId}</div>}
+								{requestId && <div>请求 ID：{requestId}</div>}
 							</header>
 
 							{/* Windows Powershell Issue */}
@@ -143,7 +143,6 @@ const ErrorRow = memo(({ message, errorType, apiRequestFailedMessage, apiReqStre
 						<div>
 							{t("error.clineignoreError")} <code>{message.text}</code> {t("error.clineignoreBlocked")}{" "}
 							<code>.clineignore</code> {t("error.clineignoreFile")}
-							file.
 						</div>
 					</div>
 				)

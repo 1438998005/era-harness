@@ -142,7 +142,7 @@ const ActModeHighlight: React.FC = () => {
 			<div className="p-1 rounded-md bg-code flex items-center justify-end w-7 border border-input-border">
 				<div className="rounded-full bg-link w-2 h-2" />
 			</div>
-			Act Mode (⌘⇧A)
+			执行模式
 		</span>
 	)
 }

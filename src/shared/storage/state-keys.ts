@@ -229,6 +229,17 @@ const USER_SETTINGS_FIELDS = {
 	// 08 #289（2026-12-07）：AI 审批——默认关（实验性：每次审查多一次模型请求；
 	// 只审查「原本会弹审批」的操作，三类硬闸不交给 AI，语义见 @/shared/aiApproval）。
 	aiApprovalToggled: { default: false as boolean },
+	// 顾问（Advisor，2026-12-25；移植自 MiniMax Code MIT）：默认关（每次咨询多一次模型请求）。
+	// 全局默认顾问模型留空 = 跟随主模型，零配置也能先开开关试；单对话覆盖用 advisorTask* 两键。
+	advisorEnabled: { default: false as boolean },
+	advisorDefaultProvider: { default: "" as string },
+	advisorDefaultModelId: { default: "" as string },
+	advisorMode: { default: "tool" as string },
+	advisorTimeoutSeconds: { default: 300 as number },
+	advisorReviewEverySteps: { default: 10 as number },
+	// 单对话覆盖："__default__" = 跟随全局默认，"inherit" = 与主模型相同，否则为具体 provider
+	advisorTaskProvider: { default: "__default__" as string },
+	advisorTaskModelId: { default: "" as string },
 	// 08 #176（2026-11-02 用户裁定）：自动压缩默认开——默认关时长对话走的是
 	// quarter/half 程序化截断（直接把历史砍掉），而不是摘要式压缩；用户不会自己去开。
 	// 显式关过的存量用户不受影响：state-helpers 只在值为 undefined 时套这里的默认。

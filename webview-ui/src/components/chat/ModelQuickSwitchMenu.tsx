@@ -28,6 +28,7 @@ import { normalizeApiConfiguration } from "@/components/settings/utils/providerU
 import { useApiConfigurationHandlers } from "@/components/settings/utils/useApiConfigurationHandlers"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { AdvisorModelMenuSection } from "./AdvisorModelMenuSection"
 
 interface ModelQuickSwitchMenuProps {
 	mode: Mode
@@ -381,6 +382,8 @@ export const ModelQuickSwitchMenu: React.FC<ModelQuickSwitchMenuProps> = ({ mode
 						)
 					})}
 				</div>
+
+				<AdvisorModelMenuSection />
 
 				<FooterButton onClick={handleOpenSettings} type="button">
 					<Settings2 size={12} />

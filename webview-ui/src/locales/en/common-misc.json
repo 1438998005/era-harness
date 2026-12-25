@@ -1,5 +1,6 @@
 {
 	"common": {
+		"clearSearch": "Clear search",
 		"alert": {
 			"unsavedTitle": "Unsaved Changes",
 			"unsavedDescription": "You have unsaved changes. Are you sure you want to discard them?",
@@ -444,6 +445,8 @@
 	},
 	"historyPreview": {
 		"viewAll": "View All",
-		"favorited": "Favorited"
+		"favorited": "Favorited",
+		"noRecentTasks": "No recent tasks",
+		"recentLabel": "Recent"
 	}
 }

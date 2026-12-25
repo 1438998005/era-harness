@@ -27,7 +27,7 @@ export class NotebookDiffView {
 		// Check if Jupyter extension is available
 		const jupyterExtension = vscode.extensions.getExtension("ms-toolsai.jupyter")
 		if (!jupyterExtension) {
-			vscode.window.showErrorMessage("Jupyter extension is required for notebook diffs.")
+			vscode.window.showErrorMessage("查看 Notebook 差异对比需要安装并启用 Jupyter 扩展（ms-toolsai.jupyter）。")
 			return
 		}
 
@@ -62,7 +62,7 @@ export class NotebookDiffView {
 			"vscode.diff",
 			uri,
 			this.tempModifiedUri,
-			`${fileName}: Original ↔ Cline's Changes (Notebook)`,
+			`${fileName}: 原文件 ↔ era harness 的修改（Notebook）`,
 		)
 
 		// Brief delay to allow VS Code to render the notebook diff view

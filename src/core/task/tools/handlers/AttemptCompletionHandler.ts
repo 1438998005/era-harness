@@ -22,6 +22,7 @@ import type { IPartialBlockHandler, IToolHandler } from "../ToolExecutorCoordina
 import type { TaskConfig } from "../types/TaskConfig"
 import type { StronglyTypedUIHelpers } from "../types/UIHelpers"
 import { getTaskCompletionTelemetry } from "../utils"
+import { maybeRunFinalAdvisorReview } from "../utils/advisor"
 import { ToolResultUtils } from "../utils/ToolResultUtils"
 
 const TASK_PREVIEW_MAX_CHARS = 8000
@@ -96,6 +97,13 @@ export class AttemptCompletionHandler implements IToolHandler, IPartialBlockHand
 		// Reset so the next attempt_completion pair triggers double-check again
 		config.taskState.doubleCheckCompletionPending = false
 
+		// 顾问交付前审阅（proactive 模式）：自上次审阅后有未审阅步骤时咨询一次。
+		// 有建议则返回追问文本（普通 tool result）让主模型重写最终回复；无异议/超时/失败放行。
+		const advisorFollowUp = await maybeRunFinalAdvisorReview(config, result)
+		if (advisorFollowUp) {
+			return advisorFollowUp
+		}
+
 		// Run PreToolUse hook before execution
 		try {
 			const { ToolHookUtils } = await import("../utils/ToolHookUtils")
@@ -111,7 +119,7 @@ export class AttemptCompletionHandler implements IToolHandler, IPartialBlockHand
 		// Show notification if enabled
 		if (config.autoApprovalSettings.enableNotifications) {
 			showSystemNotification({
-				subtitle: "Task Completed",
+				subtitle: "任务已完成",
 				message: result.replace(/\n/g, " "),
 			})
 		}
@@ -200,7 +208,7 @@ export class AttemptCompletionHandler implements IToolHandler, IPartialBlockHand
 			} else {
 				// Manual approval flow - need to ask for approval
 				showNotificationForApproval(
-					`Cline wants to execute a command: ${command}`,
+					`era harness 请求执行命令：${command}`,
 					config.autoApprovalSettings.enableNotifications,
 				)
 

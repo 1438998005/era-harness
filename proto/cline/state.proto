@@ -182,6 +182,14 @@ message Settings {
   optional OpenRouterModelInfo act_mode_minimax_model_info = 232;
   optional string minimax_api_line = 233;
   optional bool ai_approval_toggled = 234;
+  optional bool advisor_enabled = 235;
+  optional string advisor_default_provider = 236;
+  optional string advisor_default_model_id = 237;
+  optional string advisor_mode = 238;
+  optional int32 advisor_timeout_seconds = 239;
+  optional int32 advisor_review_every_steps = 240;
+  optional string advisor_task_provider = 241;
+  optional string advisor_task_model_id = 242;
 }
 
 message State {
@@ -316,6 +324,13 @@ message UpdateSettingsRequest {
   optional bool lazy_teammate_mode_enabled = 43;
   // era harness（08 #289）：AI 审批开关（审批弹窗复选框 → setGlobalState("aiApprovalToggled")）
   optional bool ai_approval_toggled = 44;
+  // era harness：顾问（Advisor）全局设置（updateSettings → setGlobalState；单对话覆盖走 Settings.advisor_task_*）
+  optional bool advisor_enabled = 45;
+  optional string advisor_default_provider = 46;
+  optional string advisor_default_model_id = 47;
+  optional string advisor_mode = 48;
+  optional int32 advisor_timeout_seconds = 49;
+  optional int32 advisor_review_every_steps = 50;
 }
 
 message UpdateTerminalConnectionTimeoutRequest {

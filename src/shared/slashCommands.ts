@@ -8,31 +8,31 @@ export interface SlashCommand {
 export const BASE_SLASH_COMMANDS: SlashCommand[] = [
 	{
 		name: "newtask",
-		description: "Create a new task with context from the current task",
+		description: "携带当前对话上下文开启新任务",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "deep-planning",
-		description: "Create a comprehensive implementation plan before coding",
+		description: "在动手写代码前先制定完整的实施计划",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "smol",
-		description: "Condenses your current context window",
+		description: "压缩当前上下文窗口",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "newrule",
-		description: "Create a new Cline rule based on your conversation",
+		description: "根据当前对话创建一条新的规则（.clinerules）",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "reportbug",
-		description: "Create a Github issue with Cline",
+		description: "向 era harness GitHub 仓库提交问题反馈",
 		section: "default",
 		cliCompatible: true,
 	},
@@ -42,7 +42,7 @@ export const BASE_SLASH_COMMANDS: SlashCommand[] = [
 export const VSCODE_ONLY_COMMANDS: SlashCommand[] = [
 	{
 		name: "explain-changes",
-		description: "Explain code changes between git refs (PRs, commits, branches, etc.)",
+		description: "解释两个 Git 引用之间的代码改动（PR、提交、分支等）",
 		section: "default",
 	},
 ]
@@ -51,49 +51,49 @@ export const VSCODE_ONLY_COMMANDS: SlashCommand[] = [
 export const CLI_ONLY_COMMANDS: SlashCommand[] = [
 	{
 		name: "help",
-		description: "Learn how to use Cline CLI",
+		description: "查看命令行用法说明",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "settings",
-		description: "Change API provider, auto-approve, and feature settings",
+		description: "修改服务商、自动批准与功能设置",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "models",
-		description: "Change the model used for the current mode",
+		description: "切换当前模式使用的模型",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "history",
-		description: "Browse and search task history",
+		description: "浏览并搜索历史任务",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "clear",
-		description: "Clear the current task and start fresh",
+		description: "清空当前任务并重新开始",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "exit",
-		description: "Alternative to Ctrl+C",
+		description: "退出（等同于 Ctrl+C）",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "q",
-		description: "Alternative to Ctrl+C",
+		description: "退出（等同于 Ctrl+C）",
 		section: "default",
 		cliCompatible: true,
 	},
 	{
 		name: "skills",
-		description: "View and manage installed skills",
+		description: "查看并管理已安装的技能",
 		section: "default",
 		cliCompatible: true,
 	},

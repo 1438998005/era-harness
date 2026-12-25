@@ -1,5 +1,6 @@
 import { buildApiHandler } from "@core/api"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
+import { normalizeAdvisorMode, normalizeAdvisorReviewEverySteps, normalizeAdvisorTimeoutSeconds } from "@shared/advisor"
 import { Empty } from "@shared/proto/cline/common"
 import { PlanActMode, McpDisplayMode as ProtoMcpDisplayMode, UpdateSettingsRequest } from "@shared/proto/cline/state"
 import { convertUpdateSettingsApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion"
@@ -145,6 +146,32 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 		// Update AI approval setting（08 #289）：审批弹窗的「AI 审批」复选框写回
 		if (request.aiApprovalToggled !== undefined) {
 			controller.stateManager.setGlobalState("aiApprovalToggled", !!request.aiApprovalToggled)
+		}
+
+		// 顾问（Advisor）：全局设置（单对话覆盖走 updateTaskSettings 的 advisorTask* 字段）
+		if (request.advisorEnabled !== undefined) {
+			controller.stateManager.setGlobalState("advisorEnabled", !!request.advisorEnabled)
+		}
+		if (request.advisorDefaultProvider !== undefined) {
+			controller.stateManager.setGlobalState("advisorDefaultProvider", request.advisorDefaultProvider)
+		}
+		if (request.advisorDefaultModelId !== undefined) {
+			controller.stateManager.setGlobalState("advisorDefaultModelId", request.advisorDefaultModelId)
+		}
+		if (request.advisorMode !== undefined) {
+			controller.stateManager.setGlobalState("advisorMode", normalizeAdvisorMode(request.advisorMode))
+		}
+		if (request.advisorTimeoutSeconds !== undefined) {
+			controller.stateManager.setGlobalState(
+				"advisorTimeoutSeconds",
+				normalizeAdvisorTimeoutSeconds(request.advisorTimeoutSeconds),
+			)
+		}
+		if (request.advisorReviewEverySteps !== undefined) {
+			controller.stateManager.setGlobalState(
+				"advisorReviewEverySteps",
+				normalizeAdvisorReviewEverySteps(request.advisorReviewEverySteps),
+			)
 		}
 
 		// Update cline web tools setting

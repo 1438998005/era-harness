@@ -365,21 +365,21 @@ function getToolDisplayInfo(tool: ClineSayTool) {
 			return {
 				icon,
 				path: filePath,
-				label: "read",
+				label: i18next.t("toolGroup.read"),
 				displayText: lineNote ? `${cleanPathPrefix(filePath)} · ${lineNote}` : undefined,
 			}
 		}
 		case "listFilesTopLevel":
-			return { icon, path: folderPath, label: "listed" }
+			return { icon, path: folderPath, label: i18next.t("toolGroup.listedLabel") }
 		case "listFilesRecursive":
-			return { icon, path: folderPath, label: "listed recursively" }
+			return { icon, path: folderPath, label: i18next.t("toolGroup.listedRecursivelyLabel") }
 		case "listCodeDefinitionNames":
-			return { icon, path: folderPath, label: "definitions" }
+			return { icon, path: folderPath, label: i18next.t("toolGroup.definitionsLabel") }
 		case "searchFiles":
 			return {
 				icon,
 				path: folderPath,
-				label: `search: ${tool.regex}`,
+				label: `${i18next.t("toolGroup.searchLabel")}: ${tool.regex}`,
 				displayText: formatSearchDisplay(tool.regex || "", filePath, tool.filePattern),
 			}
 		default:

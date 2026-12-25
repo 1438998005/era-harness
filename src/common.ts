@@ -46,7 +46,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 		Logger.error("[Cline] CRITICAL: Failed to initialize StateManager:", error)
 		HostProvider.window.showMessage({
 			type: ShowMessageType.ERROR,
-			message: "Failed to initialize storage. Please check logs for details or try restarting the client.",
+			message: "存储初始化失败，请查看日志获取详情，或重启 VS Code 后再试。",
 		})
 	}
 
@@ -92,8 +92,8 @@ async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 			if (lastShownAnnouncementId !== latestAnnouncementId) {
 				// Show notification when there's a new announcement (major/minor updates or fresh installs)
 				const message = previousVersion
-					? `Cline has been updated to v${currentVersion}`
-					: `Welcome to Cline v${currentVersion}`
+					? `era harness 已更新至 v${currentVersion}`
+					: `欢迎使用 era harness v${currentVersion}`
 				HostProvider.window.showMessage({
 					type: ShowMessageType.INFORMATION,
 					message,

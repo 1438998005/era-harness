@@ -177,6 +177,11 @@ const SPECS = [
 	"notice-packaging.spec.ts",
 	// KB 08 #308 / A3：没删定义的改动不再整树建标签索引
 	"a3-label-scan-gate.spec.ts",
+	"erb-indent.spec.ts",
+	"erb-check-extra.spec.ts",
+	// 顾问（Advisor，移植自 MiniMax Code MIT 的协议设计）：纯核心行为 + 结构接线
+	"advisor.spec.ts",
+	"advisor-wiring.spec.ts",
 	// KB 08 #308 / B2：流式预览合并落盘（800ms 窗口 + 边界强制提交）
 	"b2-write-coalescing.spec.ts",
 	// KB 08 #308 / B2：终端无换行长输出按字节阈值吐块

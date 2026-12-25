@@ -87,7 +87,7 @@ export async function validateWorkspacePath(workspacePath: string): Promise<void
 export async function getWorkingDirectory(): Promise<string> {
 	const cwd = await getCwd()
 	if (!cwd) {
-		throw new Error("No workspace detected. Please open Cline in a workspace to use checkpoints.")
+		throw new Error("未检测到工作区。请在已打开文件夹的工作区中使用 era harness 检查点功能。")
 	}
 
 	await validateWorkspacePath(cwd)

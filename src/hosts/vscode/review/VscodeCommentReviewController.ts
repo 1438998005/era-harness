@@ -37,8 +37,8 @@ export class VscodeCommentReviewController extends CommentReviewController imple
 
 		// Configure options for the reply input
 		this.commentController.options = {
-			placeHolder: "Ask a question about this code...",
-			prompt: "Reply to era harness",
+			placeHolder: "针对这段代码向 era harness 提问…",
+			prompt: "回复 era harness",
 		}
 
 		// Configure the commenting range provider (optional - allows commenting on any line)

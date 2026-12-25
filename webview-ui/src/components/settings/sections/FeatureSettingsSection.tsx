@@ -12,6 +12,7 @@ import { UiServiceClient } from "@/services/grpc-client"
 import Section from "../Section"
 import SettingsSlider from "../SettingsSlider"
 import { updateSetting } from "../utils/settingsHandlers"
+import AdvisorSettingsSection from "./AdvisorSettingsSection"
 import { EraBasicOwnerChoice } from "./EraBasicOwnerChoice"
 
 // Reusable checkbox component for feature settings
@@ -516,6 +517,9 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 						</div>
 					</div>
 				</div>
+
+				{/* 顾问（Advisor）：独立组件承载，避免本文件（接近 20KB）继续膨胀 */}
+				<AdvisorSettingsSection />
 
 				{/* eraTW 工具：需要真实 VS Code 命令的操作放这里（不走 proto 设置项） */}
 				<div>

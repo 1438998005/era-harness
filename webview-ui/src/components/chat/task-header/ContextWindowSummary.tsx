@@ -158,12 +158,8 @@ export const ContextWindowSummary: React.FC<TaskContextWindowButtonsProps> = ({
 					title={t("contextWindow.autoCondenseThreshold")}
 					value={<span className="text-muted-foreground">{`${(autoCompactThreshold * 100).toFixed(0)}%`}</span>}>
 					<div className="space-y-1">
-						<p className="text-xs leading-relaxed text-white">
-							Click on the context window bar to set a new threshold.
-						</p>
-						<p className="text-xs leading-relaxed mt-0 mb-0">
-							When the context window usage exceeds this threshold, the task will be automatically condensed.
-						</p>
+						<p className="text-xs leading-relaxed text-foreground">{t("contextWindow.clickToSetThreshold")}</p>
+						<p className="text-xs leading-relaxed mt-0 mb-0">{t("contextWindow.autoCondenseDescription")}</p>
 					</div>
 				</AccordionItem>
 			)}

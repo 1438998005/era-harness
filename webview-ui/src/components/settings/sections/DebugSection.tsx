@@ -17,10 +17,10 @@ const DebugSection = ({ onResetState, renderSectionHeader }: DebugSectionProps) 
 			{renderSectionHeader("debug")}
 			<Section>
 				<Button onClick={() => onResetState()} variant="error">
-					Reset Workspace State
+					{t("settingsSections.resetWorkspaceState")}
 				</Button>
 				<Button onClick={() => onResetState(true)} variant="error">
-					Reset Global State
+					{t("settingsSections.resetGlobalState")}
 				</Button>
 				<p className="text-xs mt-[5px] text-(--vscode-descriptionForeground)">
 					{t("settingsSections.resetStateDescription")}
@@ -34,7 +34,7 @@ const DebugSection = ({ onResetState, renderSectionHeader }: DebugSectionProps) 
 							.finally(() => setShowWelcome(true))
 					}
 					variant="secondary">
-					Reset Onboarding State
+					{t("settingsSections.resetOnboardingState")}
 				</Button>
 			</Section>
 		</div>

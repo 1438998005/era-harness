@@ -602,6 +602,14 @@ export class Controller {
 		const strictPlanModeEnabled = this.stateManager.getGlobalSettingsKey("strictPlanModeEnabled")
 		const yoloModeToggled = this.stateManager.getGlobalSettingsKey("yoloModeToggled")
 		const aiApprovalToggled = this.stateManager.getGlobalSettingsKey("aiApprovalToggled")
+		const advisorEnabled = this.stateManager.getGlobalSettingsKey("advisorEnabled")
+		const advisorDefaultProvider = this.stateManager.getGlobalSettingsKey("advisorDefaultProvider") ?? ""
+		const advisorDefaultModelId = this.stateManager.getGlobalSettingsKey("advisorDefaultModelId") ?? ""
+		const advisorMode = this.stateManager.getGlobalSettingsKey("advisorMode") ?? "tool"
+		const advisorTimeoutSeconds = this.stateManager.getGlobalSettingsKey("advisorTimeoutSeconds") ?? 300
+		const advisorReviewEverySteps = this.stateManager.getGlobalSettingsKey("advisorReviewEverySteps") ?? 10
+		const advisorTaskProvider = this.stateManager.getGlobalSettingsKey("advisorTaskProvider") ?? "__default__"
+		const advisorTaskModelId = this.stateManager.getGlobalSettingsKey("advisorTaskModelId") ?? ""
 		const useAutoCondense = this.stateManager.getGlobalSettingsKey("useAutoCondense")
 		const subagentsEnabled = this.stateManager.getGlobalSettingsKey("subagentsEnabled")
 		const userInfo = this.stateManager.getGlobalStateKey("userInfo")
@@ -685,6 +693,14 @@ export class Controller {
 			strictPlanModeEnabled,
 			yoloModeToggled,
 			aiApprovalToggled: aiApprovalToggled ?? false,
+			advisorEnabled: advisorEnabled ?? false,
+			advisorDefaultProvider,
+			advisorDefaultModelId,
+			advisorMode,
+			advisorTimeoutSeconds,
+			advisorReviewEverySteps,
+			advisorTaskProvider,
+			advisorTaskModelId,
 			useAutoCondense,
 			subagentsEnabled,
 			userInfo,

@@ -72,7 +72,7 @@ export class VscodeDiffViewProvider extends DiffViewProvider {
 						query: Buffer.from(this.originalContent ?? "").toString("base64"),
 					}),
 					uri,
-					`${fileName}: ${fileExists ? "Original ↔ Cline's Changes" : "New File"} (Editable)`,
+					`${fileName}: ${fileExists ? "原文件 ↔ era harness 的修改" : "新文件"}（可编辑）`,
 					{
 						preserveFocus: true,
 					},

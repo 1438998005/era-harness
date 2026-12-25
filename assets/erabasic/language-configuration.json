@@ -1,14 +1,11 @@
 {
 	"comments": {
-		// symbol used for single line comment. Remove this entry if your language does not support line comments
 		"lineComment": ";",
-		// symbols used for start and end a block comment. Remove this entry if your language does not support block comments
 		"blockComment": [
 			"[SKIPSTART]",
 			"[SKIPEND]"
 		]
 	},
-	// symbols used as brackets
 	"brackets": [
 		[
 			"{",
@@ -23,7 +20,6 @@
 			")"
 		]
 	],
-	// symbols that are auto closed when typing
 	"autoClosingPairs": [
 		[
 			"{",
@@ -42,7 +38,6 @@
 			"\""
 		]
 	],
-	// symbols that that can be used to surround a selection
 	"surroundingPairs": [
 		[
 			"{",
@@ -60,5 +55,11 @@
 			"\"",
 			"\""
 		]
-	]
+	],
+	"indentationRules": {
+		"increaseIndentPattern": "^[ \\t]*(?:[Ii][Ff]|[Ff][Oo][Rr]|[Ww][Hh][Ii][Ll][Ee]|[Dd][Oo]|[Rr][Ee][Pp][Ee][Aa][Tt]|[Ss][Ee][Ll][Ee][Cc][Tt][Cc][Aa][Ss][Ee]|[Dd][Aa][Tt][Aa][Ll][Ii][Ss][Tt]|[Nn][Oo][Ss][Kk][Ii][Pp]|[Tt][Rr][Yy][Cc][Aa][Ll][Ll][Ll][Ii][Ss][Tt]|[Tt][Rr][Yy][Gg][Oo][Tt][Oo][Ll][Ii][Ss][Tt]|[Tt][Rr][Yy][Jj][Uu][Mm][Pp][Ll][Ii][Ss][Tt]|[Dd][Aa][Tt][Aa][Ff][Oo][Rr][Mm]|[Pp][Rr][Ii][Nn][Tt][Dd][Aa][Tt][Aa]|[Pp][Rr][Ii][Nn][Tt][Dd][Aa][Tt][Aa][Ll]|[Ss][Tt][Rr][Dd][Aa][Tt][Aa]|[Ss][Tt][Rr][Dd][Aa][Tt][Aa][Ll])(?![A-Za-z0-9_]).*$",
+		"decreaseIndentPattern": "^[ \\t]*(?:[Ee][Nn][Dd][Ii][Ff]|[Ee][Ll][Ss][Ee][Ii][Ff]|[Ee][Ll][Ss][Ee]|[Nn][Ee][Xx][Tt]|[Ww][Ee][Nn][Dd]|[Ll][Oo][Oo][Pp]|[Rr][Ee][Nn][Dd]|[Ee][Nn][Dd][Ss][Ee][Ll][Ee][Cc][Tt]|[Cc][Aa][Ss][Ee][Ee][Ll][Ss][Ee]|[Cc][Aa][Ss][Ee]|[Ee][Nn][Dd][Cc][Aa][Tt][Cc][Hh]|[Cc][Aa][Tt][Cc][Hh]|[Ee][Nn][Dd][Ll][Ii][Ss][Tt]|[Ee][Nn][Dd][Nn][Oo][Ss][Kk][Ii][Pp]|[Ee][Nn][Dd][Dd][Aa][Tt][Aa]|[Ee][Nn][Dd][Dd][Aa][Tt][Aa][Ff][Oo][Rr][Mm]|[Ee][Nn][Dd][Ss][Tt][Rr][Dd][Aa][Tt][Aa])(?![A-Za-z0-9_]).*$",
+		"indentNextLinePattern": "^[ \\t]*[Ss][Ii][Ff](?![A-Za-z0-9_]).*$",
+		"unIndentedLinePattern": "^[ \\t]*@[^ \\t]+.*$"
+	}
 }

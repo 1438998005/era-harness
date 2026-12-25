@@ -259,6 +259,12 @@
 				"category": "era harness"
 			},
 			{
+				"command": "eraHarness.erabasic.formatIndent",
+				"title": "整理 ERB 缩进（只调前导空白，可撤销）",
+				"category": "era harness",
+				"icon": "$(indent)"
+			},
+			{
 				"command": "era-harness.reviewComment.reply",
 				"title": "%cline.command.reply%",
 				"category": "era harness",
@@ -452,6 +458,11 @@
 					"type": "boolean",
 					"default": true,
 					"description": "是否由 era harness 提供 .erb/.erh 的 EraBasic 补全/跳转/符号。关闭后只保留内置方法数据。语法高亮由「EraBasic 语言归属」（eraHarness.erabasic.languageOwner）控制，不在这里。"
+				},
+				"eraHarness.erabasic.indentCommentRow": {
+					"type": "boolean",
+					"default": false,
+					"description": "整理 ERB 缩进时是否连 ; 注释行一起对齐到当前块深度。默认关闭：保持注释与字符画原有缩进不动。"
 				},
 				"eraHarness.ui.hideBuiltinChatOnStartup": {
 					"type": "boolean",
