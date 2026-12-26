@@ -105,7 +105,7 @@ const TaskFeedbackButtons: React.FC<TaskFeedbackButtonsProps> = ({ messageTs, is
 					</VSCodeButton>
 				</ButtonWrapper>
 				{/* <VSCodeButtonLink
-					href="https://github.com/cline/cline/issues/new?template=bug_report.yml"
+					href="https://github.com/1438998005/era-harness/issues/new?template=bug_report.yml"
 					appearance="icon"
 					title="Report a bug"
 					aria-label={t("reportBug.title")}>

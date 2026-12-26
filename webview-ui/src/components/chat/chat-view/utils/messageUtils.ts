@@ -5,7 +5,14 @@
 import { combineApiRequests } from "@shared/combineApiRequests"
 import { combineCommandSequences } from "@shared/combineCommandSequences"
 import type { ClineMessage, ClineSayBrowserAction, ClineSayTool } from "@shared/ExtensionMessage"
-import { FileIcon, FolderOpenDotIcon, FolderOpenIcon, SearchIcon, ShapesIcon, WrenchIcon } from "lucide-react"
+import {
+	EraCodeIcon,
+	EraFolderIcon,
+	EraFolderListIcon,
+	EraReadFileIcon,
+	EraSearchIcon,
+	EraWrenchStarIcon,
+} from "@/assets/TouhouUiIcons"
 
 /**
  * Low-stakes tool types that should be grouped together
@@ -853,17 +860,17 @@ export function groupLowStakesTools(groupedMessages: (ClineMessage | ClineMessag
 export function getIconByToolName(toolName: string) {
 	switch (toolName) {
 		case "readFile":
-			return FileIcon
+			return EraReadFileIcon
 		case "listFilesTopLevel":
-			return FolderOpenIcon
+			return EraFolderIcon
 		case "listFilesRecursive":
-			return FolderOpenDotIcon
+			return EraFolderListIcon
 		case "searchFiles":
-			return SearchIcon
+			return EraSearchIcon
 		case "listCodeDefinitionNames":
-			return ShapesIcon
+			return EraCodeIcon
 		default:
-			return WrenchIcon
+			return EraWrenchStarIcon
 	}
 }
 

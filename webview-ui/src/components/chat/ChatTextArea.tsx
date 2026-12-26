@@ -5,12 +5,12 @@ import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/cline/state
 import { type SlashCommand } from "@shared/slashCommands"
 import { Mode } from "@shared/storage/types"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
-import { AtSignIcon, PlusIcon } from "lucide-react"
 import type React from "react"
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import DynamicTextArea from "react-textarea-autosize"
 import styled from "styled-components"
+import { EraContextIcon, EraPlusOfudaIcon, EraSendIcon, EraSparkleIcon } from "@/assets/TouhouUiIcons"
 import ContextMenu from "@/components/chat/ContextMenu"
 import { CHAT_CONSTANTS } from "@/components/chat/chat-view/constants"
 import { useEnhancePrompt } from "@/components/chat/chat-view/hooks/useEnhancePrompt"
@@ -1536,11 +1536,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										aria-disabled={enhance.disabled}
 										aria-label={enhance.label}
 										className={cn(
-											"input-icon-button",
+											"input-icon-button flex items-center justify-center w-[18px] h-[18px]",
 											{ disabled: enhance.disabled },
-											enhance.isEnhancing
-												? "codicon codicon-loading codicon-modifier-spin text-sm"
-												: "codicon codicon-sparkle text-sm",
+											enhance.isEnhancing && "codicon codicon-loading codicon-modifier-spin text-sm",
 										)}
 										data-testid="enhance-prompt-button"
 										onClick={() => {
@@ -1555,12 +1553,17 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 											}
 										}}
 										role="button"
-										tabIndex={enhance.disabled ? -1 : 0}
-									/>
+										tabIndex={enhance.disabled ? -1 : 0}>
+										{!enhance.isEnhancing && <EraSparkleIcon className="w-[15px] h-[15px] block" />}
+									</div>
 								</TooltipTrigger>
 							</Tooltip>
 							<div
-								className={cn("input-icon-button", { disabled: sendingDisabled }, "codicon codicon-send text-sm")}
+								aria-disabled={sendingDisabled}
+								aria-label={t("chat.sendMessage")}
+								className={cn("input-icon-button flex items-center justify-center w-[18px] h-[18px]", {
+									disabled: sendingDisabled,
+								})}
 								data-testid="send-button"
 								onClick={() => {
 									if (!sendingDisabled) {
@@ -1568,7 +1571,17 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										onSend()
 									}
 								}}
-							/>
+								onKeyDown={(event) => {
+									if (!sendingDisabled && (event.key === "Enter" || event.key === " ")) {
+										event.preventDefault()
+										setIsTextAreaFocused(false)
+										onSend()
+									}
+								}}
+								role="button"
+								tabIndex={sendingDisabled ? -1 : 0}>
+								<EraSendIcon className="w-[15px] h-[15px] block" />
+							</div>
 						</div>
 					</div>
 				</div>
@@ -1587,7 +1600,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										data-testid="context-button"
 										onClick={handleContextButtonClick}>
 										<ButtonContainer>
-											<AtSignIcon size={12} />
+											<EraContextIcon className="w-[15px] h-[15px]" />
 										</ButtonContainer>
 									</VSCodeButton>
 								</TooltipTrigger>
@@ -1608,7 +1621,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 											}
 										}}>
 										<ButtonContainer>
-											<PlusIcon size={13} />
+											<EraPlusOfudaIcon className="w-[15px] h-[15px]" />
 										</ButtonContainer>
 									</VSCodeButton>
 								</TooltipTrigger>
@@ -1661,7 +1674,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										aria-checked={mode === m.toLowerCase()}
 										className={cn(
 											"pt-0.5 pb-px px-2 z-10 text-xs w-1/2 text-center bg-transparent",
-											mode === m.toLowerCase() ? "text-white" : "text-input-foreground",
+											mode === m.toLowerCase()
+												? "text-[var(--era-slider-fg,#fff)]"
+												: "text-input-foreground",
 										)}
 										onMouseLeave={() => setShownTooltipMode(null)}
 										onMouseOver={() => setShownTooltipMode(m.toLowerCase() === "plan" ? "plan" : "act")}

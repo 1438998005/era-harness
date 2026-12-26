@@ -292,7 +292,7 @@ const HistoryView = ({ onDone }: HistoryViewProps) => {
 	)
 
 	return (
-		<div className="fixed overflow-hidden inset-0 flex flex-col w-full">
+		<div className="fixed overflow-hidden inset-x-0 bottom-0 top-[34px] flex flex-col w-full">
 			{/* HEADER */}
 			<ViewHeader environment={environment} onDone={onDone} title={t("navbar.history")} />
 

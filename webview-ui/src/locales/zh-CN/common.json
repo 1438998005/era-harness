@@ -14,7 +14,13 @@
 	"homeHeader": {
 		"lazyTeammateHeading": "好吧，我来帮忙",
 		"defaultHeading": "今天动哪一段？",
-		"takeATour": "快速导览"
+		"takeATour": "快速导览",
+		"subtitle": "东方Project 博丽灵梦主题 · eraTW 脚本工坊",
+		"banners": "公告",
+		"changelog": "更新日志",
+		"subtitleReimu": "东方Project 博丽灵梦主题 · eraTW 脚本工坊",
+		"subtitleMarisa": "东方Project 雾雨魔理沙主题 · eraTW 脚本工坊",
+		"subtitleVscode": "东方Project 主题工具台 · eraTW 脚本工坊"
 	},
 	"suggestedTasks": {
 		"title": "快速",
@@ -32,6 +38,7 @@
 		"typeTask": "在此输入你的任务...",
 		"contextHint": "输入 @ 添加上下文，输入 / 使用斜杠命令和工作流，按住 Shift 拖入文件/图片",
 		"addContext": "添加上下文",
+		"sendMessage": "发送消息",
 		"addFilesImages": "添加文件和图片",
 		"openApiSettings": "打开 API 设置",
 		"quickSwitchTitle": "切换模型来源",
@@ -503,5 +510,15 @@
 		"dify": {
 			"workflowDescription": "Dify 工作流 - 模型选择已在您的 Dify 应用中配置"
 		}
+	},
+	"skinPreset": {
+		"title": "东方主题外观",
+		"reimu-night": "博丽·朱夜",
+		"reimu-day": "博丽·本殿白",
+		"marisa-night": "魔理沙·星夜",
+		"vscode": "跟随编辑器",
+		"charReimu": "博丽灵梦",
+		"charMarisa": "雾雨魔理沙",
+		"charVscode": "编辑器主题"
 	}
 }

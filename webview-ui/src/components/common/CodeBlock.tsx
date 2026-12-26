@@ -71,7 +71,8 @@ const StyledMarkdown = styled.div<{ forceWrap: boolean }>`
 
 	code:not(pre > code) {
 		font-family: var(--vscode-editor-font-family);
-		color: #f78383;
+		color: var(--color-preformat, var(--vscode-textPreformat-foreground));
+		background-color: var(--color-code-block-background, transparent);
 	}
 
 	background-color: ${CODE_BLOCK_BG_COLOR};
@@ -99,21 +100,61 @@ const StyledMarkdown = styled.div<{ forceWrap: boolean }>`
 	}
 `
 
-const StyledPre = styled.pre<{ theme: any }>`
+const StyledPre = styled.pre`
 	& .hljs {
 		color: var(--vscode-editor-foreground, #fff);
 	}
 
-	${(props) =>
-		Object.keys(props.theme)
-			.map((key, _index) => {
-				return `
-      & ${key} {
-        color: ${props.theme[key]};
-      }
-    `
-			})
-			.join("")}
+	& .hljs-keyword,
+	& .hljs-literal,
+	& .hljs-selector-tag {
+		color: var(--era-hl-keyword);
+	}
+
+	& .hljs-string,
+	& .hljs-regexp,
+	& .hljs-meta .hljs-string {
+		color: var(--era-hl-string);
+	}
+
+	& .hljs-comment,
+	& .hljs-quote {
+		color: var(--era-hl-comment);
+	}
+
+	& .hljs-number {
+		color: var(--era-hl-number);
+	}
+
+	& .hljs-title,
+	& .hljs-title.function_,
+	& .hljs-section {
+		color: var(--era-hl-function);
+	}
+
+	& .hljs-type,
+	& .hljs-class,
+	& .hljs-built_in {
+		color: var(--era-hl-type);
+	}
+
+	& .hljs-tag,
+	& .hljs-name {
+		color: var(--era-hl-tag);
+	}
+
+	& .hljs-attr,
+	& .hljs-attribute,
+	& .hljs-variable,
+	& .hljs-template-variable {
+		color: var(--era-hl-attr);
+	}
+
+	& .hljs-meta,
+	& .hljs-selector-class,
+	& .hljs-selector-id {
+		color: var(--era-hl-attr);
+	}
 `
 
 const CodeBlock = memo(({ source, forceWrap = false }: CodeBlockProps) => {

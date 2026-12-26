@@ -7,9 +7,9 @@ interface IdentityBarProps {
 }
 
 const MODE_DOT_COLOR: Record<string, string> = {
-	self: "#4aa3ff",
-	persona: "#a78bfa",
-	unrestricted: "#f5a524",
+	self: "var(--era-accent)",
+	persona: "var(--era-plan-accent)",
+	unrestricted: "var(--vscode-editorWarning-foreground)",
 }
 
 /**
@@ -43,7 +43,6 @@ export function IdentityBar({ modeDef, onOpen }: IdentityBarProps) {
 						height: 6,
 						borderRadius: "50%",
 						background: dotColor,
-						boxShadow: `0 0 6px ${dotColor}80`,
 						flexShrink: 0,
 					}}
 				/>

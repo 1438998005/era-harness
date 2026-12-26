@@ -20,27 +20,34 @@ import {
 	ChevronRightIcon,
 	CircleSlashIcon,
 	CircleXIcon,
-	FileCode2Icon,
-	FilePlus2Icon,
 	FoldVerticalIcon,
 	ImageUpIcon,
 	LightbulbIcon,
-	Link2Icon,
 	LoaderCircleIcon,
-	PencilIcon,
-	PlayIcon,
 	RefreshCwIcon,
-	SearchIcon,
 	SettingsIcon,
-	SparklesIcon,
 	SquareArrowOutUpRightIcon,
-	SquareMinusIcon,
-	TerminalIcon,
 	TriangleAlertIcon,
 } from "lucide-react"
-import { MouseEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type ComponentType, MouseEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useSize } from "react-use"
+import { EraAdvisorIcon } from "@/assets/EraIcons"
+import {
+	EraCodeIcon,
+	EraDeleteIcon,
+	EraEditBrushIcon,
+	EraExternalIcon,
+	EraFolderIcon,
+	EraLinkIcon,
+	EraNewFileIcon,
+	EraReadFileIcon,
+	EraRunIcon,
+	EraSearchIcon,
+	EraSkillIcon,
+	EraTerminalIcon,
+	EraWrenchStarIcon,
+} from "@/assets/TouhouUiIcons"
 import { OptionsButtons } from "@/components/chat/OptionsButtons"
 import { CheckmarkControl } from "@/components/common/CheckmarkControl"
 import { WithCopyButton } from "@/components/common/CopyButton"
@@ -71,7 +78,7 @@ import SubagentStatusRow from "./SubagentStatusRow"
 import { ThinkingRow } from "./ThinkingRow"
 import UserMessage from "./UserMessage"
 
-const HEADER_CLASSNAMES = "flex items-center gap-2.5 mb-3"
+const HEADER_CLASSNAMES = "era-tool-header"
 
 interface ChatRowProps {
 	message: ClineMessage
@@ -342,7 +349,7 @@ export const ChatRowContent = memo(
 					]
 				case "command":
 					return [
-						<TerminalIcon className="text-foreground size-2" />,
+						<EraTerminalIcon className="size-3.5" />,
 						<span className="font-bold text-foreground">{t("chatRow.wantsToExecute")}</span>,
 					]
 				case "use_mcp_server":
@@ -433,17 +440,27 @@ export const ChatRowContent = memo(
 				yellow: "var(--vscode-editorWarning-foreground)",
 				green: "var(--vscode-charts-green)",
 			}
-			const toolIcon = (name: string, color?: string, rotation?: number, title?: string) => (
-				<span
-					className={`codicon codicon-${name} ph-no-capture`}
-					style={{
-						color: color ? colorMap[color as keyof typeof colorMap] || color : "var(--vscode-foreground)",
-						marginBottom: "-1.5px",
-						transform: rotation ? `rotate(${rotation}deg)` : undefined,
-					}}
-					title={title}
-				/>
-			)
+			const TOUHOU_CODICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
+				"folder-opened": EraFolderIcon,
+				"file-code": EraCodeIcon,
+				search: EraSearchIcon,
+				"sign-out": EraExternalIcon,
+			}
+			const toolIcon = (name: string, color?: string, rotation?: number, title?: string) => {
+				const IconComp = TOUHOU_CODICON_MAP[name] ?? EraWrenchStarIcon
+				return (
+					<span
+						className="ph-no-capture inline-flex items-center"
+						style={{
+							color: color ? colorMap[color as keyof typeof colorMap] || color : undefined,
+							marginBottom: "-1.5px",
+							transform: rotation ? `rotate(${rotation}deg)` : undefined,
+						}}
+						title={title}>
+						<IconComp className="size-3.5" />
+					</span>
+				)
+			}
 
 			switch (tool.tool) {
 				case "editedExistingFile":
@@ -452,8 +469,8 @@ export const ChatRowContent = memo(
 					const editToolTitle = isApplyingPatch ? t("chatRow.creatingPatches") : t("chatRow.wantsToEdit")
 					return (
 						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<PencilIcon className="size-2" />
+							<div className={cn(HEADER_CLASSNAMES, "era-tool-header--write")}>
+								<EraEditBrushIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.outsideWorkspace"))}
 								<span style={{ fontWeight: "bold" }}>{editToolTitle}</span>
@@ -479,8 +496,8 @@ export const ChatRowContent = memo(
 				case "fileDeleted":
 					return (
 						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<SquareMinusIcon className="size-2" />
+							<div className={cn(HEADER_CLASSNAMES, "era-tool-header--write")}>
+								<EraDeleteIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.outsideWorkspace"))}
 								<span style={{ fontWeight: "bold" }}>{t("chatRow.wantsToDelete")}</span>
@@ -497,8 +514,8 @@ export const ChatRowContent = memo(
 				case "newFileCreated":
 					return (
 						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<FilePlus2Icon className="size-2" />
+							<div className={cn(HEADER_CLASSNAMES, "era-tool-header--write")}>
+								<EraNewFileIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.outsideWorkspace"))}
 								<span className="font-bold">{t("chatRow.wantsToCreate")}</span>
@@ -521,12 +538,12 @@ export const ChatRowContent = memo(
 					return (
 						<div>
 							<div className={HEADER_CLASSNAMES}>
-								{isImage ? <ImageUpIcon className="size-2" /> : <FileCode2Icon className="size-2" />}
+								{isImage ? <ImageUpIcon className="size-2" /> : <EraReadFileIcon className="size-3.5" />}
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.outsideWorkspace"))}
 								<span className="font-bold">{t("chatRow.wantsToRead")}</span>
 							</div>
-							<div className="bg-code rounded-sm overflow-hidden border border-editor-group-border">
+							<div className="bg-code rounded-sm overflow-hidden border border-editor-group-border era-card">
 								<div
 									className={cn("text-description flex items-center cursor-pointer select-none py-2 px-2.5", {
 										"cursor-default select-text": isImage,
@@ -680,7 +697,7 @@ export const ChatRowContent = memo(
 					return (
 						<div>
 							<div className={HEADER_CLASSNAMES}>
-								<Link2Icon className="size-2" />
+								<EraLinkIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.urlExternal"))}
 								<span className="font-bold">
@@ -707,7 +724,7 @@ export const ChatRowContent = memo(
 					return (
 						<div>
 							<div className={HEADER_CLASSNAMES}>
-								<SearchIcon className="size-2 rotate-90" />
+								<EraSearchIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.searchExternal"))}
 								<span className="font-bold">
@@ -725,7 +742,7 @@ export const ChatRowContent = memo(
 					return (
 						<div>
 							<div className={HEADER_CLASSNAMES}>
-								<LightbulbIcon className="size-2" />
+								<EraSkillIcon className="size-3.5" />
 								<span className="font-bold">{t("chatRow.loadedSkill")}</span>
 							</div>
 							<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
@@ -758,13 +775,17 @@ export const ChatRowContent = memo(
 									: "chatRow.ranGame"
 					return (
 						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<PlayIcon className="size-2" />
+							<div className={cn(HEADER_CLASSNAMES, isAsk ? "era-tool-header--pending" : "era-tool-header--exec")}>
+								<EraRunIcon className="size-3.5" />
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("chatRow.outsideWorkspace"))}
 								<span className="font-bold">{t(verbKey)}</span>
 							</div>
-							<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
+							<div
+								className={cn(
+									"bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5 era-card",
+									isAsk && "era-card--pending",
+								)}>
 								<span className="ph-no-capture font-medium break-all">{tool.command ?? tool.path}</span>
 								{tool.cwd && <div className="opacity-70 text-xs mt-1 break-all">{tool.cwd}</div>}
 								{tool.note && <div className="opacity-70 text-xs mt-1">{tool.note}</div>}
@@ -790,8 +811,8 @@ export const ChatRowContent = memo(
 									: "chatRow.advisorAdvice"
 					return (
 						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<SparklesIcon className="size-2" />
+							<div className={cn(HEADER_CLASSNAMES, "era-tool-header--advisor")}>
+								<EraAdvisorIcon className="size-2" />
 								<span className="font-bold">{t("chatRow.advisorReview")}</span>
 								{tool.modelLabel && <span className="text-xs opacity-60">{tool.modelLabel}</span>}
 								<span className="text-xs opacity-60" title={t("chatRow.advisorTooltip")}>
@@ -799,7 +820,7 @@ export const ChatRowContent = memo(
 								</span>
 							</div>
 							{tool.content && (
-								<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
+								<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5 era-card era-card--advisor">
 									<MarkdownRow markdown={tool.content} />
 								</div>
 							)}
@@ -1378,7 +1399,7 @@ export const ChatRowContent = memo(
 						return (
 							<div>
 								<div className={HEADER_CLASSNAMES}>
-									<FilePlus2Icon className="size-2" />
+									<EraNewFileIcon className="size-3.5" />
 									<span className="text-foreground font-bold">{t("chatRow.wantsToStartNewTask")}</span>
 								</div>
 								<NewTaskPreview context={message.text || ""} />
@@ -1388,7 +1409,7 @@ export const ChatRowContent = memo(
 						return (
 							<div>
 								<div className={HEADER_CLASSNAMES}>
-									<FilePlus2Icon className="size-2" />
+									<EraNewFileIcon className="size-3.5" />
 									<span className="text-foreground font-bold">{t("chatRow.wantsToCondense")}</span>
 								</div>
 								<NewTaskPreview context={message.text || ""} />
@@ -1398,7 +1419,7 @@ export const ChatRowContent = memo(
 						return (
 							<div>
 								<div className={HEADER_CLASSNAMES}>
-									<FilePlus2Icon className="size-2" />
+									<EraNewFileIcon className="size-3.5" />
 									<span className="text-foreground font-bold">{t("chatRow.wantsToCreateIssue")}</span>
 								</div>
 								<ReportBugPreview data={message.text || ""} />

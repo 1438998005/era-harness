@@ -37,7 +37,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 		useExtensionState()
 
 	// Track if we've shown the "What's New" modal this session
-	const [hasShownWhatsNewModal, setHasShownWhatsNewModal] = useState(false)
+	const [showBanners, setShowBanners] = useState(false)
 	const [showWhatsNewModal, setShowWhatsNewModal] = useState(false)
 
 	// Quick launch worktree modal
@@ -63,13 +63,12 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 		useExtensionState()
 	const { handleFieldsChange } = useApiConfigurationHandlers()
 
-	// Open modal once we have welcome banners
+	// 只在后端显式下发更新公告（showAnnouncement=true）时弹窗；不再因静态 banner 自动弹出，常规内容走「更新日志」按钮手动打开
 	useEffect(() => {
-		if (showAnnouncement && !hasShownWhatsNewModal && welcomeBanners && welcomeBanners.length > 0) {
+		if (showAnnouncement && welcomeBanners && welcomeBanners.length > 0) {
 			setShowWhatsNewModal(true)
-			setHasShownWhatsNewModal(true)
 		}
-	}, [welcomeBanners, showAnnouncement, hasShownWhatsNewModal])
+	}, [welcomeBanners, showAnnouncement])
 
 	const handleCloseWhatsNewModal = useCallback(() => {
 		setShowWhatsNewModal(false)
@@ -234,10 +233,31 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 			/>
 			<div className="overflow-y-auto flex flex-col pb-2.5">
 				<HomeHeader shouldShowQuickWins={shouldShowQuickWins} />
+				{!showWhatsNewModal && (activeBanners.length > 0 || (welcomeBanners && welcomeBanners.length > 0)) && (
+					<div className="flex items-center justify-center gap-2 mb-2 px-4">
+						{activeBanners.length > 0 && (
+							<button
+								aria-expanded={showBanners}
+								className="text-xs text-description hover:text-foreground bg-transparent border border-border-panel rounded-md px-2 py-1 cursor-pointer"
+								onClick={() => setShowBanners((prev) => !prev)}
+								type="button">
+								{t("homeHeader.banners")} {showBanners ? "▴" : "▾"}
+							</button>
+						)}
+						{welcomeBanners && welcomeBanners.length > 0 && (
+							<button
+								className="text-xs text-description hover:text-foreground bg-transparent border border-border-panel rounded-md px-2 py-1 cursor-pointer"
+								onClick={() => setShowWhatsNewModal(true)}
+								type="button">
+								{t("homeHeader.changelog")}
+							</button>
+						)}
+					</div>
+				)}
 				<BeginnerQuickStart />
 				{!showWhatsNewModal && (
 					<>
-						<BannerCarousel banners={activeBanners} />
+						{showBanners && <BannerCarousel banners={activeBanners} />}
 						{!shouldShowQuickWins && taskHistory.length > 0 && <HistoryPreview showHistoryView={showHistoryView} />}
 						{/* Quick launch worktree button */}
 						{isGitRepo && worktreesEnabled?.featureFlag && worktreesEnabled?.user && (

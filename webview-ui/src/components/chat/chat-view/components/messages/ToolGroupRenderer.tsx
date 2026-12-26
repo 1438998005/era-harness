@@ -2,6 +2,7 @@ import { ClineMessage, ClineSayTool } from "@shared/ExtensionMessage"
 import { StringRequest } from "@shared/proto/cline/common"
 import i18next from "i18next"
 import { memo, useCallback, useMemo, useState } from "react"
+import { EraOfudaIcon } from "@/assets/EraIcons"
 import { TypewriterText } from "@/components/chat/TypewriterText"
 import { cleanPathPrefix } from "@/components/common/CodeAccordian"
 import { Button } from "@/components/ui/button"
@@ -195,7 +196,7 @@ export const ToolGroupRenderer = memo(({ messages, allMessages, isLastGroup }: T
 			</div>
 
 			{/* Content - unified list of completed + active tools */}
-			<div className="min-w-0">
+			<div className="min-w-0 ml-0.5 border-l-2 border-(--vscode-editorGroup-border) pl-2">
 				{allTools.map(({ tool, parsedTool, isActive, activityText, repeatCount }) => {
 					const info = getToolDisplayInfo(parsedTool)
 					if (!info) {
@@ -363,7 +364,7 @@ function getToolDisplayInfo(tool: ClineSayTool) {
 			const lineNote =
 				tool.readLineStart != null && tool.readLineEnd != null ? `${tool.readLineStart}-${tool.readLineEnd}` : null
 			return {
-				icon,
+				icon: /\.(erb|erh)$/i.test(filePath) ? EraOfudaIcon : icon,
 				path: filePath,
 				label: i18next.t("toolGroup.read"),
 				displayText: lineNote ? `${cleanPathPrefix(filePath)} · ${lineNote}` : undefined,

@@ -1,6 +1,9 @@
 /* Editor theme mapping */
 @theme {
 	--color-cline: #9663f1;
+	--color-era-accent: var(--era-accent);
+	--color-era-accent-soft: var(--era-accent-soft);
+	--color-era-plan: var(--era-plan-accent);
 	--color-background: var(--vscode-sideBar-background);
 	--color-border: var(--vscode-focusBorder);
 	--color-border-panel: var(--vscode-panel-border);
@@ -48,7 +51,7 @@
 	--color-menu-foreground: var(--vscode-menu-foreground);
 	--color-menu-border: var(--vscode-menu-border);
 	--color-menu-shadow: var(--vscode-menu-shadow);
-	--color-preformat: var(--vscode-textPreformat-foreground, #f78383);
+	--color-preformat: var(--vscode-textPreformat-foreground, #b4233e);
 	--color-link: var(--vscode-textLink-foreground);
 	--color-link-hover: var(--vscode-textLink-activeForeground);
 	--color-list-hover: var(--vscode-list-hoverBackground);
@@ -193,6 +196,18 @@
 }
 
 :root {
+	--era-accent: #c43c46;
+	--era-accent-soft: color-mix(in srgb, var(--era-accent) 12%, transparent);
+	--era-plan-accent: #7b5cc9;
+	--era-sakura-accent: #d96b94;
+	--era-hl-keyword: #b4233e;
+	--era-hl-string: #0b6b46;
+	--era-hl-comment: #6e655b;
+	--era-hl-number: #8a5300;
+	--era-hl-function: #5b3ec9;
+	--era-hl-type: #8a4b08;
+	--era-hl-tag: #a62b3a;
+	--era-hl-attr: #6a4bc4;
 	--radius: 0.625rem;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
@@ -326,12 +341,12 @@
 		li,
 		ol,
 		ul {
-			@apply leading-tight;
+			line-height: 1.5;
 		}
 		hr,
 		ul,
 		ol {
-			@apply my-3 ml-5;
+			@apply my-2 ml-5;
 		}
 		li > ul,
 		li > ol {
@@ -364,4 +379,51 @@
 			@apply inline-block w-0.5 h-[1em] ml-0.5 bg-foreground align-text-bottom animate-cursor-blink;
 		}
 	}
+}
+
+/* ── era harness 工具行与卡片视觉（皮肤变量见 eraSkin.css；--color-cline 原样保留） ── */
+/* 工具行统一头部：色条在 ::before，图标尺寸在此归一为 14px（覆盖全局 --size-2 的非线性映射） */
+.era-tool-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+.era-tool-header::before {
+	content: "";
+	width: 2px;
+	height: 12px;
+	border-radius: 1px;
+	background-color: var(--vscode-descriptionForeground);
+	opacity: 0.5;
+	flex-shrink: 0;
+}
+.era-tool-header svg {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+}
+.era-tool-header .codicon {
+	font-size: 14px;
+}
+.era-tool-header--write::before,
+.era-tool-header--pending::before {
+	background-color: var(--era-accent);
+	opacity: 1;
+}
+.era-tool-header--exec::before,
+.era-tool-header--advisor::before {
+	background-color: var(--era-plan-accent);
+	opacity: 0.95;
+}
+.era-card {
+	border-radius: 6px;
+	border-left-width: 3px;
+	border-left-color: color-mix(in srgb, var(--vscode-descriptionForeground) 35%, transparent);
+}
+.era-card--pending {
+	border-left-color: var(--era-accent);
+}
+.era-card--advisor {
+	border-left-color: var(--era-plan-accent);
 }

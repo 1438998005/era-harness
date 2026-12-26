@@ -1,9 +1,10 @@
 import type { ClineApiReqInfo, ClineMessage, ClineSayTool } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
-import { BotIcon, type LucideIcon } from "lucide-react"
 import type React from "react"
+import type { ComponentType } from "react"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
+import { EraWrenchStarIcon } from "../../assets/TouhouUiIcons"
 import { cleanPathPrefix } from "../common/CodeAccordian"
 import { getIconByToolName } from "./chat-view"
 import { isApiReqAbsorbable, isLowStakesTool } from "./chat-view/utils/messageUtils"
@@ -63,8 +64,8 @@ const collectToolsInRange = (
 	endIdx: number,
 	t: any,
 	stopCondition?: (msg: ClineMessage) => boolean,
-): { icon: LucideIcon; text: string }[] => {
-	const activities: { icon: LucideIcon; text: string }[] = []
+): { icon: ComponentType<{ className?: string }>; text: string }[] => {
+	const activities: { icon: ComponentType<{ className?: string }>; text: string }[] = []
 
 	for (let i = startIdx; i < endIdx; i++) {
 		const msg = messages[i]
@@ -276,7 +277,7 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 			{/* 本轮模型：无论免费/付费都显示；免费 provider 显示动态路由最终命中的具体候选 */}
 			{modelId && (
 				<div className="ml-1 flex items-center gap-1.5 text-description text-[11px] leading-none mb-0.5">
-					<BotIcon className="size-2.5 shrink-0" />
+					<EraWrenchStarIcon className="size-2.5 shrink-0" />
 					<span className="truncate" title={modelId}>
 						{t("requestStart.model")}: {modelId}
 					</span>

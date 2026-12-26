@@ -14,7 +14,13 @@
 	"homeHeader": {
 		"lazyTeammateHeading": "I guess I'm here to help",
 		"defaultHeading": "What are we changing today?",
-		"takeATour": "Take a Tour"
+		"takeATour": "Take a Tour",
+		"subtitle": "Touhou Project · Hakurei Reimu theme · eraTW workshop",
+		"banners": "Announcements",
+		"changelog": "What's new",
+		"subtitleReimu": "Touhou Project · Reimu Hakurei theme · eraTW workshop",
+		"subtitleMarisa": "Touhou Project · Marisa Kirisame theme · eraTW workshop",
+		"subtitleVscode": "Touhou Project themed · eraTW workshop"
 	},
 	"suggestedTasks": {
 		"title": "Quick ",
@@ -32,6 +38,7 @@
 		"typeTask": "Type your task here...",
 		"contextHint": "Type @ for context, / for slash commands & workflows, hold shift to drag in files/images",
 		"addContext": "Add Context",
+		"sendMessage": "Send message",
 		"addFilesImages": "Add Files & Images",
 		"openApiSettings": "Open API Settings",
 		"quickSwitchTitle": "Switch model source",
@@ -503,5 +510,15 @@
 		"dify": {
 			"workflowDescription": "Dify workflow - model selection is configured in your Dify application"
 		}
+	},
+	"skinPreset": {
+		"title": "Touhou appearance",
+		"reimu-night": "Hakurei Night",
+		"reimu-day": "Hakurei Shrine White",
+		"marisa-night": "Kirisame Starlight",
+		"vscode": "Editor theme",
+		"charReimu": "Reimu Hakurei",
+		"charMarisa": "Marisa Kirisame",
+		"charVscode": "Editor theme"
 	}
 }

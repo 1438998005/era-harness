@@ -2,7 +2,7 @@
 	"name": "era-harness",
 	"displayName": "era harness",
 	"description": "eraTW / Emuera 脚本工程的 AI 开发助手：CP932/UTF-8 安全读写、引擎日志诊断、404 条指令与语法手册（含 Emuera 规格页，可在线同步、可发现新页）、真实启动引擎验证加载。改动先出 diff，审批后才落盘；无账号、无遥测，仅本地安装。",
-	"version": "3.109.0",
+	"version": "3.110.0",
 	"icon": "assets/icons/icon.png",
 	"workspaces": [
 		"."
@@ -89,22 +89,22 @@
 			{
 				"command": "era-harness.plusButtonClicked",
 				"title": "%cline.command.newTask%",
-				"icon": "$(add)"
+				"icon": "assets/icons/nav/new-task.svg"
 			},
 			{
 				"command": "era-harness.mcpButtonClicked",
 				"title": "%cline.command.mcpServers%",
-				"icon": "$(server)"
+				"icon": "assets/icons/nav/mcp.svg"
 			},
 			{
 				"command": "era-harness.historyButtonClicked",
 				"title": "%cline.command.history%",
-				"icon": "$(history)"
+				"icon": "assets/icons/nav/history.svg"
 			},
 			{
 				"command": "era-harness.settingsButtonClicked",
 				"title": "%cline.command.settings%",
-				"icon": "$(settings-gear)"
+				"icon": "assets/icons/nav/settings.svg"
 			},
 			{
 				"command": "era-harness.dev.createTestTasks",
@@ -192,7 +192,7 @@
 				"command": "era-harness.updateGame",
 				"title": "%cline.command.updateGame%",
 				"category": "era harness",
-				"icon": "$(cloud-download)"
+				"icon": "assets/icons/nav/update-game.svg"
 			},
 			{
 				"command": "era-harness.returnToUpdate",
@@ -222,13 +222,13 @@
 				"command": "era-harness.runGame",
 				"title": "era harness: 启动游戏",
 				"category": "era harness",
-				"icon": "$(play)"
+				"icon": "assets/icons/nav/run-game.svg"
 			},
 			{
 				"command": "era-harness.runGameDebug",
 				"title": "era harness: 以调试模式启动游戏",
 				"category": "era harness",
-				"icon": "$(debug-alt)"
+				"icon": "assets/icons/nav/run-game-debug.svg"
 			},
 			{
 				"command": "era-harness.stopGame",

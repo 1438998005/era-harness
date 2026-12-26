@@ -18,9 +18,9 @@ const ViewHeader = ({ title, onDone, showEnvironmentSuffix, environment }: ViewH
 	const titleColor = getEnvironmentColor(environment)
 
 	return (
-		<div className="flex justify-between items-center py-2.5 px-5 mb-[17px]">
-			<div className="relative">
-				<h3 className="m-0 text-lg font-normal" style={{ color: titleColor }}>
+		<div className="flex justify-between items-center py-2.5 px-5 mb-[17px] gap-2">
+			<div className="relative min-w-0">
+				<h3 className="m-0 text-lg font-medium" style={{ color: titleColor }}>
 					{title}
 				</h3>
 				{showSubtext && (
@@ -29,9 +29,11 @@ const ViewHeader = ({ title, onDone, showEnvironmentSuffix, environment }: ViewH
 					</span>
 				)}
 			</div>
-			<Button onClick={onDone} size="header">
-				{t("common.viewHeader.done")}
-			</Button>
+			<div className="flex items-center gap-2 shrink-0">
+				<Button onClick={onDone} size="header">
+					{t("common.viewHeader.done")}
+				</Button>
+			</div>
 		</div>
 	)
 }

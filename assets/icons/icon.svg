@@ -1,14 +1,6 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-	<!-- era harness 活动栏图标：御札 + 红白蝴蝶结 + 块状 E 字标，随主题着色 -->
-	<g stroke="currentColor" stroke-width="1.4" fill="none">
-		<ellipse cx="9.5" cy="5.2" rx="2.5" ry="1.9" transform="rotate(-14 9.5 5.2)" />
-		<ellipse cx="14.5" cy="5.2" rx="2.5" ry="1.9" transform="rotate(14 14.5 5.2)" />
-	</g>
-	<circle cx="12" cy="5.4" r="1.1" fill="currentColor" />
-	<g fill="currentColor">
-		<rect x="8.6" y="8.4" width="1.5" height="11.2" rx="0.4" />
-		<rect x="8.6" y="8.4" width="6.8" height="1.5" rx="0.4" />
-		<rect x="8.6" y="13.25" width="5.6" height="1.5" rx="0.4" />
-		<rect x="8.6" y="18.1" width="6.8" height="1.5" rx="0.4" />
-	</g>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+	<path d="M10.5 9C7 5 2.5 4 1.2 6.2C.4 8.2 1 13.5 2.8 15.2C4.6 16.5 8 14.5 10.5 13Z"/>
+	<path d="M13.5 9C17 5 21.5 4 22.8 6.2C23.6 8.2 23 13.5 21.2 15.2C19.4 16.5 16 14.5 13.5 13Z"/>
+	<rect x="9.8" y="8.4" width="4.4" height="5.6" rx="1.2"/>
+	<path d="M9.5 13.5 5.5 21l2.6-.8 1.4 1 2-7.4ZM14.5 13.5l4 7.5-2.6-.8-1.4 1-2-7.4Z"/>
 </svg>

@@ -1,20 +1,19 @@
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
 import { ResetStateRequest } from "@shared/proto/cline/state"
-import {
-	BookOpen,
-	Brain,
-	CheckCheck,
-	FlaskConical,
-	Info,
-	Library,
-	type LucideIcon,
-	SlidersHorizontal,
-	SquareTerminal,
-	Wrench,
-} from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { type ComponentType, useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useEvent } from "react-use"
+import {
+	EraBookIcon,
+	EraBugIcon,
+	EraCheckSealIcon,
+	EraInfoIcon,
+	EraLibraryIcon,
+	EraMemoryOrbIcon,
+	EraSlidersIcon,
+	EraStarGearIcon,
+	EraTerminalIcon,
+} from "@/assets/TouhouUiIcons"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { cn } from "@/lib/utils"
@@ -41,7 +40,7 @@ interface SettingsTab {
 	name: string
 	tooltipText: string
 	headerText: string
-	icon: LucideIcon
+	icon: ComponentType<{ className?: string }>
 	hidden?: () => boolean
 }
 
@@ -51,56 +50,56 @@ export const SETTINGS_TABS: SettingsTab[] = [
 		name: "API Configuration",
 		tooltipText: "API Configuration",
 		headerText: "API Configuration",
-		icon: SlidersHorizontal,
+		icon: EraSlidersIcon,
 	},
 	{
 		id: "guide",
 		name: "新手引导",
 		tooltipText: "新手引导",
 		headerText: "新手引导",
-		icon: BookOpen,
+		icon: EraBookIcon,
 	},
 	{
 		id: "features",
 		name: "Features",
 		tooltipText: "Feature Settings",
 		headerText: "Feature Settings",
-		icon: CheckCheck,
+		icon: EraCheckSealIcon,
 	},
 	{
 		id: "knowledge",
 		name: "专属知识库",
 		tooltipText: "专属知识库",
 		headerText: "专属知识库",
-		icon: Library,
+		icon: EraLibraryIcon,
 	},
 	{
 		id: "terminal",
 		name: "Terminal",
 		tooltipText: "Terminal Settings",
 		headerText: "Terminal Settings",
-		icon: SquareTerminal,
+		icon: EraTerminalIcon,
 	},
 	{
 		id: "general",
 		name: "General",
 		tooltipText: "General Settings",
 		headerText: "General Settings",
-		icon: Wrench,
+		icon: EraStarGearIcon,
 	},
 	{
 		id: "memory",
 		name: "Memory",
 		tooltipText: "Global memory",
 		headerText: "Global memory",
-		icon: Brain,
+		icon: EraMemoryOrbIcon,
 	},
 	{
 		id: "about",
 		name: "About",
 		tooltipText: "About era harness",
 		headerText: "About",
-		icon: Info,
+		icon: EraInfoIcon,
 	},
 	// Only show in dev mode
 	{
@@ -108,7 +107,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
 		name: "Debug",
 		tooltipText: "Debug Tools",
 		headerText: "Debug",
-		icon: FlaskConical,
+		icon: EraBugIcon,
 		hidden: () => !IS_DEV,
 	},
 ]
@@ -132,7 +131,7 @@ const renderSectionHeader = (tabId: string, t: (key: string) => string) => {
 	return (
 		<SectionHeader>
 			<div className="flex items-center gap-2">
-				<tab.icon className="w-4" />
+				<tab.icon className="size-4 shrink-0" />
 				<div>{t(headerKey)}</div>
 			</div>
 		</SectionHeader>

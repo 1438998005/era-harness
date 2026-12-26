@@ -1,4 +1,5 @@
 import { BookOpenIcon, FolderOpenIcon } from "lucide-react"
+import { GoheiIcon } from "@/assets/TouhouMotifs"
 import { hasOpenWorkspace } from "@/components/chat/workspaceGate"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { FileServiceClient } from "@/services/grpc-client"
@@ -22,7 +23,7 @@ const primaryStyle = {
 const secondaryStyle = {
 	padding: "4px 10px",
 	borderRadius: 4,
-	border: "1px solid var(--vscode-panel-border)",
+	border: "1px solid color-mix(in srgb, var(--era-accent) 40%, transparent)",
 	background: "transparent",
 	color: "var(--vscode-textLink-foreground)",
 	fontSize: 12,
@@ -41,8 +42,15 @@ export default function BeginnerQuickStart() {
 		<div
 			className="mx-5 mb-3 rounded border p-3 flex flex-col gap-2"
 			data-testid="beginner-quick-start"
-			style={{ borderColor: "var(--vscode-panel-border)" }}>
-			<div className="text-sm font-medium">第一次用？照着这三步来</div>
+			style={{
+				borderColor: "color-mix(in srgb, var(--era-accent) 32%, var(--vscode-panel-border))",
+				borderLeft: "3px solid var(--era-accent)",
+				background: "color-mix(in srgb, var(--era-accent) 6%, var(--vscode-editor-background))",
+			}}>
+			<div className="text-sm font-medium flex items-center gap-1.5">
+				<GoheiIcon className="size-3.5 text-era-accent shrink-0" />
+				<span>第一次用？照着这三步来</span>
+			</div>
 			<ol className="m-0 pl-4 list-decimal text-xs leading-relaxed flex flex-col gap-1">
 				<li>
 					先打开工作区文件夹（包含 ERB、CSV 的那一层）——
@@ -56,7 +64,10 @@ export default function BeginnerQuickStart() {
 					<div
 						className="text-xs px-2 py-1 rounded leading-relaxed"
 						key={example}
-						style={{ background: "var(--vscode-textBlockQuote-background, rgba(127,127,127,0.1))" }}>
+						style={{
+							background: "var(--vscode-editor-background)",
+							border: "1px solid color-mix(in srgb, var(--era-accent) 20%, transparent)",
+						}}>
 						{example}
 					</div>
 				))}

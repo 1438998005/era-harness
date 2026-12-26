@@ -1,6 +1,7 @@
 import type { Boolean, EmptyRequest } from "@shared/proto/cline/common"
 import { useCallback, useEffect } from "react"
 import ChatView from "./components/chat/ChatView"
+import EraBrandBar from "./components/common/EraBrandBar"
 import HistoryView from "./components/history/HistoryView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
 import EraOnboardingView from "./components/onboarding/EraOnboardingView"
@@ -61,6 +62,7 @@ const AppContent = () => {
 
 	return (
 		<div className="flex h-screen w-full flex-col">
+			<EraBrandBar />
 			{showSettings && <SettingsView onDone={hideSettings} targetSection={settingsTargetSection} />}
 			{showHistory && <HistoryView onDone={hideHistory} />}
 			{showMcp && <McpView initialTab={mcpTab} onDone={closeMcpView} />}

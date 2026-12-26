@@ -69,7 +69,7 @@ const McpConfigurationView = ({ onDone, initialTab }: McpViewProps) => {
 		<div
 			style={{
 				position: "fixed",
-				top: 0,
+				top: 34,
 				left: 0,
 				right: 0,
 				bottom: 0,

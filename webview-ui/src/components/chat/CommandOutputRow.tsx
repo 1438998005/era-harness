@@ -3,6 +3,7 @@ import { ClineMessage } from "@shared/ExtensionMessage"
 import { StringRequest } from "@shared/proto/cline/common"
 import { memo, useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
+import { EraReadFileIcon } from "@/assets/TouhouUiIcons"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { FileServiceClient } from "@/services/grpc-client"
@@ -76,8 +77,11 @@ export const CommandOutputContent = memo(
 								console.error("Failed to open log file:", err),
 							)
 						}}
-						title={`Click to open: ${logFilePath}`}>
-						<span className="shrink-0">📋 {t("commandOutput.outputLoggedTo")}</span>
+						title={t("commandOutput.clickToOpen", { path: logFilePath })}>
+						<span className="shrink-0">
+							<EraReadFileIcon className="inline-block w-3.5 h-3.5 mr-1.5 align-[-2px]" />
+							{t("commandOutput.outputLoggedTo")}
+						</span>
 						<span className="text-vscode-textLink-foreground underline break-all">{fileName}</span>
 					</div>
 					{afterLogPath && <CodeBlock forceWrap={true} source={`${"```"}shell\n${afterLogPath}\n${"```"}`} />}
@@ -91,7 +95,7 @@ export const CommandOutputContent = memo(
 					"rounded-b-none": lineCount > 5,
 				})}>
 				<div
-					className={cn("text-white scroll-smooth bg-code overflow-y-auto", {
+					className={cn("text-code-foreground scroll-smooth bg-code overflow-y-auto", {
 						"max-h-[75px]": !shouldAutoShow && !isOutputFullyExpanded,
 						"max-h-[200px]": !shouldAutoShow && isOutputFullyExpanded,
 						"overflow-y-visible": shouldAutoShow,
@@ -170,7 +174,7 @@ export const CommandOutputRow = memo(
 			(isCommandExecuting || isCommandPending) && typeof onCancelCommand === "function" && isBackgroundExec
 
 		const commandHeader = (
-			<div className="flex items-center gap-2.5 mb-3">
+			<div className={cn("era-tool-header", isCommandPending ? "era-tool-header--pending" : "era-tool-header--exec")}>
 				{icon}
 				{title}
 			</div>
@@ -180,24 +184,27 @@ export const CommandOutputRow = memo(
 			<>
 				{commandHeader}
 				<div
-					className="bg-code rounded-sm border border-editor-group-border"
+					className={cn("era-card bg-code border border-editor-group-border", {
+						"era-card--pending": isCommandPending,
+					})}
 					style={{
-						transition: "all 0.3s ease-in-out",
+						transition: "border-color 0.2s ease-in-out",
 					}}>
 					{command && (
-						<div className="bg-code flex items-center justify-between px-2 py-2.5 border-b border-editor-group-border rounded-sm rounded-b-none overflow-hidden">
-							<div className="flex items-center gap-2 flex-1 m-w-0">
+						<div className="bg-code flex items-center justify-between px-2.5 py-2 border-b border-editor-group-border overflow-hidden">
+							<div className="flex items-center gap-2 flex-1 min-w-0">
 								<div
-									className={cn("bg-description rounded-full w-2 h-2 shrink-0", {
-										"bg-success animate-pulse": isCommandExecuting,
+									className={cn("bg-description rounded-full w-1.5 h-1.5 shrink-0", {
+										"bg-success": isCommandExecuting,
 										"bg-editor-warning-foreground": isCommandPending,
 									})}
 								/>
 								<span
-									className={cn("text-description font-medium text-base shrink-0", {
-										"text-success": isCommandExecuting,
-										"text-editor-warning-foreground": isCommandPending,
-									})}>
+									className={cn(
+										"text-description text-xs font-medium shrink-0 px-1.5 py-0.5 rounded",
+										isCommandPending && "bg-editor-warning-foreground/10 text-editor-warning-foreground",
+										isCommandExecuting && "bg-success/10 text-success",
+									)}>
 									{getCommandStatusText(isCommandExecuting, isCommandPending, isCommandCompleted)}
 								</span>
 							</div>
@@ -222,7 +229,7 @@ export const CommandOutputRow = memo(
 						</div>
 					)}
 
-					<div className="bg-code opacity-60 text-sm">
+					<div className="bg-code text-sm">
 						<CodeBlock forceWrap={true} source={`${"```"}shell\n${command}\n${"```"}`} />
 					</div>
 

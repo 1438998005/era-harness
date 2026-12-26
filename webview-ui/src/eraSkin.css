@@ -1,0 +1,253 @@
+/**
+ * 东方Project 侧栏皮肤（从 theme.css 拆出以遵守 20KB 文件闸门）。
+ * data-era-skin 同时挂在 html 与 body：Tailwind @theme 的 --color-* 声明在 :root，
+ * 其 var(--vscode-*) 在声明它的 :root 上解析；只改 body 会导致米色背景配深主题白字。
+ * --color-cline / bg-cline 品牌红线不触碰。
+ *
+ * 注意 shadcn @theme inline 变量：
+ * - --color-muted-foreground 指向 --muted-foreground（默认 oklch(0.556) ≈ #737373），
+ *   在深色皮肤输入框上对比度只有 3.1，必须逐皮肤覆盖。
+ * - --accent 在本仓被用作浅色悬浮/描边色（hover:bg-accent/10、border-accent/20）
+ *   以及 ExpandHandle 的 bg-accent 胶囊（内嵌纯黑三角），不能填深底色，否则全部隐形。
+ */
+:root {
+	--era-tag-fg: #9e1525;
+}
+
+body.vscode-dark,
+body.vscode-high-contrast {
+	--era-accent: #ee5f6c;
+	--era-plan-accent: #c6a1ff;
+	--era-accent-soft: color-mix(in srgb, var(--era-accent) 14%, transparent);
+	--era-hl-keyword: #ff8f9b;
+	--era-hl-string: #a6e8b5;
+	--era-hl-comment: #b096a2;
+	--era-hl-number: #f6ca6e;
+	--era-hl-function: #d4b8ff;
+	--era-hl-type: #f2c084;
+	--era-hl-tag: #ff8f9b;
+	--era-hl-attr: #c6a1ff;
+	--era-tag-fg: #ff8592;
+}
+
+:root[data-era-skin="reimu-night"],
+body[data-era-skin="reimu-night"] {
+	--vscode-sideBar-background: #21151b;
+	--vscode-sideBar-foreground: #f8ecef;
+	--vscode-editor-background: #2a1b23;
+	--vscode-editor-foreground: #f8ecef;
+	--vscode-foreground: #f8ecef;
+	--vscode-descriptionForeground: #cfa8b5;
+	--vscode-icon-foreground: #cfa8b5;
+	--vscode-panel-border: #472b38;
+	--vscode-editorGroup-border: #472b38;
+	--vscode-input-background: #331f29;
+	--vscode-input-foreground: #f8ecef;
+	--vscode-input-border: #5a3647;
+	--vscode-input-placeholderForeground: #b38c9c;
+	--vscode-list-hoverBackground: #38232e;
+	--vscode-toolbar-hoverBackground: #38232e;
+	--vscode-list-activeSelectionBackground: #4a2b3a;
+	--vscode-list-activeSelectionForeground: #ffffff;
+	--vscode-focusBorder: #d12b3d;
+	--vscode-button-background: #d12b3d;
+	--vscode-button-hoverBackground: #d83445;
+	--vscode-button-foreground: #ffffff;
+	--vscode-button-secondaryBackground: #432936;
+	--vscode-button-secondaryHoverBackground: #513240;
+	--vscode-button-secondaryForeground: #f8ecef;
+	--vscode-textLink-foreground: #f5a0aa;
+	--vscode-textLink-activeForeground: #ffc2c9;
+	--vscode-menu-background: #331f29;
+	--vscode-menu-foreground: #f8ecef;
+	--vscode-menu-border: #5a3647;
+	--vscode-editorWidget-background: #331f29;
+	--vscode-textCodeBlock-background: #26171f;
+	--vscode-textBlockQuote-background: #2e1c25;
+	--vscode-textBlockQuote-foreground: #f8ecef;
+	--vscode-textPreformat-foreground: #ff9ba6;
+	--vscode-editor-foldPlaceholderForeground: #cfa8b5;
+	--vscode-badge-background: #d12b3d;
+	--vscode-badge-foreground: #ffffff;
+	--vscode-activityWarningBadge-background: #7b48b3;
+	--primary: #d12b3d;
+	--primary-foreground: #ffffff;
+	--accent: #f8ecef;
+	--accent-foreground: #21151b;
+	--muted-foreground: #cfa8b5;
+	--border: #472b38;
+	--input: #5a3647;
+	--ring: #e04355;
+	--era-accent: #f26b78;
+	--era-plan-accent: #c6a1ff;
+	--era-accent-soft: color-mix(in srgb, #f26b78 14%, transparent);
+	--era-hl-keyword: #ff8f9b;
+	--era-hl-string: #a6e8b5;
+	--era-hl-comment: #a58d99;
+	--era-hl-tag: #ff8f9b;
+	--era-hl-number: #f6ca6e;
+	--era-hl-function: #d4b8ff;
+	--era-hl-type: #f2c084;
+	--era-hl-attr: #d4b8ff;
+	--era-slider-fg: #ffffff;
+	--era-tag-fg: #ff8592;
+}
+
+:root[data-era-skin="reimu-day"],
+body[data-era-skin="reimu-day"] {
+	--vscode-sideBar-background: #fdf5f7;
+	--vscode-sideBar-foreground: #2b1720;
+	--vscode-editor-background: #ffffff;
+	--vscode-editor-foreground: #2b1720;
+	--vscode-foreground: #2b1720;
+	--vscode-descriptionForeground: #694a57;
+	--vscode-icon-foreground: #694a57;
+	--vscode-panel-border: #edd3da;
+	--vscode-editorGroup-border: #edd3da;
+	--vscode-input-background: #ffffff;
+	--vscode-input-foreground: #2b1720;
+	--vscode-input-border: #dfc2cb;
+	--vscode-input-placeholderForeground: #846570;
+	--vscode-list-hoverBackground: #f7e5ea;
+	--vscode-toolbar-hoverBackground: #f7e5ea;
+	--vscode-list-activeSelectionBackground: #f4d3db;
+	--vscode-list-activeSelectionForeground: #2b1720;
+	--vscode-focusBorder: #c22133;
+	--vscode-button-background: #c22133;
+	--vscode-button-hoverBackground: #a81b2a;
+	--vscode-button-foreground: #ffffff;
+	--vscode-button-secondaryBackground: #f5e3e8;
+	--vscode-button-secondaryHoverBackground: #ebd2da;
+	--vscode-button-secondaryForeground: #2b1720;
+	--vscode-textLink-foreground: #ae1d2f;
+	--vscode-textLink-activeForeground: #8c1423;
+	--vscode-menu-background: #ffffff;
+	--vscode-menu-foreground: #2b1720;
+	--vscode-menu-border: #dfc2cb;
+	--vscode-editorWidget-background: #ffffff;
+	--vscode-textCodeBlock-background: #f9eef1;
+	--vscode-textBlockQuote-background: #f8ebef;
+	--vscode-textBlockQuote-foreground: #2b1720;
+	--vscode-textPreformat-foreground: #ae1d2f;
+	--vscode-editor-foldPlaceholderForeground: #694a57;
+	--vscode-badge-background: #c22133;
+	--vscode-badge-foreground: #ffffff;
+	--vscode-activityWarningBadge-background: #6e36ae;
+	--primary: #c22133;
+	--primary-foreground: #ffffff;
+	--accent: #f4d3db;
+	--accent-foreground: #2b1720;
+	--muted-foreground: #694a57;
+	--border: #edd3da;
+	--input: #dfc2cb;
+	--ring: #c22133;
+	--era-accent: #ae1b2e;
+	--era-plan-accent: #6b2cb8;
+	--era-accent-soft: color-mix(in srgb, #ae1b2e 14%, transparent);
+	--era-hl-keyword: #a81b2e;
+	--era-hl-string: #0a6644;
+	--era-hl-comment: #6a6058;
+	--era-hl-tag: #a81b2e;
+	--era-hl-number: #865000;
+	--era-hl-function: #5632c2;
+	--era-hl-type: #884408;
+	--era-hl-attr: #5632c2;
+	--era-slider-fg: #ffffff;
+	--era-tag-fg: #9e1525;
+}
+
+:root[data-era-skin="marisa-night"],
+body[data-era-skin="marisa-night"] {
+	--vscode-sideBar-background: #14161e;
+	--vscode-sideBar-foreground: #f7f2e6;
+	--vscode-editor-background: #1c1f2b;
+	--vscode-editor-foreground: #f7f2e6;
+	--vscode-foreground: #f7f2e6;
+	--vscode-descriptionForeground: #b5b2a6;
+	--vscode-icon-foreground: #b5b2a6;
+	--vscode-panel-border: #303549;
+	--vscode-editorGroup-border: #303549;
+	--vscode-input-background: #232735;
+	--vscode-input-foreground: #f7f2e6;
+	--vscode-input-border: #3e445b;
+	--vscode-input-placeholderForeground: #9d9c92;
+	--vscode-list-hoverBackground: #282d3e;
+	--vscode-toolbar-hoverBackground: #282d3e;
+	--vscode-list-activeSelectionBackground: #363d55;
+	--vscode-list-activeSelectionForeground: #ffffff;
+	--vscode-focusBorder: #f0c44d;
+	--vscode-button-background: #f0c44d;
+	--vscode-button-hoverBackground: #e2b53b;
+	--vscode-button-foreground: #1f1b10;
+	--vscode-button-secondaryBackground: #2c3144;
+	--vscode-button-secondaryHoverBackground: #383e55;
+	--vscode-button-secondaryForeground: #f7f2e6;
+	--vscode-textLink-foreground: #f4cf6a;
+	--vscode-textLink-activeForeground: #ffe092;
+	--vscode-menu-background: #232735;
+	--vscode-menu-foreground: #f7f2e6;
+	--vscode-menu-border: #3e445b;
+	--vscode-editorWidget-background: #232735;
+	--vscode-textCodeBlock-background: #171a24;
+	--vscode-textBlockQuote-background: #202433;
+	--vscode-textBlockQuote-foreground: #f7f2e6;
+	--vscode-textPreformat-foreground: #f5cb6b;
+	--vscode-editor-foldPlaceholderForeground: #b5b2a6;
+	--vscode-badge-background: #f0c44d;
+	--vscode-badge-foreground: #1f1b10;
+	--vscode-activityWarningBadge-background: #b89cf5;
+	--primary: #f0c44d;
+	--primary-foreground: #1f1b10;
+	--accent: #f7f2e6;
+	--accent-foreground: #14161e;
+	--muted-foreground: #b5b2a6;
+	--border: #303549;
+	--input: #3e445b;
+	--ring: #f0c44d;
+	--era-accent: #f0c44d;
+	--era-plan-accent: #b594f8;
+	--era-accent-soft: color-mix(in srgb, #f0c44d 14%, transparent);
+	--era-hl-keyword: #f5cb6b;
+	--era-hl-string: #a9e5b7;
+	--era-hl-comment: #a09e93;
+	--era-hl-tag: #f5cb6b;
+	--era-hl-number: #f7da8e;
+	--era-hl-function: #cdb8ff;
+	--era-hl-type: #ebd08e;
+	--era-hl-attr: #cdb8ff;
+	--era-slider-fg: #1f1b10;
+	--era-tag-fg: #f0c44d;
+}
+
+.era-brand-bar {
+	position: relative;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 34px;
+	padding: 0 10px;
+	flex-shrink: 0;
+	background-color: color-mix(in srgb, var(--era-accent) 13%, var(--vscode-sideBar-background));
+	border-bottom: 1px solid color-mix(in srgb, var(--era-accent) 38%, transparent);
+}
+
+.era-brand-tag {
+	font-size: 10px;
+	line-height: 16px;
+	padding: 0 6px;
+	border-radius: 3px;
+	color: var(--era-tag-fg, var(--era-accent));
+	border: 1px solid color-mix(in srgb, var(--era-accent) 45%, transparent);
+	background: color-mix(in srgb, var(--era-accent) 10%, transparent);
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+/* 窄侧栏（尤其英文长皮肤名）优先保住品牌名与换肤按钮，收起重复的角色标签 */
+@media (max-width: 320px) {
+	.era-brand-tag {
+		display: none;
+	}
+}
