@@ -61,15 +61,22 @@ describe("eraSkin 侧栏皮肤偏好", () => {
 		const cssPath = existsSync(fromWebviewCwd) ? fromWebviewCwd : resolve(process.cwd(), "webview-ui/src/eraSkin.css")
 		const css = readFileSync(cssPath, "utf8")
 		for (const preset of ["reimu-night", "reimu-day", "marisa-night"]) {
-			const marker = `[data-era-skin="${preset}"] {`
-			const start = css.indexOf(marker)
-			expect(start, `missing block for ${preset}`).toBeGreaterThan(-1)
-			const block = css.slice(start, css.indexOf("}", start))
-			expect(block).toMatch(/--muted-foreground:\s*#[0-9a-fA-F]{6}/)
-			expect(block).toMatch(/--era-tag-fg:\s*#[0-9a-fA-F]{6}/)
+			// 选择器排版与色值大小写会被 pre-commit 的 biome 改写，这里只按属性定位、按数值判断
+			const marker = `[data-era-skin="${preset}"]`
+			const markerIdx = css.indexOf(marker)
+			expect(markerIdx, `missing block for ${preset}`).toBeGreaterThan(-1)
+			const openIdx = css.indexOf("{", markerIdx)
+			const block = css.slice(openIdx, css.indexOf("}", openIdx))
+			expect(block).toMatch(/--muted-foreground:\s*#[0-9a-f]{6}/i)
+			expect(block).toMatch(/--era-tag-fg:\s*#[0-9a-f]{6}/i)
 			// --accent 必须是浅色调（供 bg-accent/10 悬浮与 ExpandHandle 黑三角胶囊），不能是深色表面
-			const accentMatch = block.match(/--accent:\s*#([0-9a-fA-F]{6})/)
-			expect(accentMatch?.[1]?.startsWith("F")).toBe(true)
+			const accentMatch = block.match(/--accent:\s*#([0-9a-f]{6})/i)
+			expect(accentMatch?.[1]).toBeTruthy()
+			const [r, g, b] = [0, 2, 4].map((i) => parseInt(accentMatch?.[1]?.slice(i, i + 2) ?? "00", 16) / 255)
+			const luminance = [r, g, b]
+				.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+				.reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+			expect(luminance, `${preset} 的 --accent 过暗`).toBeGreaterThan(0.5)
 		}
 	})
 })
