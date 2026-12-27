@@ -389,7 +389,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 					/>
 				)}
 			</div>
-			<footer className="bg-(--vscode-sidebar-background)" style={{ gridRow: "2" }}>
+			<footer className="bg-sidebar-background" style={{ gridRow: "2" }}>
 				<IdentityBar modeDef={identity.modeDef} onOpen={identity.openPicker} />
 				<AutoApproveBar />
 				<ActionButtons

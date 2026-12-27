@@ -12,11 +12,11 @@ interface ExpandHandleProps {
  * Reusable expand/collapse handle component
  * Used by CompletionOutput, PlanCompletionOutput, CommandOutput, etc.
  */
-const ExpandHandle = memo(({ isExpanded, onToggle, className = "bg-accent" }: ExpandHandleProps) => {
+const ExpandHandle = memo(({ isExpanded, onToggle, className = "bg-(--era-expand-bg)" }: ExpandHandleProps) => {
 	return (
 		<div
 			className={cn(
-				"absolute -bottom-2 left-1/2 z-10 transform -translate-x-1/2 flex justify-center items-center px-5 py-0.5 cursor-pointer bg-description transition-opacity border border-none rounded-b-sm shrink-0 pointer-events-auto",
+				"absolute -bottom-2 left-1/2 z-10 transform -translate-x-1/2 flex justify-center items-center px-5 py-0.5 cursor-pointer transition-opacity border border-none rounded-b-sm shrink-0 pointer-events-auto",
 				className,
 			)}
 			onClick={onToggle}>

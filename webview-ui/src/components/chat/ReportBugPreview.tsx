@@ -19,7 +19,7 @@ const ReportBugPreview: React.FC<ReportBugPreviewProps> = ({ data }) => {
 	}, [data])
 
 	return (
-		<div className="bg-badge-background/50 text-badge-foreground rounded-xs p-3">
+		<div className="bg-badge-background/15 text-foreground border border-badge-background/25 rounded-xs p-3">
 			<h2 className="font-bold mb-3">{bugData.title || t("reportBug.title")}</h2>
 
 			<div className="space-y-3 text-sm">

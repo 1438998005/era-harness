@@ -10,9 +10,9 @@ const alertVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-banner-background text-banner-foreground border-foreground/20",
-				warning: "bg-warning/50 border-foreground/20 [&>svg]:text-warning-foreground",
+				warning: "bg-warning/15 text-foreground border-warning/40 [&>svg]:text-warning",
 				danger: "bg-input-error-background text-foreground border-foreground/20 [&>svg]:text-input-error-foreground",
-				cline: "bg-cline/20 text-fg-cline border-cline [&>svg]:text-fg-cline",
+				cline: "bg-cline/20 text-foreground border-cline [&>svg]:text-cline",
 			},
 		},
 		defaultVariants: {

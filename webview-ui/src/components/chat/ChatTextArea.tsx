@@ -1359,12 +1359,12 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					onDragOver={onDragOver}
 					onDrop={onDrop}>
 					{showDimensionError && (
-						<div className="absolute inset-2.5 bg-[rgba(var(--vscode-errorForeground-rgb),0.1)] border-2 border-error rounded-xs flex items-center justify-center z-10 pointer-events-none">
+						<div className="absolute inset-2.5 bg-error/10 border-2 border-error rounded-xs flex items-center justify-center z-10 pointer-events-none">
 							<span className="text-error font-bold text-xs text-center">{t("chat.imageDimensionError")}</span>
 						</div>
 					)}
 					{showUnsupportedFileError && (
-						<div className="absolute inset-2.5 bg-[rgba(var(--vscode-errorForeground-rgb),0.1)] border-2 border-error rounded-xs flex items-center justify-center z-10 pointer-events-none">
+						<div className="absolute inset-2.5 bg-error/10 border-2 border-error rounded-xs flex items-center justify-center z-10 pointer-events-none">
 							<span className="text-error font-bold text-xs">{t("chat.unsupportedFileError")}</span>
 						</div>
 					)}
@@ -1662,7 +1662,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										? t("chat.planActTooltipActAction")
 										: t("chat.planActTooltipPlanAction"),
 							})}
-							<p className="text-description/80 text-xs mb-0">
+							<p className="text-description text-xs mb-0">
 								{t("chat.planActTooltipToggle", { keys: togglePlanActKeys })}
 							</p>
 						</TooltipContent>

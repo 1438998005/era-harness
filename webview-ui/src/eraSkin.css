@@ -7,11 +7,15 @@
  * 注意 shadcn @theme inline 变量：
  * - --color-muted-foreground 指向 --muted-foreground（默认 oklch(0.556) ≈ #737373），
  *   在深色皮肤输入框上对比度只有 3.1，必须逐皮肤覆盖。
- * - --accent 在本仓被用作浅色悬浮/描边色（hover:bg-accent/10、border-accent/20）
- *   以及 ExpandHandle 的 bg-accent 胶囊（内嵌纯黑三角），不能填深底色，否则全部隐形。
+ * - --accent 在本仓被用作悬浮/描边强调色（hover:bg-accent/10、border-accent/20、
+ *   bg-accent/10），三套皮肤填各自的品牌强调色（红/红/黄），浅底上也能看见描边与悬浮。
+ * - ExpandHandle 的浅色胶囊（内嵌纯黑三角）改用独立的 --era-expand-bg，
+ *   不再与 --accent 耦合，避免强调色变深后黑三角隐形。
  */
 :root {
 	--era-tag-fg: #9e1525;
+	/* vscode 跟随模式下的 ExpandHandle 胶囊：中性浅灰，深浅宿主主题都能托住黑色三角 */
+	--era-expand-bg: #c9c9c9;
 }
 
 body.vscode-dark,
@@ -28,6 +32,71 @@ body.vscode-high-contrast {
 	--era-hl-tag: #ff8f9b;
 	--era-hl-attr: #c6a1ff;
 	--era-tag-fg: #ff8592;
+}
+
+/*
+ * 共享派生块：只写「别名 → 已覆盖变量」的映射，三套皮肤共用一份，避免几十行重复。
+ * 宿主编辑器主题可能是与皮肤相反的明暗（深色皮肤 + 浅色宿主）：任何没在皮肤里
+ * 覆盖的 --vscode-* / shadcn 变量都会串成宿主色，出现白底白字、黑底黑字或深底黑字。
+ */
+:root[data-era-skin],
+body[data-era-skin] {
+	/* shadcn 变量：:root 默认是浅色 oklch，必须显式指向皮肤表面色 */
+	--background: var(--vscode-sideBar-background);
+	--foreground: var(--vscode-foreground);
+	--card: var(--vscode-editorWidget-background);
+	--card-foreground: var(--vscode-foreground);
+	--popover: var(--vscode-menu-background);
+	--popover-foreground: var(--vscode-menu-foreground);
+	--secondary: var(--vscode-button-secondaryBackground);
+	--secondary-foreground: var(--vscode-button-secondaryForeground);
+	--muted: var(--vscode-list-hoverBackground);
+	--destructive: var(--vscode-errorForeground);
+	/* 下拉/快捷输入：菜单三件套（ContextMenu / SlashCommandMenu / 模型下拉） */
+	--vscode-dropdown-background: var(--vscode-menu-background);
+	--vscode-dropdown-foreground: var(--vscode-menu-foreground);
+	--vscode-dropdown-border: var(--vscode-menu-border);
+	--vscode-quickInput-background: var(--vscode-menu-background);
+	--vscode-quickInputList-focusBackground: var(--vscode-list-activeSelectionBackground);
+	--vscode-quickInputList-focusForeground: var(--vscode-list-activeSelectionForeground);
+	/* 边框/分隔 */
+	--vscode-editorWidget-border: var(--vscode-panel-border);
+	--vscode-widget-border: var(--vscode-panel-border);
+	--vscode-editor-border: var(--vscode-panel-border);
+	--vscode-sideBar-border: var(--vscode-panel-border);
+	--vscode-textBlockQuote-border: var(--vscode-panel-border);
+	--vscode-textSeparator-foreground: var(--vscode-panel-border);
+	--vscode-button-border: var(--vscode-menu-border);
+	--vscode-button-separator: var(--vscode-panel-border);
+	--vscode-toolbar-background: var(--vscode-sideBar-background);
+	/* 文字/阴影/行内代码 */
+	--vscode-titleBar-inactiveForeground: var(--vscode-descriptionForeground);
+	--vscode-textPreformat-background: var(--vscode-textCodeBlock-background);
+	--vscode-symbolIcon-folderForeground: var(--vscode-descriptionForeground);
+	--vscode-widget-shadow: rgba(0, 0, 0, 0.4);
+	--vscode-menu-shadow: rgba(0, 0, 0, 0.4);
+	--vscode-editor-inactiveSelectionBackground: color-mix(
+		in srgb,
+		var(--vscode-list-activeSelectionBackground) 55%,
+		var(--vscode-sideBar-background)
+	);
+	/* 语义状态色：由各皮肤自己的 error / charts 色派生 */
+	--vscode-charts-red: var(--vscode-errorForeground);
+	--vscode-editorError-foreground: var(--vscode-errorForeground);
+	--vscode-problemsErrorIcon-foreground: var(--vscode-errorForeground);
+	--vscode-testing-iconFailed: var(--vscode-errorForeground);
+	--vscode-testing-iconPassed: var(--vscode-charts-green);
+	--vscode-notificationsInfoIcon-foreground: var(--vscode-charts-blue);
+	/* 代码块：语法着色复用 era-hl-*；diff 底色用半透明叠加，文字始终是编辑器前景色 */
+	--vscode-debugTokenExpression-string: var(--era-hl-string);
+	--vscode-debugTokenExpression-number: var(--era-hl-number);
+	--vscode-debugTokenExpression-name: var(--era-hl-function);
+	--vscode-debugTokenExpression-type: var(--era-hl-type);
+	--vscode-editor-findMatchHighlightBackground: color-mix(in srgb, var(--vscode-charts-yellow) 35%, transparent);
+	--vscode-diffEditor-insertedTextBackground: color-mix(in srgb, var(--vscode-charts-green) 30%, transparent);
+	--vscode-diffEditor-removedTextBackground: color-mix(in srgb, var(--vscode-charts-red) 30%, transparent);
+	--vscode-diffEditor-insertedLineBackground: color-mix(in srgb, var(--vscode-charts-green) 18%, transparent);
+	--vscode-diffEditor-removedLineBackground: color-mix(in srgb, var(--vscode-charts-red) 18%, transparent);
 }
 
 :root[data-era-skin="reimu-night"],
@@ -72,8 +141,8 @@ body[data-era-skin="reimu-night"] {
 	--vscode-activityWarningBadge-background: #7b48b3;
 	--primary: #d12b3d;
 	--primary-foreground: #ffffff;
-	--accent: #f8ecef;
-	--accent-foreground: #21151b;
+	--accent: #d12b3d;
+	--accent-foreground: #ffffff;
 	--muted-foreground: #cfa8b5;
 	--border: #472b38;
 	--input: #5a3647;
@@ -90,7 +159,24 @@ body[data-era-skin="reimu-night"] {
 	--era-hl-type: #f2c084;
 	--era-hl-attr: #d4b8ff;
 	--era-slider-fg: #ffffff;
+	--era-expand-bg: #f8ecef;
 	--era-tag-fg: #ff8592;
+	--vscode-errorForeground: #ff9ba6;
+	--vscode-editorWarning-foreground: #f5cb6b;
+	--vscode-charts-blue: #8ab4ff;
+	--vscode-charts-green: #8fd99a;
+	--vscode-charts-yellow: #f5cb6b;
+	--vscode-charts-purple: #d4b8ff;
+	--vscode-inputValidation-errorBackground: #4a1f28;
+	--vscode-inputValidation-errorBorder: #a34a5a;
+	--vscode-inputValidation-errorForeground: #ff9ba6;
+	--vscode-inputValidation-warningBackground: #3e3120;
+	--vscode-inputValidation-warningBorder: #8a6d35;
+	--vscode-inputValidation-warningForeground: #f5cb6b;
+	--vscode-inputValidation-infoBackground: #1f3347;
+	--vscode-banner-background: #4a2b3a;
+	--vscode-banner-foreground: #f8ecef;
+	--vscode-banner-iconForeground: #ff9ba6;
 }
 
 :root[data-era-skin="reimu-day"],
@@ -135,8 +221,8 @@ body[data-era-skin="reimu-day"] {
 	--vscode-activityWarningBadge-background: #6e36ae;
 	--primary: #c22133;
 	--primary-foreground: #ffffff;
-	--accent: #f4d3db;
-	--accent-foreground: #2b1720;
+	--accent: #c22133;
+	--accent-foreground: #ffffff;
 	--muted-foreground: #694a57;
 	--border: #edd3da;
 	--input: #dfc2cb;
@@ -153,7 +239,24 @@ body[data-era-skin="reimu-day"] {
 	--era-hl-type: #884408;
 	--era-hl-attr: #5632c2;
 	--era-slider-fg: #ffffff;
+	--era-expand-bg: #f4d3db;
 	--era-tag-fg: #9e1525;
+	--vscode-errorForeground: #b3261e;
+	--vscode-editorWarning-foreground: #8a5300;
+	--vscode-charts-blue: #1565c0;
+	--vscode-charts-green: #176b33;
+	--vscode-charts-yellow: #8a5300;
+	--vscode-charts-purple: #6b2cb8;
+	--vscode-inputValidation-errorBackground: #fbe4e6;
+	--vscode-inputValidation-errorBorder: #d98a94;
+	--vscode-inputValidation-errorForeground: #b3261e;
+	--vscode-inputValidation-warningBackground: #fdf3dc;
+	--vscode-inputValidation-warningBorder: #d9b45a;
+	--vscode-inputValidation-warningForeground: #8a5300;
+	--vscode-inputValidation-infoBackground: #e3f0fb;
+	--vscode-banner-background: #f4d3db;
+	--vscode-banner-foreground: #2b1720;
+	--vscode-banner-iconForeground: #ae1d2f;
 }
 
 :root[data-era-skin="marisa-night"],
@@ -198,8 +301,8 @@ body[data-era-skin="marisa-night"] {
 	--vscode-activityWarningBadge-background: #b89cf5;
 	--primary: #f0c44d;
 	--primary-foreground: #1f1b10;
-	--accent: #f7f2e6;
-	--accent-foreground: #14161e;
+	--accent: #f0c44d;
+	--accent-foreground: #1f1b10;
 	--muted-foreground: #b5b2a6;
 	--border: #303549;
 	--input: #3e445b;
@@ -216,7 +319,24 @@ body[data-era-skin="marisa-night"] {
 	--era-hl-type: #ebd08e;
 	--era-hl-attr: #cdb8ff;
 	--era-slider-fg: #1f1b10;
+	--era-expand-bg: #f7f2e6;
 	--era-tag-fg: #f0c44d;
+	--vscode-errorForeground: #ff9b8a;
+	--vscode-editorWarning-foreground: #f5cb6b;
+	--vscode-charts-blue: #8ab4ff;
+	--vscode-charts-green: #8fd99a;
+	--vscode-charts-yellow: #f5cb6b;
+	--vscode-charts-purple: #cdb8ff;
+	--vscode-inputValidation-errorBackground: #3d1f26;
+	--vscode-inputValidation-errorBorder: #9c4a55;
+	--vscode-inputValidation-errorForeground: #ff9b8a;
+	--vscode-inputValidation-warningBackground: #332c1c;
+	--vscode-inputValidation-warningBorder: #7d652f;
+	--vscode-inputValidation-warningForeground: #f5cb6b;
+	--vscode-inputValidation-infoBackground: #1b2c40;
+	--vscode-banner-background: #2f3549;
+	--vscode-banner-foreground: #f7f2e6;
+	--vscode-banner-iconForeground: #f0c44d;
 }
 
 .era-brand-bar {

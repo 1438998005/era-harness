@@ -3,6 +3,36 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 3.110.1 — 2026-12-27
+
+> 修复版：全主题可见性彻查。修复设置页下拉选中项文字几乎不可见的问题，并补齐三套皮肤与「跟随编辑器」
+> 模式下缺失的语义变量，覆盖下拉菜单、弹窗、提示、校验、横幅、diff、状态徽标等组件的文字/背景配对。
+
+### 修复 · 全主题可见性
+
+- 修复 `Select` 下拉选中项在朱红/金色高亮底上使用暗色边框色（`text-input`）作文字色导致几乎不可见的
+  问题；选中/高亮态统一改用 `bg-list-hover text-foreground`，同时覆盖 `focus` 与 `data-[highlighted]`。
+- `eraSkin.css` 新增共享派生块，把 shadcn 变量与 `--vscode-dropdown-*`、`--vscode-quickInput*`、
+  widget/panel 边框、error/charts 状态色、`inputValidation`、`banner`、`debugTokenExpression`、
+  `diffEditor` 等别名到皮肤已覆盖的变量，避免深色皮肤搭配浅色宿主时串用宿主色（白底白字/黑底黑字）。
+- 三套皮肤显式补齐 `--vscode-errorForeground`、`--vscode-editorWarning-foreground`、
+  `--vscode-charts-{blue,green,yellow,purple}`、`--vscode-inputValidation-*`、`--vscode-banner-*`；
+  `theme.css` 的 `:root` shadcn 默认值改为跟随宿主 `--vscode-*` 并保留浅色兜底，新增
+  `--color-cline-foreground`。
+- `--accent` 回归品牌强调色语义（朱/朱/金），`ExpandHandle` 的浅色胶囊改走独立变量
+  `--era-expand-bg`，不再与强调色耦合。
+- 修正 `Popover`、`Alert`、`Badge`、`Button`、`Dialog`、`Slider`、`Switch`、`HoverCard`、
+  `DiffEditRow`、`ReportBugPreview`、`HistoryView`、`ChatRow`、`ChatTextArea`、`ChatView`、
+  `FocusChain`、`ActionButtons`、`FeatureSettingsSection` 等组件的错误 token、硬编码色与不匹配的
+  前景/背景组合。
+- 测试：`eraSkin.test.ts` 新增共享派生块断言、三皮肤 13 组前景/背景 WCAG 对比度 ≥ 4.5 校验与
+  源码守卫。
+
+### 验证
+
+- `npm run check-types`、`npm run lint`、`npm run test:ui`（35 文件 209 例）全绿；三套皮肤
+  30 组前景/背景对比度均 ≥ 4.5。
+
 ## 3.110.0 — 2026-12-26
 
 > 功能版：全新东方 Project 主题界面。默认启用「博丽·朱夜」皮肤（另有「博丽·本殿白」「魔理沙·星夜」

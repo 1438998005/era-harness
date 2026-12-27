@@ -44,7 +44,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
 				{...props}>
 				{children}
 				{!hideClose && (
-					<DialogPrimitive.Close className="absolute right-4 top-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground cursor-pointer">
+					<DialogPrimitive.Close className="absolute right-4 top-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:bg-list-hover hover:text-foreground hover:opacity-100 disabled:pointer-events-none cursor-pointer">
 						<XIcon className="size-2" />
 						<span className="sr-only">关闭</span>
 					</DialogPrimitive.Close>

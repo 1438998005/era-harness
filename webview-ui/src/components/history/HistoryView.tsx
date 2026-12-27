@@ -379,7 +379,7 @@ const HistoryView = ({ onDone }: HistoryViewProps) => {
 												<span
 													className={`codicon ${
 														key === "workspaceOnly" ? "codicon-folder" : "codicon-star-full"
-													} ${isSelected ? "text-button-background" : ""}`}
+													} ${isSelected ? "text-foreground" : ""}`}
 												/>
 											)}
 											{value}

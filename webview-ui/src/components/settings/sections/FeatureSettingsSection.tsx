@@ -456,7 +456,7 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 
 					{/* Experimental features */}
 					<div>
-						<div className="text-xs font-medium uppercase tracking-wider mb-3 text-warning/80">
+						<div className="text-xs font-medium uppercase tracking-wider mb-3 text-warning">
 							{t("featureSettings.experimental")}
 						</div>
 						<div

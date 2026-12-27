@@ -63,7 +63,7 @@ const ToDoListHeader = memo<{
 						className={cn(
 							"rounded-lg px-2 py-0.25 inline-block shrink-0 bg-badge-foreground/20 text-foreground text-sm",
 							{
-								"bg-success text-black": isCompleted,
+								"bg-success text-background": isCompleted,
 							},
 						)}>
 						{currentIndex}/{totalCount}

@@ -1,6 +1,7 @@
 /* Editor theme mapping */
 @theme {
 	--color-cline: #9663f1;
+	--color-cline-foreground: #ffffff;
 	--color-era-accent: var(--era-accent);
 	--color-era-accent-soft: var(--era-accent-soft);
 	--color-era-plan: var(--era-plan-accent);
@@ -209,24 +210,28 @@
 	--era-hl-tag: #a62b3a;
 	--era-hl-attr: #6a4bc4;
 	--radius: 0.625rem;
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
-	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
+	/*
+	 * 默认值跟随宿主编辑器主题（--vscode-*）：vscode 跟随模式下不再落到浅色 oklch 默认，
+	 * 否则深色宿主里 popover 黑字叠深色菜单、border/ring/input 发白。三套皮肤块会显式覆盖。
+	 */
+	--background: var(--vscode-sideBar-background, oklch(1 0 0));
+	--foreground: var(--vscode-foreground, oklch(0.145 0 0));
+	--card: var(--vscode-editorWidget-background, oklch(1 0 0));
+	--card-foreground: var(--vscode-foreground, oklch(0.145 0 0));
+	--popover: var(--vscode-menu-background, oklch(1 0 0));
+	--popover-foreground: var(--vscode-menu-foreground, oklch(0.145 0 0));
+	--primary: var(--vscode-button-background, oklch(0.205 0 0));
+	--primary-foreground: var(--vscode-button-foreground, oklch(0.985 0 0));
+	--secondary: var(--vscode-button-secondaryBackground, oklch(0.97 0 0));
+	--secondary-foreground: var(--vscode-button-secondaryForeground, oklch(0.205 0 0));
+	--muted: var(--vscode-list-hoverBackground, oklch(0.97 0 0));
+	--muted-foreground: var(--vscode-descriptionForeground, oklch(0.556 0 0));
+	--accent: var(--vscode-button-background, oklch(0.97 0 0));
+	--accent-foreground: var(--vscode-button-foreground, oklch(0.205 0 0));
+	--destructive: var(--vscode-errorForeground, oklch(0.577 0.245 27.325));
+	--border: var(--vscode-panel-border, oklch(0.922 0 0));
+	--input: var(--vscode-input-border, oklch(0.922 0 0));
+	--ring: var(--vscode-focusBorder, oklch(0.708 0 0));
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);

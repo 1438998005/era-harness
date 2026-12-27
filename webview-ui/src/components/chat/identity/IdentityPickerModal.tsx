@@ -56,7 +56,7 @@ export function IdentityPickerModal({
 					overflowY: "auto",
 					borderRadius: 10,
 					padding: "16px 16px 12px",
-					background: "var(--vscode-editorWidget-background, var(--vscode-sidebar-background))",
+					background: "var(--vscode-editorWidget-background, var(--vscode-sideBar-background))",
 					border: "1px solid var(--vscode-widget-border, rgba(128,128,128,0.3))",
 					boxShadow: "0 10px 32px rgba(0, 0, 0, 0.4)",
 					color: "var(--vscode-foreground)",
