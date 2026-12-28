@@ -145,4 +145,4 @@ Get the same Cline experience with enterprise-grade controls: SSO (SAML/OIDC), g
 
 Upstream Cline portions: [Apache 2.0 © 2026 Cline Bot Inc.](./LICENSE-APACHE)
 
-era harness original code: [MITNC-1.0](./LICENSE)
+era harness original code: [MITNC-1.1](./LICENSE)

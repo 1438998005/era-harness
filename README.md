@@ -122,14 +122,14 @@ npm test
 
 | 内容 | 许可 | 说明 |
 | --- | --- | --- |
-| 本项目自有代码（`src/`、`webview-ui/`、`packages/era-harness-core/src/` —— 上游代码、指令数据与知识条目目录除外） | **MITNC-1.0（MIT + NO CLAUDE）** | 全文见根目录 [`LICENSE`](LICENSE)；上游 Cline / Cline Chinese 派生部分仍为 **Apache-2.0**，见 [`LICENSE-APACHE`](LICENSE-APACHE) |
+| 本项目自有代码（`src/`、`webview-ui/`、`packages/era-harness-core/src/` —— 上游代码、指令数据与知识条目目录除外） | **MITNC-1.1（MIT + No Capture）** | 全文见根目录 [`LICENSE`](LICENSE)；上游 Cline / Cline Chinese 派生部分仍为 **Apache-2.0**，见 [`LICENSE-APACHE`](LICENSE-APACHE) |
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用** |
-| 内置知识条目 `packages/era-harness-core/src/knowledge/data/` | **A 类 MITNC-1.0 ／ B 类 CC BY-NC 4.0** | A 类（正本 shared-trae）＝本集群自有知识的事实性提炼，与自有代码同许可；B 类（正本上游文档站）随上游走 CC BY-NC，**禁止商业使用**；两类划分与正本对照见 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md) |
-| 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（两者均 MIT），本库修改以 MITNC-1.0 发布 |
+| 内置知识条目 `packages/era-harness-core/src/knowledge/data/` | **A 类 MITNC-1.1 ／ B 类 CC BY-NC 4.0** | A 类（正本 shared-trae）＝本集群自有知识的事实性提炼，与自有代码同许可；B 类（正本上游文档站）随上游走 CC BY-NC，**禁止商业使用**；两类划分与正本对照见 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md) |
+| 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（两者均 MIT），本库修改以 MITNC-1.1 发布 |
 
-> **MITNC-1.0 是 source-available 自定义许可，不是 OSI 开源许可**：它沿用 MIT 式宽松条款，但把 Anthropic, PBC 及其关联方、代表其行事的系统与人员排除在授权之外，并保留相应的文本与数据挖掘权利。上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.0，其原许可与版权声明继续适用；历史版本已授出的 Apache-2.0 权利也不因本次变更而撤销。
+> **MITNC-1.1 是 source-available 自定义许可，不是 OSI 开源许可**：它沿用 MIT 式宽松条款（不限制商业使用），但把两类 AI 实验室排除在授权之外——训练公开第三方作品的大模型却对公众限制或降级合法科研（非对称研究限制），或把前沿模型只开放给邀请制/VIP 小圈子而公众拿不到对等能力（非对称 VIP 门控）；并保留相应的文本与数据挖掘权利。公开无限权重、窄范围安全护栏、制裁/出口管制、90 天预发布测试窗等属安全港，改正行为满 30 天可恢复授权。上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.1，其原许可与版权声明继续适用；历史版本已授出的 Apache-2.0 权利也不因本次变更而撤销；此前以 MITNC-1.0 发布的副本仍适用 1.0。
 
-内置指令数据**不是** MITNC-1.0 或 Apache-2.0。它的来源、抓取版本、生成方式与署名要求，
+内置指令数据**不是** MITNC-1.1 或 Apache-2.0。它的来源、抓取版本、生成方式与署名要求，
 见 [`NOTICE/NOTICE-emuera-sk-doc.md`](NOTICE/NOTICE-emuera-sk-doc.md)（知识库来源另有
 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md)）。
 `src/erb/` 的移植来源与上游 MIT 许可全文见
@@ -148,7 +148,7 @@ npm test
 
 - 本插件为个人开发工具，按现状提供，不附带任何担保。
 - 使用者需自行确认所处理内容的合法性与授权范围，并对自己的操作负责。
-- 本项目基于 Apache-2.0 许可的上游项目改造，上游部分仍按 Apache-2.0 授权（见 [`LICENSE-APACHE`](LICENSE-APACHE)），上游版权归其原作者所有；本项目自有代码按 [MITNC-1.0](LICENSE) 授权。
+- 本项目基于 Apache-2.0 许可的上游项目改造，上游部分仍按 Apache-2.0 授权（见 [`LICENSE-APACHE`](LICENSE-APACHE)），上游版权归其原作者所有；本项目自有代码按 [MITNC-1.1](LICENSE) 授权。
 
 ## 贡献者与鸣谢
 

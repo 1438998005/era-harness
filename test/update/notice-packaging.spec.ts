@@ -60,10 +60,10 @@ test("④ 打包脚本会先刷新副本（package / vsix 都接 sync:notices）
 	assert.ok(scripts.vsix?.includes("sync:notices"), "npm run vsix 必须先跑 sync:notices")
 })
 
-test("⑤ 根许可为 MITNC-1.0，同时保留上游 Apache-2.0 全文与元数据声明", () => {
+test("⑤ 根许可为 MITNC-1.1，同时保留上游 Apache-2.0 全文与元数据声明", () => {
 	const license = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8")
-	assert.match(license, /MIT \+ NO CLAUDE License \(MITNC-1\.0\)/)
-	assert.match(license, /SPDX-License-Identifier: LicenseRef-MITNC-1\.0/)
+	assert.match(license, /MIT \+ No Capture License \(MITNC-1\.1\)/)
+	assert.match(license, /SPDX-License-Identifier: LicenseRef-MITNC-1\.1/)
 	assert.match(license, /Copyright \(c\) 2026 era harness contributors/)
 	const apache = fs.readFileSync(path.join(ROOT, "LICENSE-APACHE"), "utf8")
 	assert.match(apache, /Apache License/)
