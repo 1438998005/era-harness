@@ -37,6 +37,7 @@ docs/log-format.md        Emuera 日志格式规范（解析器行为规格）
 docs/project-profile.md   项目画像格式规范
 docs/encoding.md          编码安全读取规范
 docs/erb-logical-line.md  ERB 逻辑行读取与宏表预扫规范
+docs/sibling-integration.md 兄弟项目接入 core 参考（MCP server / TS 直引 / 数据复现）
 NOTICE-emuera-sk-doc.md   指令数据的来源、CC BY-NC 4.0 许可与更新方式
 NOTICE-emuera-lsp-port.md src/erb/ 移植来源（emuera-lsp / Kotera，MIT）与词表生成方式
 NOTICE-era-core-dialect.md era-core snake 方言差集表的来源、许可与更新方式
