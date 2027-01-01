@@ -37,4 +37,4 @@ export const REFERENCE_ENTRIES: readonly ReferenceEntry[] = [
 export const REFERENCE_ENTRY_COUNT = 410;
 
 /** 可检索的名字总数（一个页可能覆盖多个名字，如 SETCOLOR / RESETCOLOR） */
-export const REFERENCE_NAME_COUNT = 731;
+export const REFERENCE_NAME_COUNT = 740;

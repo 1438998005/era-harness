@@ -12,6 +12,7 @@ export {
   normalizeBody,
   parseReferencePage,
   parseSignatureTable,
+  parseSignatureTables,
   splitTableRow,
 } from './parse.js';
 export {

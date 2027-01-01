@@ -3,6 +3,32 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 3.110.2 — 2027-01-01
+
+> 数据增强版：内置指令手册多签名表解析（KB 08 #331）与 era-core snake 方言差集词表（KB 08 #332），
+> `era_reference` 的签名与参数行覆盖面显著扩大。
+
+### 内置指令手册
+
+- 修复一页含多张签名表时只解析首张的问题（上游 `MATH_EXTENSION` 有 3 张表、`STRFORM` 有 2 张）：
+  解析器新增 `parseSignatureTables` 收集全部签名表区间，正文剔除全部表区间；快照重生成后
+  可检索名字 **731 → 740**、签名行 **575**，`SIN`/`COS`/`TAN`/`ASIN`/`ACOS`/`ATAN`/`FLOOR`/`CEIL`/`ROUND`
+  与 `STRFORMCHECK` 的签名均可查到，`MATH_EXTENSION` 页正文与结构化字段一致。
+- 解析器对「两张签名表紧贴（中间无空行）」加防御：第二张按新表解析，表头不再被当作数据行挂成重载
+  （审查批补充，365 个上游缓存页实扫 0 例）。
+
+### ERB 词表与 era_reference 参数行
+
+- 词表扩为 **377 = Kotera 主表 332 + era-core snake 方言差集 45**（来源 `LaoBro/era-core@38a0ec9`，
+  参数个数从引擎源码 `argumentTypeArrayEx` 推导）；12 条方言指令并入语句名表（`isOpcodeName` 可识别
+  `CALLSTR`/`SETIMAGELAYER`/`TONEINPUTNF` 族等）。`era_reference` 的「参数个数（引擎词表）」行覆盖
+  **170 → 183 条**（唯一名 297 → 341），`MATH_EXTENSION` 全部 13 个签名与 `STRFORMCHECK` 均开始出参数行。
+- 新增生成器 `scripts/build-era-core-dialect.ts` 与生成物 `src/erb/tables/era-core-snake.generated.ts`：
+  含 106 个方言键快照（85 函数 + 21 指令），测试钉 106 键全覆盖、与主词表不相交、抽样参数与源码一致；
+  生成器重放零漂移（fresh clone 重跑逐字节一致）。
+- 新增 `NOTICE-era-core-dialect.md`（Emuera 式宽松许可原文随包，许可引文与上游逐字一致）；
+  `sync:notices` / `gate` / 打包校验同步为四份声明。
+
 ## 3.110.1 — 2026-12-27
 
 > 修复版：全主题可见性彻查。修复设置页下拉选中项文字几乎不可见的问题，并补齐三套皮肤与「跟随编辑器」

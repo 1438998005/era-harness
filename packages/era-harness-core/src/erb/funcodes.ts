@@ -1,6 +1,7 @@
 /**
  * 函数码与内建变量表 —— 数据在 `tables/funcodes-{code,byname,func,var}.generated.ts`
- * （来源 Kotera `tools/erbcc-rs/tests/data`（MIT）funcodes.tsv）。`builtins.ts` 与本表的 func 节同源（332 条），
+ * （来源 Kotera `tools/erbcc-rs/tests/data`（MIT）funcodes.tsv）。`builtins.ts` 的主表与本表的 func 节同源
+ * （332 条；era-core snake 方言差集 45 条只进 builtins，见 `NOTICE-era-core-dialect.md`），
  * 这里提供的是 ISA 编号口径（code/byname）与内建变量（var）。
  */
 import { BYNAME_ROWS } from './tables/funcodes-byname.generated.js';

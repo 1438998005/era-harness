@@ -20,7 +20,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const SOURCE_DIR = path.join(root, "packages", "era-harness-core")
 const TARGET_DIR = path.join(root, "NOTICE")
 
-const FILES = ["NOTICE-emuera-sk-doc.md", "NOTICE-knowledge-sources.md", "NOTICE-emuera-lsp-port.md"]
+const FILES = [
+	"NOTICE-emuera-sk-doc.md",
+	"NOTICE-knowledge-sources.md",
+	"NOTICE-emuera-lsp-port.md",
+	"NOTICE-era-core-dialect.md",
+]
 
 fs.mkdirSync(TARGET_DIR, { recursive: true })
 

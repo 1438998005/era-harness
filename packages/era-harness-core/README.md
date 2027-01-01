@@ -13,7 +13,7 @@
 - [x] 项目画像提取器 `src/profile/`（config/DIM/CSV家族/目录/编码 → ProjectProfile）
 - [x] 编码安全读取 `src/encoding/`（UTF-8 BOM / CP932 自动探测 → 统一 UTF-8）
 - [x] **MCP server** `src/mcp/`（parse_emuera_log / profile_project / read_erb_file / lookup_reference / search_reference / lookup_knowledge / search_knowledge / setting_help，stdio，共 8 个只读工具）
-- [x] **官方指令手册** `src/reference/`（emuera.sk.doc 内化：三目录 365 页 → 410 条 / 731 个可检索名字 / 318 条带签名表，规格页按小节切段；索引离线、正文在线优先失败回退内置快照）
+- [x] **官方指令手册** `src/reference/`（emuera.sk.doc 内化：三目录 365 页 → 410 条 / 740 个可检索名字 / 318 条带签名表，规格页按小节切段；索引离线、正文在线优先失败回退内置快照）
 - [x] **内嵌知识库** `src/knowledge/`（8 条机制与纪律条目：编码、导入闸门、口上契约、工程结构、主流程、OBJ/qol、存档迁移、函数头指令）
 - [x] **设置目录** `src/settings/`（设置项自述数据，供 `setting_help` 与界面使用）
 - [ ] 项目函数索引（项目自身函数 + 口上标签）
@@ -32,13 +32,14 @@ src/knowledge/       内嵌机制知识条目：types / query / data/（8 条）
 src/settings/        设置目录（设置项自述数据）
 src/mcp/server.ts    MCP server 入口（stdio）
 test/                测试（node:test + tsx，fixtures 为程序化合成的脱敏工程）
-scripts/             CLI：analyze-log / profile-project / build-reference / build-erb-tables / build-settings-catalog
+scripts/             CLI：analyze-log / profile-project / build-reference / build-erb-tables / build-era-core-dialect / build-settings-catalog
 docs/log-format.md        Emuera 日志格式规范（解析器行为规格）
 docs/project-profile.md   项目画像格式规范
 docs/encoding.md          编码安全读取规范
 docs/erb-logical-line.md  ERB 逻辑行读取与宏表预扫规范
 NOTICE-emuera-sk-doc.md   指令数据的来源、CC BY-NC 4.0 许可与更新方式
 NOTICE-emuera-lsp-port.md src/erb/ 移植来源（emuera-lsp / Kotera，MIT）与词表生成方式
+NOTICE-era-core-dialect.md era-core snake 方言差集表的来源、许可与更新方式
 NOTICE-knowledge-sources.md 内嵌知识条目的来源与许可边界
 ```
 
@@ -136,7 +137,7 @@ Cline 的 MCP 配置（`cline_mcp_settings.json`，参考 `mcp-settings.example.
 
 本包自有代码采用 [MITNC-1.1](LICENSE)（MIT + No Capture；Copyright 2026 era harness contributors，source-available，非 OSI 开源许可）。
 
-`src/erb/` 的移植代码与词表遵循上游 MIT 许可（`NOTICE-emuera-lsp-port.md`），本库对移植代码的修改以 MITNC-1.1 发布；内嵌知识条目的来源与许可边界见 [NOTICE-knowledge-sources.md](NOTICE-knowledge-sources.md)。
+`src/erb/` 的移植代码与主词表遵循上游 MIT 许可（`NOTICE-emuera-lsp-port.md`），本库对移植代码的修改以 MITNC-1.1 发布；snake 方言差集表来源与许可见 [NOTICE-era-core-dialect.md](NOTICE-era-core-dialect.md)；内嵌知识条目的来源与许可边界见 [NOTICE-knowledge-sources.md](NOTICE-knowledge-sources.md)。
 
 `src/reference/data/` 下的内置指令数据派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，
 采用 **CC BY-NC 4.0**（署名—非商业性使用），**与代码许可分开管理**。

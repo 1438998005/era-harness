@@ -16,7 +16,12 @@ import path from "node:path"
 import test from "node:test"
 
 const ROOT = process.cwd()
-const NOTICE_FILES = ["NOTICE-emuera-sk-doc.md", "NOTICE-knowledge-sources.md", "NOTICE-emuera-lsp-port.md"]
+const NOTICE_FILES = [
+	"NOTICE-emuera-sk-doc.md",
+	"NOTICE-knowledge-sources.md",
+	"NOTICE-emuera-lsp-port.md",
+	"NOTICE-era-core-dialect.md",
+]
 
 test("① 根 NOTICE/ 副本存在，且与源文件逐字节一致", () => {
 	for (const name of NOTICE_FILES) {

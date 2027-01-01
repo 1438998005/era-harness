@@ -52,7 +52,7 @@ eraTW 一类工程的源码是大量 `.ERB` / `.ERH` / `.CSV`，带有 UTF-8 BOM
 | --- | --- |
 | **编码安全读写** | 支持 UTF-8（含 BOM）、UTF-16、UTF-32 BOM 探测与 CP932 兜底解码；按行边界限流读取大文件。写回按原编码/BOM/行尾还原并复检；无法写回原编码时降级为 UTF-8 带 BOM 并明确提示。当前目标工程为全量 UTF-8，CP932 兼容用于其他 era 工程与上游老文件。 |
 | **工程画像** | 自动探测脚本目录、口上目录、备份目录、引擎 exe 等，**不写死** `ERB/`、`口上/` 这类目录名；靠文件扩展名与引擎产物识别，认不出时退回保守行为。 |
-| **内置指令手册** | 离线快照 **410 条 / 731 个名字**，覆盖 Reference API、Emuera 语言规格（按小节切段）与教程。有网时正文整页更新为上游最新版并标注来源，取不到自动回退内置快照；本地没有的名字会自动去上游文档站检索一次。索引始终走本地快照。 |
+| **内置指令手册** | 离线快照 **410 条 / 740 个名字**，覆盖 Reference API、Emuera 语言规格（按小节切段）与教程。有网时正文整页更新为上游最新版并标注来源，取不到自动回退内置快照；本地没有的名字会自动去上游文档站检索一次。索引始终走本地快照。 |
 | **内置机制知识库** | **8 条**精选条目，覆盖编码纪律、导入合并闸门、口上结构契约、工程结构与变量槽位、主流程管线、OBJ/qol 约定、版本更新与存档迁移、EraBasic 语法指令；可直接离线查询。 |
 | **Emuera 日志诊断** | 解析引擎运行日志，按类别归纳语法/加载错误并给出修法。 |
 | **脚本符号检索** | 按标签、调用点检索脚本符号，自动排除注释与备份目录里的假标签。 |
@@ -220,13 +220,13 @@ npm run mcp               # 以源码启动 MCP server（stdio，8 个只读工�
 | --- | --- | --- |
 | 本项目自有代码与文档（`src/`、`webview-ui/`、`packages/era-harness-core/src/` 中上游代码、指令数据与知识条目目录除外） | **MITNC-1.1（MIT + No Capture）** | 全文见 [`LICENSE`](LICENSE)。source-available 自定义许可，**不是 OSI 开源许可**；`NC` 指 **No Capture**，不是 NonCommercial |
 | 上游 Cline / Cline Chinese 派生部分 | **Apache-2.0** | 见 [`LICENSE-APACHE`](LICENSE-APACHE)；上游版权归原作者，历史版本已授出的 Apache-2.0 权利不因本项目变更而撤销 |
-| 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（均 MIT）；本库修改以 MITNC-1.1 发布，见 [`NOTICE/NOTICE-emuera-lsp-port.md`](NOTICE/NOTICE-emuera-lsp-port.md) |
+| 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（均 MIT）；era-core snake 方言差集表来源见 [`NOTICE/NOTICE-era-core-dialect.md`](NOTICE/NOTICE-era-core-dialect.md)（Emuera 式宽松许可）；本库修改以 MITNC-1.1 发布，见 [`NOTICE/NOTICE-emuera-lsp-port.md`](NOTICE/NOTICE-emuera-lsp-port.md) |
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用**；见 [`NOTICE/NOTICE-emuera-sk-doc.md`](NOTICE/NOTICE-emuera-sk-doc.md) |
 | 内置知识条目 `packages/era-harness-core/src/knowledge/data/` | **A 类 MITNC-1.1 ／ B 类 CC BY-NC 4.0** | A 类为本集群自有知识的事实性提炼，与自有代码同许可；B 类随上游走 CC BY-NC，**禁止商业使用**；见 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md) |
 
 > **MITNC-1.1 说明**：它沿用 MIT 式宽松条款（不限制商业使用），但把两类行为主体排除在授权之外——训练公开第三方作品的大模型，却对公众限制或降级合法科研（非对称研究限制）；或把前沿模型只开放给邀请制/VIP 小圈子而公众拿不到对等能力（非对称 VIP 门控）——并保留相应的文本与数据挖掘权利。公开无限权重、窄范围安全护栏、制裁/出口管制、90 天预发布测试窗等属于安全港；改正行为满 30 天可恢复授权。此前以 MITNC-1.0 发布的副本仍适用 MITNC-1.0。
 >
-> 上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.1，其原许可与版权声明继续适用。内置指令数据**不是** MITNC-1.1 或 Apache-2.0，再分发时请原样保留三份 `NOTICE/` 文件、`LICENSE-APACHE` 以及每个数据文件顶部的声明。第三方依赖各自遵循其自身许可。
+> 上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.1，其原许可与版权声明继续适用；era-core snake 方言差集表沿用其上游 Emuera 式宽松许可的署名条件。内置指令数据**不是** MITNC-1.1 或 Apache-2.0，再分发时请原样保留四份 `NOTICE/` 文件、`LICENSE-APACHE` 以及每个数据文件顶部的声明。第三方依赖各自遵循其自身许可。
 
 **分发边界**：本插件不携带任何游戏内容——分发包里没有游戏脚本（ERB/ERH/CSV）、台词、图片或存档，只有程序代码、指令手册数据与机制知识条目。
 
@@ -260,6 +260,7 @@ npm run mcp               # 以源码启动 MCP server（stdio，8 个只读工�
 | **emuera.sk.doc** | qirchen421 | 内置指令手册快照与知识条目来源（CC BY-NC 4.0） | [<kbd>前往仓库</kbd>](https://github.com/qirchen421/emuera.sk.doc) |
 | **emuera-lsp** | Poboking | ERB 逻辑行 / 宏表 / 改名表读取器移植源（MIT） | [<kbd>前往仓库</kbd>](https://github.com/Poboking/emuera-lsp) |
 | **Kotera** | Poboking 与 Kotera contributors | 引擎词表单源（MIT） | [<kbd>前往仓库</kbd>](https://github.com/Poboking/Kotera) |
+| **era-core** | LaoBro 与 era-core 贡献者 | snake 方言键清单与参数规则差集补全（Emuera 式宽松许可） | [<kbd>前往仓库</kbd>](https://github.com/LaoBro/era-core) |
 | **Cline** | Cline 团队与贡献者 | 本项目 fork 血缘与上游查证来源（Apache-2.0） | [<kbd>前往仓库</kbd>](https://github.com/cline/cline) |
 | **Cline Chinese** | SSYCloud 与贡献者 | 中文版 fork 基线（Apache-2.0） | [<kbd>前往仓库</kbd>](https://github.com/SSYCloud/cline-chinese) |
 | **vscode-erabasic** | sasami | ERB 语法高亮 / 语言整合与内置语法资产（MIT） | [<kbd>前往仓库</kbd>](https://github.com/sasami/vscode-erabasic) |

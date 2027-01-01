@@ -241,21 +241,19 @@ function isSignatureHeader(line: string): boolean {
   return /^(参数|Parameters?|Params?)$/i.test((header[1] ?? '').replace(/\s+/g, ''));
 }
 
-/** 解析签名表；表格不存在或格式异常时返回空数组 */
-export function parseSignatureTable(
-  lines: readonly string[],
-  /** 名字单元格抽不出名字时的兑底（用页面文件名主干，如 GETMEMORYUSAGE） */
-  fallbackName?: string,
-): {
-  signatures: ReferenceSignature[];
+/** 一张签名表在页面行号里的区间（`tableStart` 为表头行，`tableEnd` 为表后第一行） */
+export interface SignatureTableRange {
   tableStart: number;
   tableEnd: number;
-} {
-  const headerIndex = lines.findIndex((line) => isSignatureHeader(line));
-  if (headerIndex === -1) {
-    return { signatures: [], tableStart: -1, tableEnd: -1 };
-  }
+}
 
+/** 解析从指定表头行开始的单张签名表；行离开表格即停 */
+function parseSignatureTableAt(
+  lines: readonly string[],
+  headerIndex: number,
+  /** 名字单元格抽不出名字时的兑底（用页面文件名主干，如 GETMEMORYUSAGE） */
+  fallbackName?: string,
+): { signatures: ReferenceSignature[]; tableEnd: number } {
   const signatures: ReferenceSignature[] = [];
   let index = headerIndex + 1;
   // 跳过 | :--- | 分隔行与表头
@@ -266,6 +264,11 @@ export function parseSignatureTable(
   for (; index < lines.length; index++) {
     const line = lines[index] ?? '';
     if (!line.trim().startsWith('|')) {
+      break;
+    }
+    // 紧贴的另一张签名表（中间没有空行）：表头行若被当数据行，其「参数」单元格
+    // 会挂成上一名的重载。停在这里，让外层循环把下一张表按新表解析。
+    if (index > headerIndex && isSignatureHeader(line)) {
       break;
     }
     const cells = splitTableRow(line);
@@ -297,7 +300,65 @@ export function parseSignatureTable(
     });
   }
 
-  return { signatures, tableStart: headerIndex, tableEnd: index };
+  return { signatures, tableEnd: index };
+}
+
+/**
+ * 解析页面上**全部**签名表（#331）。
+ *
+ * 上游把同一主题的多组签名放进同一页的多张表里：`MATH_EXTENSION` 有 3 张
+ * （CBRT/LOG/LOG10/EXPOMENT、SIN/COS/TAN/ASIN/ACOS/ATAN、FLOOR/CEIL/ROUND），
+ * `STRFORM` 有 2 张（STRFORM、STRFORMCHECK）。只认首张表会让后面几张表里的命令
+ * 查不到、也被留在正文里。
+ */
+export function parseSignatureTables(
+  lines: readonly string[],
+  /** 名字单元格抽不出名字时的兑底（用页面文件名主干，如 GETMEMORYUSAGE） */
+  fallbackName?: string,
+): {
+  signatures: ReferenceSignature[];
+  ranges: SignatureTableRange[];
+} {
+  const signatures: ReferenceSignature[] = [];
+  const ranges: SignatureTableRange[] = [];
+
+  let searchFrom = 0;
+  while (searchFrom < lines.length) {
+    let headerIndex = -1;
+    for (let i = searchFrom; i < lines.length; i++) {
+      if (isSignatureHeader(lines[i] ?? '')) {
+        headerIndex = i;
+        break;
+      }
+    }
+    if (headerIndex === -1) {
+      break;
+    }
+    const parsed = parseSignatureTableAt(lines, headerIndex, fallbackName);
+    ranges.push({ tableStart: headerIndex, tableEnd: parsed.tableEnd });
+    signatures.push(...parsed.signatures);
+    searchFrom = parsed.tableEnd;
+  }
+
+  return { signatures, ranges };
+}
+
+/** 解析签名表（兼容旧签名：返回全部签名，区间取首张表；无表时 tableStart/tableEnd 为 -1） */
+export function parseSignatureTable(
+  lines: readonly string[],
+  fallbackName?: string,
+): {
+  signatures: ReferenceSignature[];
+  tableStart: number;
+  tableEnd: number;
+} {
+  const { signatures, ranges } = parseSignatureTables(lines, fallbackName);
+  const first = ranges[0];
+  return {
+    signatures,
+    tableStart: first?.tableStart ?? -1,
+    tableEnd: first?.tableEnd ?? -1,
+  };
 }
 
 /**
@@ -313,15 +374,24 @@ export function parseReferencePage(id: string, markdown: string): ReferenceEntry
   const titleIndex = lines.findIndex((line) => /^#\s+\S/.test(line));
   const title = titleIndex === -1 ? id : (lines[titleIndex] ?? '').replace(/^#\s+/, '').trim();
 
-  const { signatures, tableStart, tableEnd } = parseSignatureTable(lines, id.toUpperCase());
+  const { signatures, ranges } = parseSignatureTables(lines, id.toUpperCase());
 
-  // 正文 = 标题之后、去掉签名表
+  // 正文 = 标题之后、去掉全部签名表（一页可能有多张表）
+  const startLine = titleIndex === -1 ? 0 : titleIndex + 1;
   const bodyParts: string[] = [];
-  if (tableStart === -1) {
-    bodyParts.push(...lines.slice(titleIndex === -1 ? 0 : titleIndex + 1));
-  } else {
-    bodyParts.push(...lines.slice(titleIndex === -1 ? 0 : titleIndex + 1, tableStart));
-    bodyParts.push(...lines.slice(tableEnd));
+  let cursor = startLine;
+  for (const range of ranges) {
+    if (range.tableEnd <= cursor) {
+      continue;
+    }
+    const from = Math.max(cursor, range.tableStart);
+    if (from > cursor) {
+      bodyParts.push(...lines.slice(cursor, from));
+    }
+    cursor = Math.min(lines.length, range.tableEnd);
+  }
+  if (cursor < lines.length) {
+    bodyParts.push(...lines.slice(cursor));
   }
   // 注意：别名必须在 normalizeBody **之前**提取 —— 归一化会把围栏上的
   // `{ #language-erbapi }` 改写成 ```erb，之后就认不出了。

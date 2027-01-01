@@ -588,10 +588,19 @@ export const ENTRIES_PART_09: readonly ReferenceEntry[] = [
           "emuera"
         ],
         "overloads": []
+      },
+      {
+        "name": "STRFORMCHECK",
+        "params": "`string`",
+        "returns": "`integer`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
       }
     ],
     "summary": "将给定的字符串视为与PRINTFORM等相同的格式化字符串，并返回展开后的字符串。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tstring STRFORM formedString\n    ```\n    将给定的字符串视为与PRINTFORM等相同的格式化字符串，并返回展开后的字符串。\n\n!!! hint \"提示\"\n\n    同时支持指令和表达式函数两种形式。\n\n---\n\n# STRFORMCHECK [Skia]\n\n| 函数名 | 参数 | 返回值 |\n| :--- | :--- | :--- |\n| [Skia][`STRFORMCHECK`](./STRFORM.zh.md#strformcheck) | `string` | `integer` |\n\n!!! info \"API\"\n\n    ```erb\n\tint STRFORMCHECK formedString\n    ```\n    将给定的字符串视为与STRFORM相同的格式化字符串，判断其是否可展开。可展开返回 `1`，不可展开返回 `0`。\n\n    - 语法错误（如未闭合大括号）→ `0`\n    - 运行时求值失败（如变量不存在）→ `0`\n    - 与STRFORM共享同一套解析器，语义一致性有保证\n\n!!! warning \"注意\"\n\n    由于 `CanRestructure = false`，该函数不是常量折叠的候选。\n\n!!! note \"Skiav19+ 版本差异\"\n\n    `STRFORM` / `STRFORMCHECK` 与 `PRINTFORM` 走同一套 `StrForm.FromWordToken` 解析，因此 FORM 插值规则在运行时模板中同样生效。**Skiav19+（Skia 变体，FRM-1）** 起 `{}` 与 `%…%` 双定界符通用化：`{字符串}`、`%数值%` 均可正常展开，`STRFORMCHECK` 对这类模板返回 `1`；原版 Emuera／Skiav19 前仍是 `{}` 只收整数、`%%` 只收字符串，这些写法会被判为不可展开。\n\n### 相关项目\n- GETVAR,GETVARS\n- GETMETH,GETMETHS",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tstring STRFORM formedString\n    ```\n    将给定的字符串视为与PRINTFORM等相同的格式化字符串，并返回展开后的字符串。\n\n!!! hint \"提示\"\n\n    同时支持指令和表达式函数两种形式。\n\n---\n\n# STRFORMCHECK [Skia]\n\n!!! info \"API\"\n\n    ```erb\n\tint STRFORMCHECK formedString\n    ```\n    将给定的字符串视为与STRFORM相同的格式化字符串，判断其是否可展开。可展开返回 `1`，不可展开返回 `0`。\n\n    - 语法错误（如未闭合大括号）→ `0`\n    - 运行时求值失败（如变量不存在）→ `0`\n    - 与STRFORM共享同一套解析器，语义一致性有保证\n\n!!! warning \"注意\"\n\n    由于 `CanRestructure = false`，该函数不是常量折叠的候选。\n\n!!! note \"Skiav19+ 版本差异\"\n\n    `STRFORM` / `STRFORMCHECK` 与 `PRINTFORM` 走同一套 `StrForm.FromWordToken` 解析，因此 FORM 插值规则在运行时模板中同样生效。**Skiav19+（Skia 变体，FRM-1）** 起 `{}` 与 `%…%` 双定界符通用化：`{字符串}`、`%数值%` 均可正常展开，`STRFORMCHECK` 对这类模板返回 `1`；原版 Emuera／Skiav19 前仍是 `{}` 只收整数、`%%` 只收字符串，这些写法会被判为不可展开。\n\n### 相关项目\n- GETVAR,GETVARS\n- GETMETH,GETMETHS",
     "sourcePath": "docs/Reference/STRFORM.zh.md"
   },
   {

@@ -79,7 +79,7 @@ function formatNameIndex(): string {
 	const allNames = listReferenceNames(REFERENCE_ENTRIES)
 	const directives = allNames.filter((name) => /^[#@[]/.test(name))
 	const plain = allNames.filter((name) => !/^[#@[]/.test(name))
-	// 731 个名字全列会撑爆输出上限，这里只给「抓取抓手」：全部函数头指令 + 常用 API 的前 200 个
+	// 740 个名字全列会撑爆输出上限，这里只给「抓取抓手」：全部函数头指令 + 常用 API 的前 200 个
 	const shownPlain = plain.slice(0, 200)
 
 	return [

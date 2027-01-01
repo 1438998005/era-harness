@@ -341,6 +341,15 @@ export const ENTRIES_PART_07: readonly ReferenceEntry[] = [
       "LOG",
       "LOG10",
       "EXPOMENT",
+      "SIN",
+      "COS",
+      "TAN",
+      "ASIN",
+      "ACOS",
+      "ATAN",
+      "FLOOR",
+      "CEIL",
+      "ROUND",
       "MATH_EXTENSION"
     ],
     "signatures": [
@@ -379,10 +388,91 @@ export const ENTRIES_PART_07: readonly ReferenceEntry[] = [
           "emuera"
         ],
         "overloads": []
+      },
+      {
+        "name": "SIN",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "COS",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "TAN",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "ASIN",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "ACOS",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "ATAN",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "FLOOR",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "CEIL",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "ROUND",
+        "params": "`int`/`float`",
+        "returns": "`int`/`float`（同型）",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
       }
     ],
     "summary": "以下摘自私家改造版更新日志",
-    "body": "## 基本数学函数\n\n!!! info \"API\"\n\n    ```erb\n    int CBRT value\n    int LOG value\n    int LOG10 value\n    int EXPOMENT value\n    ```\n\n    以下摘自私家改造版更新日志\n\n        新增数学函数作为表达式内函数\n        CBRT（立方根）\n        LOG（自然对数）\n        LOG10（常用对数）\n        EXPONENT（指数函数）\n        所有格式均为：函数名(参数)\n\n    由于 Emuera 无法处理小数，使用时需要一些技巧。\n\n## 三角函数\n\n| 函数名                                                          | 参数          | 返回值              |\n| :-------------------------------------------------------------- | :------------ | :------------------ |\n| [Skia]`SIN`   | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`COS`   | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`TAN`   | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`ASIN`  | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`ACOS`  | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`ATAN`  | `int`/`float` | `int`/`float`（同型） |\n\n!!! info \"API\"\n\n    ```erb\n    int/float SIN angle\n    int/float COS angle\n    int/float TAN angle\n    int/float ASIN value\n    int/float ACOS value\n    int/float ATAN value\n    ```\n\n    Skia（SkiaSharp版）新增。C# 原生三角函数。\n\n    **同名重载**：函数名不区分 Int/Float 版本（无 F 后缀变体）。当参数为 Float 类型时返回 Float，为 Int 类型时返回 Int。与运算符重载一致（`1 + 2.0` 返回 Float，`SIN(1.0)` 也返回 Float）。\n\n    - 参数均为**弧度制**。如需角度转弧度，使用 `angle * PI() / 180`。\n    - `ASIN`/`ACOS` 的参数必须在 `[-1, 1]` 范围内，超出时抛出错误。\n    - Int 版本返回截断小数后的整数值（如 `SIN(1) = 0`，因为 sin(1 rad) ≈ 0.84 → 截断为 0）。\n    - Float 版本返回完整的 double 精度浮点数。\n\n## 端数处理\n\n| 函数名                                                            | 参数          | 返回值              |\n| :---------------------------------------------------------------- | :------------ | :------------------ |\n| [Skia]`FLOOR`   | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`CEIL`    | `int`/`float` | `int`/`float`（同型） |\n| [Skia]`ROUND`   | `int`/`float` | `int`/`float`（同型） |\n\n!!! info \"API\"\n\n    ```erb\n    int/float FLOOR value\n    int/float CEIL value\n    int/float ROUND value\n    ```\n\n    Skia（SkiaSharp版）新增。端数处理函数。同名重载（与三角函数相同）。\n\n    - `FLOOR`：向下取整（向负无穷方向）。\n    - `CEIL`：向上取整（向正无穷方向）。\n    - `ROUND`：四舍五入（`MidpointRounding.AwayFromZero`，0.5 向远离零的方向舍入）。\n    - Int 版本对整数参数无实际效果（整数本身已是整数），主要供语义完整性使用。\n    - Float 版本返回浮点数结果。\n\n!!! hint \"提示\"\n\n    基本数学函数同时支持命令和表达式内函数。三角函数和端数处理仅支持表达式内函数（在表达式中使用）。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; 三角函数（弧度制，Int参数→Int返回值）\n        PRINTFORML SIN(1) = {SIN(1)}\n        PRINTFORML COS(1) = {COS(1)}\n\n        ; Float版（Float参数→Float返回值）\n        #DIMF rad = 0.7853981633974483\n        PRINTFORML SIN(rad) = {SIN(rad)}\n        PRINTFORML COS(rad) = {COS(rad)}\n\n        ; 反三角函数\n        PRINTFORML ASIN(0) = {ASIN(0)}\n        PRINTFORML ACOS(0) = {ACOS(0)}\n\n        ; 端数处理\n        #DIMF val = 3.7\n        PRINTFORML FLOOR(val) = {FLOOR(val)}\n        PRINTFORML CEIL(val) = {CEIL(val)}\n        PRINTFORML ROUND(val) = {ROUND(val)}\n    ```\n    ```text\n    SIN(1) = 0\n    COS(1) = 0\n    SIN(rad) = 0.707106781186548\n    COS(rad) = 0.707106781186548\n    ASIN(0) = 0\n    ACOS(0) = 1\n    FLOOR(val) = 3\n    CEIL(val) = 4\n    ROUND(val) = 4\n    ```",
+    "body": "## 基本数学函数\n\n!!! info \"API\"\n\n    ```erb\n    int CBRT value\n    int LOG value\n    int LOG10 value\n    int EXPOMENT value\n    ```\n\n    以下摘自私家改造版更新日志\n\n        新增数学函数作为表达式内函数\n        CBRT（立方根）\n        LOG（自然对数）\n        LOG10（常用对数）\n        EXPONENT（指数函数）\n        所有格式均为：函数名(参数)\n\n    由于 Emuera 无法处理小数，使用时需要一些技巧。\n\n## 三角函数\n\n!!! info \"API\"\n\n    ```erb\n    int/float SIN angle\n    int/float COS angle\n    int/float TAN angle\n    int/float ASIN value\n    int/float ACOS value\n    int/float ATAN value\n    ```\n\n    Skia（SkiaSharp版）新增。C# 原生三角函数。\n\n    **同名重载**：函数名不区分 Int/Float 版本（无 F 后缀变体）。当参数为 Float 类型时返回 Float，为 Int 类型时返回 Int。与运算符重载一致（`1 + 2.0` 返回 Float，`SIN(1.0)` 也返回 Float）。\n\n    - 参数均为**弧度制**。如需角度转弧度，使用 `angle * PI() / 180`。\n    - `ASIN`/`ACOS` 的参数必须在 `[-1, 1]` 范围内，超出时抛出错误。\n    - Int 版本返回截断小数后的整数值（如 `SIN(1) = 0`，因为 sin(1 rad) ≈ 0.84 → 截断为 0）。\n    - Float 版本返回完整的 double 精度浮点数。\n\n## 端数处理\n\n!!! info \"API\"\n\n    ```erb\n    int/float FLOOR value\n    int/float CEIL value\n    int/float ROUND value\n    ```\n\n    Skia（SkiaSharp版）新增。端数处理函数。同名重载（与三角函数相同）。\n\n    - `FLOOR`：向下取整（向负无穷方向）。\n    - `CEIL`：向上取整（向正无穷方向）。\n    - `ROUND`：四舍五入（`MidpointRounding.AwayFromZero`，0.5 向远离零的方向舍入）。\n    - Int 版本对整数参数无实际效果（整数本身已是整数），主要供语义完整性使用。\n    - Float 版本返回浮点数结果。\n\n!!! hint \"提示\"\n\n    基本数学函数同时支持命令和表达式内函数。三角函数和端数处理仅支持表达式内函数（在表达式中使用）。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; 三角函数（弧度制，Int参数→Int返回值）\n        PRINTFORML SIN(1) = {SIN(1)}\n        PRINTFORML COS(1) = {COS(1)}\n\n        ; Float版（Float参数→Float返回值）\n        #DIMF rad = 0.7853981633974483\n        PRINTFORML SIN(rad) = {SIN(rad)}\n        PRINTFORML COS(rad) = {COS(rad)}\n\n        ; 反三角函数\n        PRINTFORML ASIN(0) = {ASIN(0)}\n        PRINTFORML ACOS(0) = {ACOS(0)}\n\n        ; 端数处理\n        #DIMF val = 3.7\n        PRINTFORML FLOOR(val) = {FLOOR(val)}\n        PRINTFORML CEIL(val) = {CEIL(val)}\n        PRINTFORML ROUND(val) = {ROUND(val)}\n    ```\n    ```text\n    SIN(1) = 0\n    COS(1) = 0\n    SIN(rad) = 0.707106781186548\n    COS(rad) = 0.707106781186548\n    ASIN(0) = 0\n    ACOS(0) = 1\n    FLOOR(val) = 3\n    CEIL(val) = 4\n    ROUND(val) = 4\n    ```",
     "sourcePath": "docs/Reference/MATH_EXTENSION.zh.md"
   },
   {
