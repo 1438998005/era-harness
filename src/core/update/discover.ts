@@ -466,7 +466,7 @@ export function defaultSelection(candidates: GameRootCandidate[]): GameRootCandi
 	return backups.length === 1 ? backups : []
 }
 
-/** 人类可读标签，例如 `eratw 20261013 · games/eratw` */
+/** 人类可读标签，例如 `eratw 20261230 · games/eratw` */
 export function describeCandidate(candidate: GameRootCandidate): string {
 	const version = candidate.nowVersion ? `eratw ${candidate.nowVersion}` : "eratw（版本未知）"
 	const backup = candidate.isBackupCopy ? " · 备份副本" : ""

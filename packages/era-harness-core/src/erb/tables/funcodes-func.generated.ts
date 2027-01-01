@@ -1,6 +1,6 @@
 // 生成文件（npm run build:erb-tables）——勿手改。
-// 来源: Poboking/emuera-lsp@407ef8f（MIT），函数表（funcodes.tsv：func 节 = 内建函数，method 节 = 成员方法名）。
-// 完整提交号 407ef8f0422f8ef0eeee92822376647f8d993c97；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
+// 来源: Poboking/Kotera@3830607（MIT），函数表（funcodes.tsv：func 节 = 内建函数，method 节 = 成员方法名）。
+// 完整提交号 38306072da7c4c68be60587ec73444dd90ac4b34；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
 export const FUNC_ROWS: ReadonlyArray<readonly [name: string, ret: string, flag: string]> = [
   ['ABS', 'INT', '0'],
   ['ALLSAMES', 'INT', '0'],
@@ -15,6 +15,7 @@ export const FUNC_ROWS: ReadonlyArray<readonly [name: string, ret: string, flag:
   ['CBGREMOVERANGE', 'INT', '0'],
   ['CBGSETBMAPG', 'INT', '0'],
   ['CBGSETBUTTONSPRITE', 'INT', '0'],
+  ['CBGSETCIMG', 'INT', '0'],
   ['CBGSETG', 'INT', '0'],
   ['CBGSETSPRITE', 'INT', '0'],
   ['CBRT', 'INT', '0'],
@@ -349,6 +350,7 @@ export const METHOD_NAMES: readonly string[] = [
   'CBGREMOVERANGE',
   'CBGSETBMAPG',
   'CBGSETBUTTONSPRITE',
+  'CBGSETCIMG',
   'CBGSETG',
   'CBGSETSPRITE',
   'CBRT',

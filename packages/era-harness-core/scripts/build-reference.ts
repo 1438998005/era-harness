@@ -183,7 +183,7 @@ function isSourcePath(repoPath: string): boolean {
  * 页面 slug —— 条目 id 的页面部分。
  *
  * `docs/Reference/PRINT.zh.md` → `PRINT`（**剥掉 Reference 前缀**：
- * 312 条历史 id 保持原样，下游断言与已发布数据零改动）
+ * 历史 Reference id 保持原样，下游断言与已发布数据零改动；2027-01-01 刷新后为 318 条）
  * `docs/Emuera/function.zh.md` → `Emuera/function`
  * `docs/tutorial/x.zh.md` → `tutorial/x`
  */

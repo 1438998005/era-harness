@@ -1,6 +1,6 @@
 // 生成文件（npm run build:erb-tables）——勿手改。
-// 来源: Poboking/emuera-lsp@407ef8f（MIT），内建函数语义表（builtins.tsv，只覆盖函数；语句名见 opcodes）。
-// 完整提交号 407ef8f0422f8ef0eeee92822376647f8d993c97；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
+// 来源: Poboking/Kotera@3830607（MIT），内建函数语义表（builtins.tsv，只覆盖函数；语句名见 opcodes）。
+// 完整提交号 38306072da7c4c68be60587ec73444dd90ac4b34；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
 export type BuiltinRow = readonly [ret: string, minArgs: number, maxArgs: number, omitStart: number, variadic: string, placeholder: 0 | 1, needsExprArgs: 0 | 1];
 
 export const BUILTIN_ROWS: Record<string, BuiltinRow> = {
@@ -17,8 +17,9 @@ export const BUILTIN_ROWS: Record<string, BuiltinRow> = {
   'CBGREMOVERANGE': ['INT', 2, 2, -1, '-', 0, 0],
   'CBGSETBMAPG': ['INT', 1, 1, -1, '-', 0, 0],
   'CBGSETBUTTONSPRITE': ['INT', 6, 7, -1, '-', 0, 0],
+  'CBGSETCIMG': ['INT', 1, 8, 1, '-', 0, 1],
   'CBGSETG': ['INT', 4, 4, -1, '-', 0, 0],
-  'CBGSETSPRITE': ['INT', 4, 4, -1, '-', 0, 0],
+  'CBGSETSPRITE': ['INT', 1, 8, 1, '-', 0, 1],
   'CBRT': ['INT', 1, 1, -1, '-', 0, 0],
   'CHARATU': ['STR', 2, 2, -1, '-', 0, 0],
   'CHARA_TO_ENTITY': ['INT', 1, 1, -1, '-', 0, 0],

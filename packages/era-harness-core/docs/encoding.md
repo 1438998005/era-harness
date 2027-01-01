@@ -56,6 +56,6 @@
 
 - 单测 17 例（`test/encoding.test.ts`）：四种编码往返、BOM 边界、CRLF 保真、UTF-8 BOM 主体损坏、不完整 CP932 双字节、空文件、文件不存在抛错，
   以及 `maxBytes` 的三条：未超限时内容完整、超限时落在整行边界、CP932 双字节不被切断。
-- 真实工程（画蛇添足版）：日志 `utf8Bom`/`ERB`/`config` 读取 lossy=0；ERB 树 300 文件抽样 lossy=0、cp932=0（与画像 §2.8 的 30 样本结论一致：该魔改版全 UTF-8）。
+- 真实工程（画蛇添足版 V19.0.1，2027-01-01 全量复测；本地工程为 `NOW_VERSION 20261220`，上游 `develop` 已到 `Skiav21` / `20261230`，未同步）：日志 `utf8Bom`/`ERB`/`config` 读取 lossy=0；ERB/ERH 4,752 个（4,352 BOM / 400 无 BOM）与 CSV 209 个（196 BOM / 13 无 BOM）全部为合法 UTF-8，非 UTF-8 = 0、CP932 = 0（与画像 §5 的 30 样本结论一致：BOM 27 / UTF-8 3 / CP932 0）。
 
-- **更新**：2026-10-20（新增 `maxBytes` 限流与 `totalBytes`/`truncated` 字段）；2026-12-13（UTF-32 LE/BE BOM：探测顺序照引擎口径、逐码位解码、截断按 4 字节对齐；`detectEncoding` 把 UTF-32BE BOM 归入 unknown——修前纯 ASCII 内容会被误判 utf8、带 BOM 的被判 cp932。口径来源 emuera-lsp `logical.rs decode_bytes_to_text`）
+- **更新**：2026-10-20（新增 `maxBytes` 限流与 `totalBytes`/`truncated` 字段）；2026-12-13（UTF-32 LE/BE BOM：探测顺序照引擎口径、逐码位解码、截断按 4 字节对齐；`detectEncoding` 把 UTF-32BE BOM 归入 unknown——修前纯 ASCII 内容会被误判 utf8、带 BOM 的被判 cp932。口径来源 emuera-lsp `logical.rs decode_bytes_to_text`）；2027-01-01（真实工程全量编码读数按新版本体重测）

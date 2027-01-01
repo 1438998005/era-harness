@@ -14,6 +14,7 @@
  * 许可与来源登记见包根 `NOTICE-emuera-lsp-port.md`。
  */
 import { isIdentifierTerminator } from './identifier.js';
+import { javaUpper } from './upper.js';
 
 /** 逻辑行种类（上游 LineKind：CODE / FUNCTION_LABEL / GOTO_LABEL / SHARP）。 */
 export type ErbLineKind = 'code' | 'function-label' | 'goto-label' | 'sharp';
@@ -23,6 +24,8 @@ export interface ErbLogicalLine {
   filename: string;
   /** 0 基物理行号（与上游一致，显示时 +1）；`{}` 块取**闭合行** `}` 的行号。 */
   lineNo: number;
+  /** 物理行跨度 `[首行, 末行]`（0 基，与 `lineNo` 同尺）：非块行首末相等；`{}` 块为 `{` 行 ..= `}` 行。 */
+  physSpan: readonly [number, number];
   content: string;
 }
 
@@ -177,7 +180,7 @@ class ErbPreprocessor {
   private readonly ppMatch: string[] = [];
 
   constructor(macroNames: readonly string[]) {
-    this.macroKeys = new Set(macroNames.map((m) => m.toUpperCase()));
+    this.macroKeys = new Set(macroNames.map((m) => javaUpper(m)));
   }
 
   get isDisabled(): boolean {
@@ -190,7 +193,7 @@ class ErbPreprocessor {
   }
 
   private isMacroDefined(token: string): boolean {
-    return this.macroKeys.has(token.toUpperCase());
+    return this.macroKeys.has(javaUpper(token));
   }
 
   addKeyword(token: string, token2: string): void {
@@ -330,6 +333,7 @@ export function readLogicalLines(text: string, options: ErbReadOptions = {}): Er
       continue;
     }
     let first = text0.charAt(ws);
+    let physSpan: [number, number] = [curNo, curNo];
 
     // `{}` 行连续块 —— 只在未禁用时生效。
     if (!pp.isDisabled) {
@@ -399,6 +403,7 @@ export function readLogicalLines(text: string, options: ErbReadOptions = {}): Er
         }
         stats.braceOpen += 1;
         stats.braceInner += innerLines;
+        physSpan = [openLine, curNo];
         text0 = parts.join('');
         ws = skipWs(text0, 0, allowFullSpace, debugMode);
         // 块内全空白：原版照样把 EOS 交回，不产逻辑行；闭合行按空行计。
@@ -430,7 +435,7 @@ export function readLogicalLines(text: string, options: ErbReadOptions = {}): Er
     }
     const kind: ErbLineKind =
       first === '#' ? 'sharp' : first === '@' ? 'function-label' : first === '$' ? 'goto-label' : 'code';
-    lines.push({ kind, filename, lineNo: curNo, content: text0.slice(ws) });
+    lines.push({ kind, filename, lineNo: curNo, physSpan, content: text0.slice(ws) });
     stats.logical += 1;
   }
 

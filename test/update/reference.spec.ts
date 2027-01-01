@@ -66,7 +66,7 @@ test("内置快照: 函数头指令已入库（#LOCALSIZE 曾被当重复定义�
 
 test("内置快照: 旧 Reference id 保持扁平，零回归", () => {
 	const referenceEntries = REFERENCE_ENTRIES.filter((entry) => entry.sourcePath?.startsWith("docs/Reference/"))
-	assert.equal(referenceEntries.length, 312)
+	assert.equal(referenceEntries.length, 318)
 	for (const entry of referenceEntries) {
 		assert.ok(!entry.id.includes("/"), `${entry.id} 不该带目录前缀`)
 		assert.equal(entry.pageId, undefined)

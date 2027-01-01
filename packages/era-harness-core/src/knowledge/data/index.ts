@@ -29,4 +29,4 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
 export const KNOWLEDGE_ENTRY_COUNT = KNOWLEDGE_ENTRIES.length;
 
 /** 本批快照日期（取各条目 snapshotAt 的最大值；新增条目时同步） */
-export const KNOWLEDGE_SNAPSHOT_AT = '2026-10-28';
+export const KNOWLEDGE_SNAPSHOT_AT = '2027-01-01';

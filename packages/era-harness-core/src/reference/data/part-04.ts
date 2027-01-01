@@ -1,12 +1,90 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_04: readonly ReferenceEntry[] = [
+  {
+    "id": "Emuera/variables#CDOWN",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "CDOWN",
+    "names": [
+      "CDOWN"
+    ],
+    "signatures": [],
+    "summary": "CDOWN",
+    "body": ""
+  },
+  {
+    "id": "Emuera/variables#CHARANUM",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "CHARANUM",
+    "names": [
+      "CHARANUM"
+    ],
+    "signatures": [],
+    "summary": "在eramaker中可以赋值并保存·加载，但没有使用赋值的方法。",
+    "body": "在eramaker中可以赋值并保存·加载，但没有使用赋值的方法。\n在Emuera中禁止赋值。\n\n### 临时规格表\n\n### eramaker中也存在的变量\n\n|变量名     |类型    |数组          |赋值|保存|禁止|初始值|初始化时机|备注|\n|:----------|:-----|:-------------|:---|:-----|:---|:-----|:---------------------|:---|\n|RESULT     |整数  |一维        |○  |○    |×  |-|-|-|\n|RESULTS    |字符串|一维        |○  |×    |×  |-|-|-|\n|A～Z       |整数  |一维        |○  |○    |○  |-|-|-|\n|COUNT      |整数  |一维        |○  |○    |○  |-|-|`COUNT:0`在`REPEAT`中作为计数器使用  禁用时`REPEAT`不可用|\n|DAY        |整数  |一维        |○  |○    |○  |-|-|-|\n|TIME       |整数  |一维        |○  |○    |○  |-|-|-|\n|MONEY      |整数  |一维        |○  |○    |○  |-|-|-|\n|MASTER     |整数  |一维        |○  |○    |○  |:0 = 0|-|主角角色的**登记编号 (CharaID)** `[VariableCode.MASTER]`，固定为0|\n|TARGET     |整数  |一维        |○  |○    |×  |:0 = 1|-|调教中角色的**登记编号 (CharaID)** `[VariableCode.TARGET]`，当前被调教对象|\n|ASSI       |整数  |一维        |○  |○    |○  |:0 = -1|-|助手角色的**登记编号 (CharaID)** `[VariableCode.ASSI]`，-1表示无助手|\n|PLAYER     |整数  |一维        |○  |○    |○  |:0 = 0|-|当前执行调教的角色的**登记编号 (CharaID)** `[VariableCode.PLAYER]`，等于MASTER或ASSI|\n|ASSIPLAY   |整数  |一维        |○  |○    |○  |:0 = 0|BEGIN TRAIN|-|\n|SELECTCOM  |整数  |一维        |○  |○    |×  |-|-|-|\n|PREVCOM    |整数  |一维        |○  |○    |○  |:0 = -1|BEGIN TRAIN|-|\n|NEXTCOM    |整数  |一维        |○  |○    |○  |:0 = -1|BEGIN TRAIN|-|\n|LOSEBASE   |整数  |一维        |○  |○    |○  |全部0|`@SHOW_USERCOM`结束时|可通过`BASENAME`指定元素|\n|UP         |整数  |一维        |○  |○    |○  |全部0|`@SHOW_USERCOM`结束时  `UPCHECK`时|可通过`PALAMNAME`指定元素|\n|DOWN       |整数  |一维        |○  |○    |○  |全部0|`@SHOW_USERCOM`结束时  `UPCHECK`时|可通过`PALAMNAME`指定元素|\n|PALAMLV    |整数  |一维        |○  |○    |×  |`_replace.csv`  `PALAMLV初始值`|-|-|\n|EXPLV      |整数  |一维        |○  |○    |×  |`_replace.csv`  `EXPLV初始值`|-|-|\n|EJAC       |整数  |一维        |○  |○    |○  |:0 = 10000|-|-|\n|FLAG       |整数  |一维        |○  |○    |○  |-|-|可通过`FLAGNAME`指定元素|\n|TFLAG      |整数  |一维        |○  |○    |○  |全部0|BEGIN TRAIN|可通过`TFLAGNAME`指定元素|\n|ITEM       |整数  |一维        |○  |○    |○  |-|-|可通过`ITEMNAME`指定元素|\n|ITEMSALES  |整数  |一维        |○  |○    |○  |-|-|可通过`ITEMNAME`指定元素|\n|BOUGHT     |整数  |一维        |○  |○    |○  |-|-|-|\n|PBAND      |整数  |一维        |○  |○    |○  |:0 = `_replace.csv``  `PBAND初始值`|-|-|\n|CHARANUM   |整数  |无维        |×  |×    |×  |-|-|无论指定哪个元素都返回角色注册数。|\n|RAND       |整数  |无维        |×  |×    |×  |-|-|`RAND:X`的`X`为`0`或负值时出错  其他情况下返回0～(元素数-1)的随机值。|\n|STR        |字符串|一维        |○  |×    |○  |`STR.CSV`|-|可通过`STRNAME`指定元素|\n|SAVESTR    |字符串|一维        |○  |○    |○  |-|-|可通过`SAVESTRNAME`指定元素|\n|NO         |数值  |角色＋无维|○  |○    |×  |-|-|角色注册编号 (NO) `[VariableCode.NO]`，在`CHARA**.CSV`中通过`编号,**`指定的**静态固定编号**，与动态分配的登记编号 (CharaID) 不同|\n|ISASSI     |数值  |角色＋无维|○  |○    |×  |-|-|在`CHARA**.CSV`中通过`助手,1`指定可从初始状态作为助手处理|\n|NAME       |字符串|角色＋无维|○  |○    |×  |-|-|在`CHARA**.CSV`中通过`姓名,**`指定|\n|CALLNAME   |字符串|角色＋无维|○  |○    |×  |-|-|在`CHARA**.CSV`中通过`称呼,**`指定|\n|BASE       |数值  |角色＋一维|○  |○    |○  |-|-|`ADDCHARA`时所有元素都变为与`MAXBASE`相同值  可通过`BASENAME`指定元素|\n|MAXBASE    |数值  |角色＋一维|○  |○    |○  ||-|在`CHARA**.CSV`中通过`基础,*,**`指定  可通过`BASENAME`指定元素|\n|ABL        |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`能力,*,**`指定  可通过`ABLNAME`指定元素|\n|TALENT     |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`素质,*`指定  可通过`素质,*,**`指定第三个值  可通过TALENTNAME指定元素|\n|EXP        |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`经验,*,**`指定  可通过`EXPNAME`指定元素|\n|MARK       |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`刻印,*,**`指定  可通过`MARKNAME`指定元素|\n|RELATION   |数值  |角色＋一维|○  |○    |○  |`replace.csv`  `RELATION初始值`|-|在`CHARA**.CSV`中通过`相性,*,**`指定  可通过`NAME`或`CALLNAME`指定元素|\n|JUEL       |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`珠,*,**`指定  可通过`PALAMNAME`指定元素|\n|CFLAG      |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`标志,*,**`指定  可通过`CFLAGNAME`指定元素|\n|EQUIP      |数值  |角色＋一维|○  |○    |○  |-|-|在`CHARA**.CSV`中通过`装备物,*,**`指定  可通过`EQUIPNAME`指定元素|\n|TEQUIP     |数值  |角色＋一维|○  |○    |○  |全部0|BEGIN TRAIN|可通过`TEQUIPNAME`指定元素|\n|PALAM      |数值  |角色＋一维|○  |○    |○  |全部0|BEGIN TRAIN|可通过`PALAMNAME`指定元素|\n|STAIN      |数值  |角色＋一维|○  |○    |×  |`_replace.csv`  `污渍初始值`|BEGIN TRAIN|可通过`STAINNAME`指定元素|\n|EX         |数值  |角色＋一维|○  |○    |○  |全部0|BEGIN TRAIN|可通过`EXNAME`指定元素|\n|SOURCE     |数值  |角色＋一维|○  |○    |○  |全部0|BEGIN TRAIN  `@SOURCE_CHECK`结束时|可通过`SOURCENAME`指定元素|\n|NOWEX      |数值  |角色＋一维|○  |○    |○  |全部0|`@EVENTCOM`前|`@USERCOM`前不更新  可通过`EXNAME`指定元素|\n|GOTJUEL    |数值  |角色＋一维|○  |○    |○  |全部0|BEGIN TRAIN|可通过`PALAMNAME`指定元素|\n|ABLNAME    |字符串|一维        |×  |×    |○  |`ABL.CSV`|-|-|\n|TALENTNAME |字符串|一维        |×  |×    |○  |`TALENT.CSV`|-|-|\n|EXPNAME    |字符串|一维        |×  |×    |○  |`EXP.CSV`|-|-|\n|MARKNAME   |字符串|一维        |×  |×    |○  |`MARK.CSV`|-|-|\n|PALAMNAME  |字符串|一维        |×  |×    |○  |`PALAM.CSV`|-|-|\n|ITEMNAME   |字符串|一维        |×  |×    |○  |`ITEM.CSV`|-|-|\n|NOITEM     |整数  |一维        |○  |○    |○  |:0 = gamebase.csv  \"无道具\"|-|可指定0和1以外的值|\n\n<!--下划线部分是eramaker和Emuera规格不同的部分-->\n\n### Emuera专用变量\n\n<!--校对累了，推迟-->\n|变量名|类型|数组|赋值|保存|禁止|初始值|初始化时机|备注|\n|:--|:--|:--|:--|:--|:--|:--|:--|:--|\n|LOCAL|整数|一维|○  |×  |○  |-|-|#LOCALSIZE根据函数改变元素数 **⚠过时，新游戏建议VariableSize.csv设为-1禁用**|\n|LOCALS|字符串|一维|○  |×  |○  |-|-|#LOCALSSIZE根据函数改变元素数 **⚠过时，新游戏建议VariableSize.csv设为-1禁用**|\n|ARG|整数|一维|○  |×  |○  |任意|函数被调用时※|※仅在作为参数设置时  每个函数确保参数定义的元素数|\n|ARGS|字符串|一维|○  |×  |○  |任意|函数被调用时※|※仅在作为参数设置时  每个函数确保参数定义的元素数|\n|(Private)|任意|任意|任意|×  |×  |任意|游戏开始  函数被调用时※|※仅在作为参数设置时  在函数中用#DIM或#DIMS定义|\n|(Refer)|任意|任意|※|※|×  |-|-|※依赖引用目标  在函数中的\"#DIM REF\"或\"#DIMS REF\"定义|\n|(Wide_area)|任意|任意|任意|任意|×  |任意|游戏开始|在ERH中用#DIM或#DIMS定义|\n|GLOBAL|整数|一维|○  |※|×  |-|-|※通过SAVEGLOBAL保存、LOADGLOBAL加载  可通过GLOBALNAME指定元素|\n|GLOBALS|字符串|一维|○  |※|×  |-|-|※通过SAVEGLOBAL保存、LOADGLOBAL加载  可通过GLOBALSNAME指定元素|\n|LINECOUNT|整数|无维|×  |×  |×  |-|-|-|\n|ISTIMEOUT|整数|无维|×|×|×|0|TINPUT系列指令执行时|TINPUT系列指令超时时赋值为1|\n|`__INT_MAX__`|整数|无维|×|×|×|9223372036854775807|-|-|\n|`__INT_MIN__`|整数|无维|×|×|×|-9223372036854775808|-|-|\n|RANDDATA|整数|一维|○|○|×|-|-|-|\n|TSTR|字符串|一维|○|×|○|全部空字符串|BEGIN TRAIN|可通过TSTRNAME指定元素|\n|DA|整数|二维|○|○|○|-|-|-|\n|DB|整数|二维|○|○|○|-|-|-|\n|DC|整数|二维|○|○|○|-|-|-|\n|DD|整数|二维|○|○|○|-|-|-|\n|DE|整数|二维|○|○|○|-|-|-|\n|DITEMTYPE|整数|二维|○|○|○|-|-|-|\n|TA|整数|三维|○|○|○|-|-|-|\n|TB|整数|三维|○|○|○|-|-|-|\n|NICKNAME|字符串|角色＋无维|○|○|×|-|-|在CHARA**.CSV中通过\"昵称,**\"指定|\n|MASTERNAME|字符串|角色＋无维|○|○|×|-|-|在CHARA**.CSV中通过\"主人的称呼,**\"指定|\n|DOWNBASE|整数|角色＋一维|○|○|○|全部0|@SHOW_USERCOM结束时|可通过BASENAME指定元素|\n|CUP|整数|角色＋一维|○|○|○|全部0|@SHOW_USERCOM结束时  UPCHECK时|可通过PALAMNAME指定元素|\n|CDOWN|整数|角色＋一维|○|○|○|全部0|@SHOW_USERCOM结束时  UPCHECK时|可通过PALAMNAME指定元素|\n|TCVAR|整数|角色＋一维|○|○|○|全部0|BEGIN TRAIN|可通过TCVARNAME指定元素|\n|CSTR|字符串|角色＋一维|○|○|○|-|-|在CHARA**.CSV中通过\"CSTR,*,**\"指定|  可通过CSTRNAME指定元素|\n|CDFLAG|整数|角色＋二维|○|○|○|-|-|可通过CFDLAGNAME1和CDFLAGNAME2指定元素  注意元素数的初始设置值为1･1|\n|ITEMPRICE|整数|一维|×|×|○|item.csv|-|可通过ITEMNAME指定元素|\n|TRAINNAME|字符串|一维|×|×|○|train.csv|-|-|\n|BASENAME|字符串|一维|×|×|○|base.csv|-|-|\n|EQUIPNAME|字符串|一维|×|×|○|equip.csv|-|-|\n|TEQUIPNAME|字符串|一维|×|×|○|tequip.csv|-|-|\n|STAINNAME|字符串|一维|×|×|○|stain.csv|-|-|\n|EXNAME|字符串|一维|×|×|○|ex.csv|-|-|\n|SOURCENAME|字符串|一维|×|×|○|source.csv|-|-|\n|FLAGNAME|字符串|一维|×|×|○|flag.csv|-|-|\n|TFLAGNAME|字符串|一维|×|×|○|tflag.csv|-|-|\n|CFLAGNAME|字符串|一维|×|×|○|cflag.csv|-|-|\n|TCVARNAME|字符串|一维|×|×|○|tcvar.csv|-|-|\n|STRNAME|字符串|一维|×|×|○|strname.csv|-|在str.csv中指定的是STR的内容，不是元素名|\n|TSTRNAME|字符串|一维|×|×|○|tstr.csv|-|-|\n|CSTRNAME|字符串|一维|×|×|○|cstr.csv|-|-|\n|SAVESTRNAME|字符串|一维|×|×|○|savestr.csv|-|-|\n|CDFLAGNAME1|字符串|一维|×|×|○|cdflag1.csv|-|-|\n|CDFLAGNAME2|字符串|一维|×|×|○|cdflag2.csv|-|-|\n|GLOBALNAME|字符串|一维|×|×|○|global.csv|-|-|\n|GLOBALSNAME|字符串|一维|×|×|○|globals.csv|-|-|\n|GAMEBASE_AUTHOR|字符串|无维|×|×|×|gamebase.csv  \"作者\"|-|-|\n|GAMEBASE_INFO|字符串|无维|×|×|×|gamebase.csv  \"追加信息\"|-|-|\n|GAMEBASE_YEAR|字符串|无维|×|×|×|gamebase.csv  \"制作年\"|-|-|\n|GAMEBASE_TITLE|字符串|无维|×|×|×|gamebase.csv  \"标题\"|-|-|\n|GAMEBASE_GAMECODE|整数|无维|×|×|×|gamebase.csv  \"代码\"|-|-|\n|GAMEBASE_VERSION|整数|无维|×|×|×|gamebase.csv  \"版本\"|-|-|\n|GAMEBASE_ALLOWVERSION|整数|无维|×|×|×|gamebase.csv  \"版本差异承认\"|-|-|\n|GAMEBASE_DEFAULTCHARA|整数|无维|×|×|×|gamebase.csv  \"最初就在的角色\"|-|-|\n|GAMEBASE_NOITEM|整数|无维|×|×|×|gamebase.csv  \"无道具\"|-|-|\n|WINDOW_TITLE|字符串|无维|○|×|×|gamebase.csv  \"窗口标题\"※|-|※没有时从\"标题\"和\"版本\"生成  没有\"标题\"时为\"Emuera\"|\n|MONEYLABEL|字符串|无维|×|×|×|_replace.csv  \"货币单位\"※|-|※没有时为\"$\"|\n|DRAWLINESTR|字符串|无维|×|×|×|_replace.csv  \"DRAWLINE字符\"※|-|※没有时为\"-\"的重复|\n|LASTLOAD_VERSION|整数|无维|×|×|×|-1|游戏开始  RESETDATA时|加载时值更新|\n|LASTLOAD_NO|整数|无维|×|×|×|-1|游戏开始  RESETDATA时|加载时值更新|\n|LASTLOAD_TEXT|字符串|无维|×|×|×|空字符串|游戏开始  RESETDATA时|加载时值更新|\n|SAVEDATA_TEXT|字符串|无维|○|※|×|※※|@SAVEINFO开始时|※作为存档数据标题保存  ※※表示当前时间的字符串|"
+  },
+  {
+    "id": "Emuera/variables#CSTR",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "CSTR",
+    "names": [
+      "CSTR"
+    ],
+    "signatures": [],
+    "summary": "可保存的字符串数组变量。",
+    "body": "可保存的字符串数组变量。\n`CFLAG`的字符串版本。\n在`chara*.csv`中指定为`CSTR`。"
+  },
+  {
+    "id": "Emuera/variables#CUP",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "CUP",
+    "names": [
+      "CUP"
+    ],
+    "signatures": [],
+    "summary": "CUP",
+    "body": ""
+  },
+  {
+    "id": "Emuera/variables#DITEMTYPE",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "DITEMTYPE",
+    "names": [
+      "DITEMTYPE"
+    ],
+    "signatures": [],
+    "summary": "※此变量已废弃。请考虑使用#DIM、#DIMS并根据用途命名。",
+    "body": "### DA ～ DE\n\n**※此变量已废弃。请考虑使用#DIM、#DIMS并根据用途命名。**\n**详情请参考用户定义的变量。**\n\n固定长度的整数型二维数组。\n像`DITEMTYPE:1:2`这样调用。参数不能省略。\neramaker的二维数组第一参数指定角色登记编号 (CharaID)，因此数组大小因`CHARANUM`而异。\n`DITEMTYPE`等二维数组保持`VariableSize.csv`中指定的大小不变。\n作为`VARSIZE`指令的目标时，元素数分别赋值给`RESULT:0`和`RESULT:1`。\n如果在`VariableSize.csv`中设置`DITEMTYPE,100,200`，则可使用`DITEMTYPE:99:199`，`VARSIZE`指令中`RESULT:0`和`RESULT:1`会被赋值为`100`和`200`。\n\n### TA, TB\n\n**※此变量已废弃。请考虑使用#DIM、#DIMS并根据用途命名。**\n**详情请参考用户定义的变量。**\n\n固定长度的整数型三维数组。\n像`TA:1:2:3`这样调用。参数不能省略。\n大小标准为`100×100×100`。即可以使用`TA:99:99:99`。\n可在`VariableSize.csv`中更改大小，但不能指定总计超过100万的大小。\n作为`VARSIZE`指令的目标时，各元素数分别赋值给`RESULT:0`、`RESULT:1`和`RESULT:2`。\n\n### （用户定义的多维数组变量）\n\n从ver1.808开始，可以通过定义#DIM或#DIMS定义的变量成为多维数组。\n详情请参考用户定义的变量。\n\n### 调试变量\n\n调试变量是提供调试信息的变量。\n调试变量只在以调试模式启动时返回有意义的值。\n在通常模式启动时返回`空字符串`或`0`。\n\n全部名字前后都有两个下划线`_`。\n\n### __FILE__\n\n一维只读变量。\n返回当前执行脚本的文件名。\n文件名与错误信息等相同，包含文件夹结构和扩展名。\n\n在系统输入等待期间从调试命令或变量监视引用时等，\n当前没有执行脚本时返回空字符串。\n\n### __LINE__\n\n一维只读变量。\n返回当前执行脚本的行号。\n行号与错误信息等相同，从1开始的数字。\n\n当前没有执行脚本时返回-1。\n\n### __FUNCTION__\n\n一维只读变量。\n返回当前执行的函数名。\n函数名不包含`@`和参数列表。\n\n当前没有执行脚本时返回空字符串。\n\n### 其他"
+  },
+  {
+    "id": "Emuera/variables#DOWNBASE",
+    "pageId": "Emuera/variables",
+    "sourcePath": "docs/Emuera/variables.zh.md",
+    "localOnly": true,
+    "title": "DOWNBASE",
+    "names": [
+      "DOWNBASE"
+    ],
+    "signatures": [],
+    "summary": "DOWNBASE",
+    "body": ""
+  },
   {
     "id": "Emuera/variables#GLOBAL",
     "pageId": "Emuera/variables",
@@ -720,185 +798,5 @@ export const ENTRIES_PART_04: readonly ReferenceEntry[] = [
     "summary": "为流程中的 INPUT（例如在 @SHOW_SHOP 内）添加默认值、是否允许左键点击以及是否允许跳过等选项。",
     "body": "!!! info \"API\"\n\n\t```erb\n\tFLOWINPUT default(, AllowLeftClick, AllowSkip, ForceSkip)\n\tFLOWINPUTS toggle(, default)\n\t```\n\n\t为流程中的 INPUT（例如在 `@SHOW_SHOP` 内）添加默认值、是否允许左键点击以及是否允许跳过等选项。\n\t以下是各选项的引用说明：\n\n\t```\n\t`INPUT`, `INPUTS`, `ONEINPUT`, `ONEINPUTS` 新增第二参数（整数类型，可省略，默认值为 `0`）\n\n    `TINPUT`, `TINPUTS`, `TONEINPUT`, `TONEINPUTS` 新增第五参数（整数类型，可省略，默认值为 `0`）\n\n    - 追加引数`==0`时，或省略时 与原版行为相同。\n    - 追加引数`!=0`时 将鼠标点击视为回车键（向`RESULTS`代入空字符串。若按下按钮，则将按钮索引代入`RESULTS:1`），左键点击时`RESULT:1`设为`1`，右键点击时`RESULT:1`设为`2`。同时，若按下++shift++、++ctrl++、++alt++键，则将其按键状态保存到`RESULT:2`中。（bit 16 17 18）\n    ```\n    ```\n    `INPUT`、`INPUTS`、`ONEINPUT`、`ONEINPUTS` 新增第三参数（整数型，可省略，默认值为`0`）\n\n    `TINPUT`、`TINPUTS`、`TONEINPUT`、`TONEINPUTS` 新增第六参数（整数型，可省略，默认值为`0`）\n\n    - 当追加参数 `==0` 或省略时，行为与原版相同\n    - 当追加参数 `!=0` 时，在右键等导致的跳过过程中不进行输入等待\n    但默认值会被应用。与上述 `INPUT系命令接受鼠标点击` 功能并用时，默认值会分别代入 `RESULT:1` 及 `RESULTS:1`；\n    未并用时，默认值会照常代入 `RESULT:0` 及 `RESULTS:0`\n    在 EEv46 中增加了第四参数。若设置为非0，则会向 `RESULT` 填入默认值并强制跳过\n    ```\n\n    FLOWINPUTS在第一参数非0时启用。启用后，系统流程上的所有 `INPUT` 都将被视为 `INPUTS` 处理\n    在商店画面等根据输入值改变处理的场景，建议使用 `FLOWINPUT` 来设置默认值。其他行为控制也通过 `FLOWINPUT` 进行\n\n!!! hint \"提示\"\n\n\t指令和表达式函数均支持此功能。\n\n### 相关项目\n- BEGIN",
     "sourcePath": "docs/Reference/FLOWINPUT.zh.md"
-  },
-  {
-    "id": "FONT_OPERATION",
-    "title": "字体操作相关",
-    "names": [
-      "FONTBOLD",
-      "FONTITALIC",
-      "FONTSTYLE",
-      "FONTREGULAR",
-      "GETSTYLE",
-      "FONT_OPERATION"
-    ],
-    "signatures": [
-      {
-        "name": "FONTBOLD",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "FONTITALIC",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "FONTSTYLE",
-        "params": "`int`",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "FONTREGULAR",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "GETSTYLE",
-        "params": "无",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "将后续文字更改为指定样式",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tFONTBOLD\n\tFONTITALIC\n\tFONTSTYLE\n\tFONTREGULAR bitStyle\n\tint GETSTYLE\n    ```\n\t将后续文字更改为指定样式\n\t`BOLD`和`ITALIC`可以叠加（粗斜体）\n\t调用`REGULAR`将取消粗体和斜体设置\n\n\tFONTSTYLE 将后续文字更改为指定样式。\n\t0为常规，1为粗体（与`FONTBOLD`同义），2为斜体（与`FONTITALIC`同义），4为删除线，8为下划线。\n\t这些样式可以按位组合。\n\t例如，FONTSTYLE 3 表示粗体且斜体。\n\t`FONTBOLD`、`FONTITALIC`会在当前样式上分别添加粗体、斜体样式。\n\t`FONTREGULAR`等同于`FONTSTYLE 0`，即恢复为常规样式。\n\n    `GETSTYLE` 会将当前字体的样式（粗体、斜体等）赋值给 `RESULT:0`。\n    这与 `SETSTYLE` 指令指定的值相同。\n    当未执行 `SETSTYLE` 指令时，返回 `0`。\n\n!!! hint \"提示\"\n\n    只有 `GETSTYLE` 支持在表达式中作为函数使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tFONTSTYLE 1 + 2\n\t\tPRINTL 粗体+斜体\n\t\tFONTSTYLE 5\n\t\tPRINTL 粗体+删除线\n\t\tFONTITALIC\n\t\tPRINTL 粗体+斜体+删除线\n\t\tPRINTFORML GETSTYLE:{GETSTYLE()}\n\t\tFONTSTYLE 0\n\t\tPRINTW 正常\n    ```\n\t![](../assets/images/FONT_OPERATION.png)",
-    "sourcePath": "docs/Reference/FONT_OPERATION.zh.md"
-  },
-  {
-    "id": "FOR",
-    "title": "FOR-NEXT",
-    "names": [
-      "FOR",
-      "NEXT",
-      "REPEAT",
-      "REND",
-      "X"
-    ],
-    "signatures": [
-      {
-        "name": "FOR",
-        "params": "`integerVariable`, `int`, `int`(, `int`)",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "NEXT",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "FOR～NEXT 是 REPEAT～REND 的功能增强版。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    FOR integerVariable, startNum, endNum(, value)\n    ```\n    `FOR～NEXT` 是 `REPEAT～REND` 的功能增强版。\n    第一个参数表示用于计数的变量（在 `REPEAT` 中始终是 `COUNT:0`）。\n    第二个参数表示最初赋值给变量的值（在 `REPEAT` 中始终是 `0`）。\n    第三个参数表示循环结束的值（相当于 `REPEAT` 中可设置的值）。\n    第四个参数表示每次循环累加的值（在 `REPEAT` 中始终是 `1`）。\n\n    ```erb\n    FOR COUNT, 0, X\n        ;～～\n    NEXT\n    REPEAT X\n        ;～～\n    REND\n    ```\n\n\t上面的两个语句功能几乎相同。\n\t两者都是执行X次循环的语法，在循环过程中可以使用`CONTINUE`或`BREAK`。\n\t不同之处在于可以指定用于计数的变量，并且可以更改起始值和步长。\n\t此外，`FOR～NEXT`可以嵌套使用。\n\n    ```erb\n\tFOR Y, 0, 100\n\t\tFOR X, 0, 100\n\t\t\t～～\n\t\tNEXT\n\tNEXT\n\t```\n\n    第1个参数`integerVariable`只能指定数值类型的变量，不能使用角色变量。\n    第4个参数`value`是可选的，如果省略则默认为`1`。\n    当`value`为正值时，在每次循环时向`integerVariable`变量增加`value`值，直到达到第3个参数`endNum`时循环结束。\n    当`value`为负值时，当`integerVariable`变量的值小于等于`endNum`时循环结束。\n    如果`value`为0，则会产生无限循环，直到执行`BREAK`语句才会退出。\n    各个值在循环开始时就被固定下来，即使在循环过程中变量发生变化也不会受到影响。\n    以下两个例子会产生相同的结果。\n\n    ```erb\n    ;１\n    X = 10\n    FOR COUNT:X, 0, X, X/10\n        X = 10000\n    NEXT\n    ;２\n    FOR COUNT:10, 0, 10, 10/10\n        X = 10000\n    NEXT\n    ```\n    此外，如果通过 `GOTO` 等指令直接跳转到 `FOR～NEXT` 循环内部，其行为与 `REPEAT～REND` 类似：会从进入点开始正常执行，直到 `NEXT` 指令的前一行，然后忽略 `NEXT` 指令，并从下一行继续执行。\n\n!!! hint \"提示\"\n\n    仅支持指令。\n\n### 相关项目\n- REPEAT-REND\n- WHILE-WEND\n- CONTINUE,BREAK",
-    "sourcePath": "docs/Reference/FOR.zh.md"
-  },
-  {
-    "id": "FORCE_BEGIN",
-    "title": "FORCE_BEGIN",
-    "names": [
-      "FORCE_BEGIN"
-    ],
-    "signatures": [
-      {
-        "name": "FORCE_BEGIN",
-        "params": "`string`",
-        "returns": "`void`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "忽略流程控制的影响，强制执行 BEGIN 命令。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    FORCE_BEGIN SystemFuncName\n    ```\n\n    忽略流程控制的影响，强制执行 `BEGIN` 命令。\n\n!!! hint \"提示\"\n\n    只能在命令中使用。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        BEGIN ABLUP\n\n    @SHOW_JUEL\n        PRINTL @SHOW_JUEL\n        FORCE_BEGIN SHOP\n\n    @EVENTSHOP\n        PRINTL @EVENTSHOP\n\n    @SHOW_SHOP\n        PRINTL @SHOW_SHOP\n        FORCE_BEGIN TURNEND\n\n    @EVENTTURNEND\n        PRINTL @EVENTTURNEND\n        WAIT\n\n    ```\n\n    ```text\n    @SHOW_JUEL\n    @EVENTSHOP\n    @SHOW_SHOP\n    @EVENTTURNEND\n    ```\n\n### 相关项目\n- BEGIN",
-    "sourcePath": "docs/Reference/FORCE_BEGIN.zh.md"
-  },
-  {
-    "id": "FORCE_QUIT",
-    "title": "FORCE_QUIT",
-    "names": [
-      "FORCE_QUIT"
-    ],
-    "signatures": [
-      {
-        "name": "FORCE_QUIT",
-        "params": "`void`",
-        "returns": "`void`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "未附加 WAIT 的 QUIT。（即直接退出）",
-    "body": "!!! info \"API\"\n\n\t```erb\n\tFORCE_QUIT\n\t```\n\n\t未附加 `WAIT` 的 `QUIT`。（即直接退出）\n\n!!! hint \"提示\"\n\n    只能作为命令使用。\n\n### 相关项目\n- QUIT",
-    "sourcePath": "docs/Reference/FORCE_QUIT.zh.md"
-  },
-  {
-    "id": "FORCE_QUIT_AND_RESTART",
-    "title": "FORCE_QUIT_AND_RESTART",
-    "names": [
-      "FORCE_QUIT_AND_RESTART"
-    ],
-    "signatures": [
-      {
-        "name": "FORCE_QUIT_AND_RESTART",
-        "params": "`void`",
-        "returns": "`void`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "未附加 WAIT 的 QUITANDRESTART。（即直接重启）",
-    "body": "!!! info \"API\"\n\n    ```erb\n    FORCE_QUIT_AND_RESTART\n    ```\n\n    未附加 `WAIT` 的 `QUIT_AND_RESTART`。（即直接重启）\n\n!!! hint \"提示\"\n\n    只能作为命令使用。\n\t\t未插入输入等待，导致连续执行（死循环）的情况下弹出警告对话框。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n\n        FORCE_QUIT_AND_RESTART\n    ```\n\n    ![](../assets/images/FORCE_QUIT_AND_RESTART.png)\n\n### 相关项目\n- QUIT_AND_RESTART",
-    "sourcePath": "docs/Reference/FORCE_QUIT_AND_RESTART.zh.md"
-  },
-  {
-    "id": "FORCEKANA",
-    "title": "FORCEKANA",
-    "names": [
-      "FORCEKANA"
-    ],
-    "signatures": [
-      {
-        "name": "FORCEKANA",
-        "params": "`int`",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "指定显示命令的平假名/片假名转换。",
-    "body": "!!! info \"API \"\n\n    ```erb\n\tFORCEKANA int\n    ```\n\t指定显示命令的平假名/片假名转换。\n\t对包含关键字`K`的各种`PRINT`系命令有效。\n\t根据参数指定的值，会产生以下影响。\n\n    - 0:不进行转换\n    - 1:平假名→片假名\n    - 2:片假名→平假名（仅全角）\n    - 3:片假名→平假名（全角、半角均转换）\n\n!!! hint \"提示\"\n\n    仅支持命令。",
-    "sourcePath": "docs/Reference/FORCEKANA.zh.md"
   }
 ];

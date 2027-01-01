@@ -1,7 +1,7 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
@@ -330,6 +330,132 @@ export const ENTRIES_PART_01: readonly ReferenceEntry[] = [
     "summary": "DEBUG 系列命令仅在以调试模式启动时才会执行。",
     "body": "!!! info \"API\"\n\n    ```erb\n\tASSERT bool\n    ```\n\t`DEBUG` 系列命令仅在以[调试模式](../Emuera/debug.zh.md)启动时才会执行。\n\t在非调试模式下，这些命令不会执行任何操作。\n\t在非调试模式下，甚至不会解析参数，因此即使<格式化字符串>中存在错误，也不会导致报错。\n\n    `ASSERT` 在参数为真（非零）时，不执行任何操作。\n    当参数为假（0）时，会输出错误并停止脚本执行。\n\n!!! hint \"提示\"\n\n    仅支持命令形式。\n\n### 相关项目\n* THROW",
     "sourcePath": "docs/Reference/ASSERT.zh.md"
+  },
+  {
+    "id": "AUDIO_BUS",
+    "title": "AUDIO_BUS",
+    "names": [
+      "AUDIO_BUS"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_BUS",
+        "params": "`string`, `int`, `int`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "操作总线音量/静音/停止。1＝已应用，0＝no-op，-1＝非法，-2＝不支持。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_BUS Bus, Op, Value, DurMs\n    ```\n\n    操作总线音量/静音/停止。1＝已应用，0＝no-op，-1＝非法，-2＝不支持。\n\n!!! hint \"提示\"\n\n    - `Bus` 为 `master` / `bgm` / `se` / `voice`；`bgm`/`se` 始终可用，`master`/`voice` 需要 `audio.bus`。\n    - `Op`: VOLUME=0 / MUTE=1 / STOP_ALL=2。\n    - `STOP_ALL` 的 `Value` 是 `includePaused`（0/1，默认 0）；`DurMs` 是淡出（需要 transitions）。\n    - v1 不做总线音量淡变（volume/mute 的 `DurMs` 被忽略并计 degraded）。\n\n### 常量\n\n| 常量 | 值 |\n| :--- | :--- |\n| `AUDIO_BUSOP_VOLUME` | 0 |\n| `AUDIO_BUSOP_MUTE` | 1 |\n| `AUDIO_BUSOP_STOP_ALL` | 2 |\n| `AUDIO_BUS_MASTER` | 0 |\n| `AUDIO_BUS_BGM` | 1 |\n| `AUDIO_BUS_SE` | 2 |\n| `AUDIO_BUS_VOICE` | 3 |\n\n### 相关项目\n- AUDIO_BUS_QUERY\n- AUDIO_DUCK",
+    "sourcePath": "docs/Reference/AUDIO_BUS.zh.md"
+  },
+  {
+    "id": "AUDIO_BUS_QUERY",
+    "title": "AUDIO_BUS_QUERY",
+    "names": [
+      "AUDIO_BUS_QUERY"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_BUS_QUERY",
+        "params": "`string`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "查询总线意图/有效音量/静音/duck/声部数。未知返回 -1，缺 cap 返回 -2。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_BUS_QUERY Bus, Field\n    ```\n\n    查询总线意图/有效音量/静音/duck/声部数。未知返回 -1，缺 cap 返回 -2。\n\n!!! hint \"提示\"\n\n    - `Field`: VOLUME=0 / EFFECTIVE_VOLUME=1 / MUTE=2 / DUCK_DB=3 / VOICES=4。\n    - `DUCK_DB` 是 VM 意图值（十分之一 dB，120＝-12.0 dB），不依赖 FE 回供。\n    - `VOICES` 统计全部非终态实例（含旧 11 槽）。\n    - 缺少 `audio.bus` 时，`master` / `voice` 返回 -2。\n\n### 常量\n\n| 常量 | 值 |\n| :--- | :--- |\n| `AUDIO_BQF_VOLUME` | 0 |\n| `AUDIO_BQF_EFFECTIVE_VOLUME` | 1 |\n| `AUDIO_BQF_MUTE` | 2 |\n| `AUDIO_BQF_DUCK_DB` | 3 |\n| `AUDIO_BQF_VOICES` | 4 |\n\n### 相关项目\n- AUDIO_BUS\n- AUDIO_DUCK\n- AUDIO_QUERY",
+    "sourcePath": "docs/Reference/AUDIO_BUS_QUERY.zh.md"
+  },
+  {
+    "id": "AUDIO_CTL",
+    "title": "AUDIO_CTL",
+    "names": [
+      "AUDIO_CTL"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_CTL",
+        "params": "`int`, `int`, `any`, `int`(, `int`, `string`)",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "控制播放实例。1＝已应用，0＝no-op，-1＝未知/终态/非法，-2＝不支持。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_CTL Handle, Op, Value, DurMs(, PreservePitch, Curve)\n    ```\n\n    控制播放实例。1＝已应用，0＝no-op，-1＝未知/终态/非法，-2＝不支持。\n\n!!! hint \"提示\"\n\n    - `Op`: STOP=0 / PAUSE=1 / RESUME=2 / SEEK=3 / VOLUME=4 / FADE=5 / RATE=6 / PRIORITY=7 / LOOP=8。\n    - `SEEK` 需要 `audio.transitions`（缺失返回 -2）；`FADE` 必须给 `DurMs`。\n    - `RATE` 的 `Value` 是百分比（100＝1.0x）；`PreservePitch` 仅对 RATE 有效。\n    - 对 `pending` / `deferred` 的 VOLUME/RATE/LOOP/FADE 记录意图并返回 1。\n    - `STOP` 的 `DurMs` 是淡出；`Curve` 为 `linear` / `log` / `sine`。\n\n### 常量\n\n| 常量 | 值 |\n| :--- | :--- |\n| `AUDIO_OP_STOP` | 0 |\n| `AUDIO_OP_PAUSE` | 1 |\n| `AUDIO_OP_RESUME` | 2 |\n| `AUDIO_OP_SEEK` | 3 |\n| `AUDIO_OP_VOLUME` | 4 |\n| `AUDIO_OP_FADE` | 5 |\n| `AUDIO_OP_RATE` | 6 |\n| `AUDIO_OP_PRIORITY` | 7 |\n| `AUDIO_OP_LOOP` | 8 |\n\n### 相关项目\n- AUDIO_PLAY\n- AUDIO_QUERY",
+    "sourcePath": "docs/Reference/AUDIO_CTL.zh.md"
+  },
+  {
+    "id": "AUDIO_DUCK",
+    "title": "AUDIO_DUCK",
+    "names": [
+      "AUDIO_DUCK"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_DUCK",
+        "params": "`string`, `string`, `int`(, `int`, `int`)",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "安装/覆盖/关闭避让（duck）规则。1＝已应用，0＝无变化，-1＝非法，-2＝不支持。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_DUCK SourceBus, TargetBus, DuckDb(, AttackMs, ReleaseMs)\n    ```\n\n    安装/覆盖/关闭避让（duck）规则。1＝已应用，0＝无变化，-1＝非法，-2＝不支持。\n\n!!! hint \"提示\"\n\n    - `SourceBus` / `TargetBus` 为 `bgm` / `se` / `voice`；`target=master` 与 `source=target` 返回 -1。\n    - `DuckDb` 为 -80〜0 的整数 dB；0 表示关闭该规则。\n    - 多条规则命中同一 target 时取 `min`（最大衰减），不叠乘。\n    - `AttackMs` / `ReleaseMs` 默认 80 / 300；缺少 `audio.bus` 返回 -2。\n\n### 相关项目\n- AUDIO_BUS\n- AUDIO_BUS_QUERY",
+    "sourcePath": "docs/Reference/AUDIO_DUCK.zh.md"
+  },
+  {
+    "id": "AUDIO_PLAY",
+    "title": "AUDIO_PLAY",
+    "names": [
+      "AUDIO_PLAY"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_PLAY",
+        "params": "`string`, `string`, `int`, `int`, `int`(, `int`, `int`, `int`, `int`, `int`, `int`, `real`)",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "创建一个 EWP audio v1 播放实例，返回 VM 分配的句柄（0＝拒绝）。需要 audio.instances。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_PLAY MediaFile, Bus, Volume, Loop, FadeMs(, Priority, MaxInstances, Flags, CrossfadeFrom, CrossfadeMs, PreservePitch, Rate)\n    ```\n\n    创建一个 EWP audio v1 播放实例，返回 VM 分配的句柄（0＝拒绝）。需要 `audio.instances`。\n\n!!! hint \"提示\"\n\n    - 句柄 ≥1、单调递增、会话内不复用；0＝拒绝。\n    - `Bus` 为 `bgm` / `se` / `voice`；`voice` 需要 `audio.bus`，`master` 不可作为实例 bus。\n    - `Flags`: bit0=`AUDIO_FLAG_STEAL_NONE`(1)，bit1=`AUDIO_FLAG_IF_CHANGED`(2)。`if_changed` 与 `crossfadeFrom` 同时给出返回 0。\n    - `CrossfadeFrom`: 0＝无，-1＝同 bus 最老 live 实例，>0＝具体句柄。`CrossfadeMs` 省略＝`FadeMs`；0＝硬切。\n    - `Rate` 是第 12 参（0.1〜10.0，默认 1.0）。入场参数原子给出，不会先以 1.0x 起播一帧。\n    - v0.2 会话按 fail-closed 返回 0，不回退旧 `audio.bgm/se` 通道。\n\n### 常量\n\n| 常量 | 值 |\n| :--- | :--- |\n| `AUDIO_FLAG_STEAL_NONE` | 1 |\n| `AUDIO_FLAG_IF_CHANGED` | 2 |\n\n### 相关项目\n- AUDIO_CTL\n- AUDIO_QUERY\n- AUDIO_BUS",
+    "sourcePath": "docs/Reference/AUDIO_PLAY.zh.md"
+  },
+  {
+    "id": "AUDIO_QUERY",
+    "title": "AUDIO_QUERY",
+    "names": [
+      "AUDIO_QUERY"
+    ],
+    "signatures": [
+      {
+        "name": "AUDIO_QUERY",
+        "params": "`int`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "查询实例状态/位置/音量等。未知 handle/field 返回 -1。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    AUDIO_QUERY Handle, Field\n    ```\n\n    查询实例状态/位置/音量等。未知 handle/field 返回 -1。\n\n!!! hint \"提示\"\n\n    - `Field`: STATE=0 / POS=1 / DUR=2 / RATE=3 / VOLUME=4 / EFFECTIVE_VOLUME=5 / PRIORITY=6 / STOLEN_BY=7 / PITCH_PRESERVED=8 / LATENCY=9 / BUS=10 / LOOP=11。\n    - `STATE` 返回枚举值（PENDING=1…STOLEN=8）；`STOLEN_BY` 为 0＝未被抢。\n    - `EFFECTIVE_VOLUME` 仅在 `audio.meta`＋`audio.feedback` 有回供时可用（否则 -1；ERB 侧四舍五入为整数）。\n    - `LATENCY` 是设备级读数，未知为 -1；终态句柄在淘汰前仍可查询。\n\n### 常量\n\n| 常量 | 值 |\n| :--- | :--- |\n| `AUDIO_QF_STATE` | 0 |\n| `AUDIO_QF_POS` | 1 |\n| `AUDIO_QF_DUR` | 2 |\n| `AUDIO_QF_RATE` | 3 |\n| `AUDIO_QF_VOLUME` | 4 |\n| `AUDIO_QF_EFFECTIVE_VOLUME` | 5 |\n| `AUDIO_QF_PRIORITY` | 6 |\n| `AUDIO_QF_STOLEN_BY` | 7 |\n| `AUDIO_QF_PITCH_PRESERVED` | 8 |\n| `AUDIO_QF_LATENCY` | 9 |\n| `AUDIO_QF_BUS` | 10 |\n| `AUDIO_QF_LOOP` | 11 |\n\n| 状态 | 值 |\n| :--- | :--- |\n| `AUDIO_STATE_PENDING` | 1 |\n| `AUDIO_STATE_PLAYING` | 2 |\n| `AUDIO_STATE_PAUSED` | 3 |\n| `AUDIO_STATE_DEFERRED` | 4 |\n| `AUDIO_STATE_ENDED` | 5 |\n| `AUDIO_STATE_FAILED` | 6 |\n| `AUDIO_STATE_STOPPED` | 7 |\n| `AUDIO_STATE_STOLEN` | 8 |\n\n### 相关项目\n- AUDIO_PLAY\n- AUDIO_CTL\n- AUDIO_BUS_QUERY",
+    "sourcePath": "docs/Reference/AUDIO_QUERY.zh.md"
   },
   {
     "id": "AWAIT",
@@ -953,133 +1079,5 @@ export const ENTRIES_PART_01: readonly ReferenceEntry[] = [
     "summary": "解除由 CBGSETBMAPG 命令设置的按钮映射配置。",
     "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGREMOVEMAPB\n    ```\n\t解除由 `CBGSETBMAPG` 命令设置的按钮映射配置。\n\n!!! hint \"提示\"\n\n    同时支持作为命令和表达式函数使用。",
     "sourcePath": "docs/Reference/CBGREMOVEMAPB.zh.md"
-  },
-  {
-    "id": "CBGREMOVERANGE",
-    "title": "CBGREMOVERANGE",
-    "names": [
-      "CBGREMOVERANGE"
-    ],
-    "signatures": [
-      {
-        "name": "CBGREMOVERANGE",
-        "params": "`int`, `int`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "解除由 CBGSETG、CBGSETSPRITE、CBGSETBUTTONSPRITE 命令设置的图像中，Z深度在 zMin 以上 zMax 以下（含）的图像。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGREMOVERANGE zMin, zMax\n    ```\n\t解除由 `CBGSETG`、`CBGSETSPRITE`、`CBGSETBUTTONSPRITE` 命令设置的图像中，Z深度在 `zMin` 以上 `zMax` 以下（含）的图像。\n\n!!! hint \"提示\"\n\n    该函数同时支持在命令和表达式中使用。",
-    "sourcePath": "docs/Reference/CBGREMOVERANGE.zh.md"
-  },
-  {
-    "id": "CBGSETBMAPG",
-    "title": "CBGSETBMAPG",
-    "names": [
-      "CBGSETBMAPG"
-    ],
-    "signatures": [
-      {
-        "name": "CBGSETBMAPG",
-        "params": "`int`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "将gID指定的Graphics设置为客户端区域的按钮映射。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int CBGSETBMAPG gID\n    ```\n    将`gID`指定的`Graphics`设置为客户端区域的按钮映射。\n    此处设置的按钮映射会影响`CBGSETBUTTONSPRITE`命令及`INPUTMOUSEKEY`命令。\n    按钮映射图像不会显示，但会像`CBGSETG`命令设置的图像一样，使画面左下角与图像左下角对齐进行放置。\n    鼠标光标正下方的按钮映射图像的颜色，将被识别为按钮的值。\n    但是，当颜色的Alpha值不为255（透明或半透明）时，将不会被识别为按钮的值。\n\n!!! hint \"提示\"\n\n    该函数同时支持命令和表达式函数两种形式。",
-    "sourcePath": "docs/Reference/CBGSETBMAPG.zh.md"
-  },
-  {
-    "id": "CBGSETBUTTONSPRITE",
-    "title": "CBGSETBUTTONSPRITE",
-    "names": [
-      "CBGSETBUTTONSPRITE"
-    ],
-    "signatures": [
-      {
-        "name": "CBGSETBUTTONSPRITE",
-        "params": "`int`, `string`, `string`, `int`, `int`, `zDepth`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": [
-          "`int`, `string`, `string`, `int`, `int`, `zDepth`, `string`"
-        ]
-      }
-    ],
-    "summary": "此命令与CBGSETBMAPG命令设置的按钮映射联动，用于设置可选择的按钮。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGSETBUTTONSPRITE button, spriteName, spriteNameB, x, y, zDepth\n\tint CBGSETBUTTONSPRITE button, spriteName, spriteNameB, x, y, zDepth, tooltip\n    ```\n\t此命令与`CBGSETBMAPG`命令设置的按钮映射联动，用于设置可选择的按钮。\n\t当鼠标正下方的按钮映射图像颜色的`0xRRGGBB`值与参数`button`相等时，将显示`spriteNameB`指定的精灵；其他情况下，则显示`spriteName`指定的精灵。\n\t`spriteName`或`spriteNameB`可以指定为空字符串，这种情况下，在非选中或选中状态将不显示任何内容。\n\t`x, y, zdepth`参数与`CBGSETSPRITE`命令相同。请注意，基准位置`(x,y) = (0,0)`是屏幕左下角与图像左下角重合的位置。\n\t可选地，可以通过`tooltip`参数指定选中该按钮时显示的工具提示字符串。\n\t可以为同一个`button`值分配多个`CBGSETBUTTONSPRITE`命令，并且按钮的位置无需与图像位置一致。\n\t在这种情况下，工具提示的显示与图像的`x, y`位置无关，将优先显示在设置了工具提示字符串的精灵中`zDepth`值最大的那个（最先被绘制、看起来在最底层的精灵）。\n\n!!! hint \"提示\"\n\n    命令和表达式函数均支持。",
-    "sourcePath": "docs/Reference/CBGSETBUTTONSPRITE.zh.md"
-  },
-  {
-    "id": "CBGSETG",
-    "title": "CBGSETG",
-    "names": [
-      "CBGSETG"
-    ],
-    "signatures": [
-      {
-        "name": "CBGSETG",
-        "params": "`int`, `int`, `int`, `int`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "将指定gID的Graphics设置为在客户端区域内显示。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGSETG gID, x, y, zDepth\n    ```\n    将指定`gID`的`Graphics`设置为在客户端区域内显示。\n    当`x`和`y`指定为0时，图像左下角将与客户端区域的左下角对齐显示。\n    `x`的正方向为右，`y`的正方向为下，`zDepth`的正方向为屏幕纵深方向（向里）。\n    `zDepth`必须指定非零值。通常的文字绘制相当于`zDepth==0`，如果`zDepth`为负值，则会在文字的前方绘制。\n\n!!! hint \"提示\"\n\n    此函数同时支持作为命令和表达式内函数使用。\n\n### 相关项目\n- CBGSETSPRITE\n- CBGCLEAR",
-    "sourcePath": "docs/Reference/CBGSETG.zh.md"
-  },
-  {
-    "id": "CBGSETSPRITE",
-    "title": "CBGSETSPRITE",
-    "names": [
-      "CBGSETSPRITE"
-    ],
-    "signatures": [
-      {
-        "name": "CBGSETSPRITE",
-        "params": "`string`, `int`, `int`, `int`(, `int`, `int`, `int`, `var`)",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "将指定资源名 spriteName 对应的精灵（sprite）设置为在客户端区域显示。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int CBGSETSPRITE, spriteName, x, y, zDepth{, width, height, opacity, colorMatrix}\n    ```\n\n    将指定资源名 `spriteName` 对应的精灵（sprite）设置为在客户端区域显示。\n    当 `x` 和 `y` 指定为 0 时，精灵将显示在客户端区域的左下角，且其左下角与区域左下角对齐。\n    `x` 轴正方向为右，`y` 轴正方向为下，`zDepth` 轴正方向为屏幕向里（远离观察者）。\n    `zDepth` 必须指定非零值。通常的文字绘制相当于 `zDepth==0`，若 `zDepth` 为负值，则精灵将绘制在文字的前方。\n\n    **Skia（SkiaSharp版）扩展参数**（第5个参数起，均可省略）：\n\n    | 参数 | 类型 | 默认值 | 说明 |\n    | :--- | :--- | :----- | :--- |\n    | `width` | `int` | `0` | 目标宽度。0 表示使用 Sprite 原始宽度 |\n    | `height` | `int` | `0` | 目标高度。0 表示使用 Sprite 原始高度 |\n    | `opacity` | `int` | `255` | 不透明度（0～255）。255 为完全不透明 |\n    | `colorMatrix` | `var` | `null` | 5×5 颜色矩阵数组引用（如 `CM_GRAY:0:0`）。省略则不应用颜色变换 |\n\n    - `opacity` 为整数 0～255，引擎内部会除以 255 转为浮点数。\n    - `colorMatrix` 传递二维/三维整数数组的起始地址（如 `CM:0:0` 或 `CM_PRESET:0:0:0`），引擎读取 5×5 子矩阵并除以 256 转为浮点数。\n\n    !!! warning \"注意\"\n        - `zDepth` 不可为 0。\n        - `colorMatrix` 参数在 WINAPI 模式下不支持。\n\n!!! hint \"提示\"\n\n    此函数同时支持作为命令和表达式函数使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; 基本渲染：在 (0,0) 位置以 depth=1 显示 Sprite\n        CBGSETSPRITE \"pet_1\", 0, 0, 1\n\n        ; 缩放 + 透明度：缩放到 200x200，约 78% 不透明\n        CBGSETSPRITE \"pet_2\", 100, 50, 2, 200, 200, 200\n\n        ; 颜色矩阵：灰度效果\n        #DIM CM_GRAY, 5, 5\n        CM_GRAY:0:0 =  77, 150,  29,   0,   0\n        CM_GRAY:1:0 =  77, 150,  29,   0,   0\n        CM_GRAY:2:0 =  77, 150,  29,   0,   0\n        CM_GRAY:3:0 =   0,   0,   0, 256,   0\n        CM_GRAY:4:0 =   0,   0,   0,   0, 256\n        CBGSETSPRITE \"pet_3\", 300, 50, 3, 150, 150, 255, CM_GRAY:0:0\n\n        ; 作为表达式调用\n        RESULT = CBGSETSPRITE(\"pet_1\", 0, 0, 1)\n        PRINTVL RESULT\n    ```\n\n### 相关项目\n- CBGSETG\n- CBGCLEAR",
-    "sourcePath": "docs/Reference/CBGSETSPRITE.zh.md"
-  },
-  {
-    "id": "CHARATU",
-    "title": "CHARATU",
-    "names": [
-      "CHARATU"
-    ],
-    "signatures": [
-      {
-        "name": "CHARATU",
-        "params": "`string`, `int`",
-        "returns": "`string`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "获取字符串中指定位置字符的式中函数CHARATU",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tstring CHARATU string, position\n    ```\n\t获取字符串中指定位置字符的式中函数`CHARATU`\n\n\t\tCHARATU(<参照字符串>, [获取字符位置])\n\n    获取字符串中指定位置的字符\n　　处理系统采用Unicode编码\n\n!!! hint \"提示\"\n\n    该功能同时支持指令和表达式函数两种形式。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\t#DIMS HOGES = \"いろはにほ\"\n\n\t\tREPEAT 5\n\t\t\tPRINTFORML %CHARATU(HOGES, COUNT)%\n\t\tREND\n\t\tWAIT\n    ```\n    ```text\n\tい\n\tろ\n\tは\n\tに\n\tほ\n    ```\n\n### 相关项目\n- SUBSTRING",
-    "sourcePath": "docs/Reference/CHARATU.zh.md"
   }
 ];

@@ -17,8 +17,8 @@ const INSTRUCTION_ACTION_EN = "One of: run (default), status, stop."
 const INSTRUCTION_ACTION_ZH_CN = "取值：run（默认）、status、stop。"
 
 const INSTRUCTION_EXE_EN =
-	"Optional engine file name or path fragment (e.g. Emuera_skiaV10_x64.exe or V10). Omit to use the newest version."
-const INSTRUCTION_EXE_ZH_CN = "可选的引擎文件名或路径片段（如 Emuera_skiaV10_x64.exe 或 V10）。省略则用最新版本。"
+	"Optional engine file name or path fragment (e.g. Emuera_skiaV21_x64.exe or V21). Omit to use the newest version."
+const INSTRUCTION_EXE_ZH_CN = "可选的引擎文件名或路径片段（如 Emuera_skiaV21_x64.exe 或 V21）。省略则用最新版本。"
 
 const INSTRUCTION_DEBUG_EN = "true (default) launches with -Debug so the debug window is available."
 const INSTRUCTION_DEBUG_ZH_CN = "true（默认）表示带 -Debug 启动，可打开调试窗口。"
@@ -47,7 +47,7 @@ const generic: ClineToolSpec = {
 			name: "exe",
 			required: false,
 			instruction: (context: SystemPromptContext) => (isZhCN(context.locale) ? INSTRUCTION_EXE_ZH_CN : INSTRUCTION_EXE_EN),
-			usage: "Emuera_skiaV16_x64.exe",
+			usage: "Emuera_skiaV21_x64.exe",
 		},
 		{
 			name: "debug",

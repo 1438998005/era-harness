@@ -1,12 +1,148 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_08: readonly ReferenceEntry[] = [
+  {
+    "id": "REPEAT",
+    "title": "REPEAT-REND",
+    "names": [
+      "REPEAT",
+      "REND"
+    ],
+    "signatures": [
+      {
+        "name": "REPEAT",
+        "params": "`int`",
+        "returns": "无",
+        "engines": [
+          "eramaker"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "REND",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "eramaker"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "REPEAT～REND之间的代码块，将按照参数指定的次数进行循环。循环次数被记录在COUNT变量中。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tREPEAT loopCount\n\tREND\n    ```\n    `REPEAT`～`REND`之间的代码块，将按照参数指定的次数进行循环。循环次数被记录在`COUNT`变量中。\n\t当执行`CONTINUE`时，将返回到`REPEAT`行，并将`COUNT`变量加1。\n\t当执行`BREAK`时，将终止后续的循环处理，并跳转到`REND`行。\n\n!!! hint \"提示\"\n\n    仅支持指令形式。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tREPEAT 5\n\t\t\tSIF COUNT == 2\n\t\t\t\tCONTINUE\n\t\t\tSIF COUNT == 4\n\t\t\t\tBREAK\n\t\t\tPRINTFORML {COUNT}\n\t\tREND\n\t\tPRINTFORMW {COUNT}\n    ```\n    ```text\n\t0\n\t1\n\t3\n\t5\n    ```\n\n### 相关项目\n- FOR-NEXT\n- WHILE_WEND\n- CONTINUE,BREAK",
+    "sourcePath": "docs/Reference/REPEAT.zh.md"
+  },
+  {
+    "id": "REPLACE",
+    "title": "REPLACE",
+    "names": [
+      "REPLACE"
+    ],
+    "signatures": [
+      {
+        "name": "REPLACE",
+        "params": "`string`, `string`, `string`",
+        "returns": "`string`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "在目标字符串中搜索目标模式，如果匹配成功，则用替换字符串进行替换。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tstring REPLACE string, searchWord, replaceWord\n    ```\n\t在目标字符串中搜索目标模式，如果匹配成功，则用替换字符串进行替换。\n\t内部处理完全基于正则表达式。第二个参数遵循 C# 正则表达式的规范进行操作。\n\t因此，对于正则表达式中使用的符号，如 `()`、`[]`、`$`、`/`、`.`、`*`、`+` 等，必须进行转义。\n\n!!! hint \"提示\"\n\n    该函数同时支持指令和表达式内函数两种形式。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tPRINTFORMW %REPLACE(\"12億3456万7890円\", \"[^0-9]\", \"\")%\n    ```\n    ```text\n\t1234567890\n    ```",
+    "sourcePath": "docs/Reference/REPLACE.zh.md"
+  },
+  {
+    "id": "RESET_STAIN",
+    "title": "RESET_STAIN",
+    "names": [
+      "RESET_STAIN"
+    ],
+    "signatures": [
+      {
+        "name": "RESET_STAIN",
+        "params": "`int`",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "这是初始化第1个参数所指定角色的STAIN的指令。初始值与BEGIN TRAIN时赋入的值相同，可通过_replace.csv的污渍初始值进行指定。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tRESET_STAIN charaID\n    ```\n\t这是初始化第1个参数所指定角色的`STAIN`的指令。初始值与`BEGIN TRAIN`时赋入的值相同，可通过[`_replace.csv`的`污渍初始值`](../Emuera/replace.zh.md)进行指定。\n\n!!! hint \"提示\"\n\n    仅支持作为指令使用。\n\n### 相关项目\n- [_replace.csv>污渍初始值](../Emuera/replace.zh.md)",
+    "sourcePath": "docs/Reference/RESET_STAIN.zh.md"
+  },
+  {
+    "id": "RESETDATA",
+    "title": "RESETDATA",
+    "names": [
+      "RESETDATA"
+    ],
+    "signatures": [
+      {
+        "name": "RESETDATA",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "初始化除全局变量外的所有变量。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tRESETDATA\n    ```\n\t初始化除全局变量外的所有变量。\n\t具体来说，会删除所有角色，并将所有局部变量及所有普通变量赋值为`0`或空字符串。\n\t此外，对于`PALAMLV`或`STR`等设置了初始值的变量，会为其赋予初始值。\n\n!!! hint \"提示\"\n\n    仅支持指令。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tRESULT = 123\n\t\tLOCAL = 456\n\n\t\tRESETDATA\n\t\tPRINTFORMW {RESULT} {LOCAL}\n    ```\n    ```text\n\t0 0\n    ```\n\n### 相关项目\n- RESETGLOBAL",
+    "sourcePath": "docs/Reference/RESETDATA.zh.md"
+  },
+  {
+    "id": "RESETGLOBAL",
+    "title": "RESETGLOBAL",
+    "names": [
+      "RESETGLOBAL"
+    ],
+    "signatures": [
+      {
+        "name": "RESETGLOBAL",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "初始化全局变量。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tRESETGLOBAL\n    ```\n\t初始化全局变量。\n\t具体来说，将数值型全局变量赋值为`0`，将字符串型全局变量赋值为空字符串。\n\n!!! hint \"提示\"\n\n    仅支持指令形式。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tGLOBAL = 123\n\n\t\tRESETGLOBAL\n\t\tPRINTFORMW {GLOBAL}\n    ```\n    ```text\n\t0\n    ```\n\n### 相关项目\n- RESETDATA",
+    "sourcePath": "docs/Reference/RESETGLOBAL.zh.md"
+  },
+  {
+    "id": "RESTART",
+    "title": "RESTART",
+    "names": [
+      "RESTART"
+    ],
+    "signatures": [
+      {
+        "name": "RESTART",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "eramaker"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回当前正在执行的函数的开头。使用DYNAMIC定义的动态变量不会被初始化",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tRESTART\n    ```\n    返回当前正在执行的函数的开头。使用`DYNAMIC`定义的动态变量不会被初始化\n\n!!! hint \"提示\"\n\n    仅支持作为指令使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\t#DIM DYNAMIC RESTARTCOUNT\n\n\t\tRESTARTCOUNT++\n\n\t\tSELECTCASE RESTARTCOUNT\n\t\t\tCASE 1\n\t\t\t\tPRINTL Doe, a deer, a female deer\n\t\t\t\tRESTART\n\t\t\tCASE 2\n\t\t\t\tPRINTL Ray, a drop of golden sun\n\t\t\t\tRESTART\n\t\t\tCASE 3\n\t\t\t\tPRINTL Me, a name I call my self\n\t\t\t\tRESTART\n\t\t\tCASE 4\n\t\t\t\tPRINTL Far, a long, long way to run\n\t\t\t\tRESTART\n\t\t\tCASE 5\n\t\t\t\tPRINTL Sew, a needle pulling thread\n\t\t\t\tRESTART\n\t\t\tCASE 6\n\t\t\t\tPRINTL La, a note to follow Sew\n\t\t\t\tRESTART\n\t\t\tCASE 7\n\t\t\t\tPRINTL Tea, a drink with jam and bread\n\t\t\t\tRESTART\n\t\tENDSELECT\n\n\t\tPRINTW That will bring us back to Do\n    ```\n    ```text\n\tDoe, a deer, a female deer\n\tRay, a drop of golden sun\n\tMe, a name I call my self\n\tFar, a long, long way to run\n\tSew, a needle pulling thread\n\tLa, a note to follow Sew\n\tTea, a drink with jam and bread\n\tThat will bring us back to Do\n    ```\n\n### 相关项目\n- RETURN",
+    "sourcePath": "docs/Reference/RESTART.zh.md"
+  },
   {
     "id": "RETURN",
     "title": "RETURN",
@@ -986,270 +1122,5 @@ export const ENTRIES_PART_08: readonly ReferenceEntry[] = [
     "summary": "将指定的值加到指定名称的精灵的相对位置的X、Y坐标上。",
     "body": "!!! info \"API\"\n\n    ```erb\n\tint SPRITEMOVE spriteName, movex, movey\n    ```\n\t将指定的值加到指定名称的精灵的相对位置的X、Y坐标上。\n\t也就是说，\n\n\t\tSPRITESETPOS spriteName, SPRITEPOSX(spriteName) + movex, SPRITEPOSY(spriteName) + movey\n\n\t是等价的。\n\t成功时返回非0值，如果因指定的精灵未创建或已销毁等原因失败，则返回0。\n\n!!! hint \"提示\"\n\n    同时支持指令和表达式函数两种形式。",
     "sourcePath": "docs/Reference/SPRITEMOVE.zh.md"
-  },
-  {
-    "id": "SPRITEPOSXY",
-    "title": "SPRITEPOSX, SPRITEPOSY",
-    "names": [
-      "SPRITEPOSX",
-      "SPRITEPOSY",
-      "SPRITEPOSXY"
-    ],
-    "signatures": [
-      {
-        "name": "SPRITEPOSX",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SPRITEPOSY",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "获取指定名称的精灵的相对位置的 X、Y 坐标。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int SPRITEPOSX spriteName\n    int SPRITEPOSY spriteName\n    ```\n    获取指定名称的精灵的相对位置的 `X`、`Y` 坐标。\n    如果精灵尚未创建或已被销毁，则返回 0。\n    要区分相对位置的 `X`、`Y` 坐标是 0 还是精灵未创建/已销毁，请另外调用 `SPRITECREATED`。\n\n!!! hint \"提示\"\n\n    该函数在指令和表达式中均可使用。",
-    "sourcePath": "docs/Reference/SPRITEPOSXY.zh.md"
-  },
-  {
-    "id": "SPRITESETPOS",
-    "title": "SPRITESETPOS",
-    "names": [
-      "SPRITESETPOS"
-    ],
-    "signatures": [
-      {
-        "name": "SPRITESETPOS",
-        "params": "`string`, `int`, `int`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "设置指定名称的精灵的相对位置 X、Y。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tint SPRITESETPOS spriteName, posX, posY\n    ```\n    设置指定名称的精灵的相对位置 `X`、`Y`。\n    成功时返回非0值，若因指定精灵未创建或已销毁等原因失败则返回0。\n\n!!! hint \"提示\"\n\n    同时支持指令和表达式函数形式。",
-    "sourcePath": "docs/Reference/SPRITESETPOS.zh.md"
-  },
-  {
-    "id": "SPRITEWIDTHHEIGHT",
-    "title": "SPRITEWIDTH, SPRITEHEIGHT",
-    "names": [
-      "SPRITEWIDTH",
-      "SPRITEHEIGHT",
-      "SPRITEWIDTHHEIGHT"
-    ],
-    "signatures": [
-      {
-        "name": "SPRITEWIDTH",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SPRITEHEIGHT",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "获取指定名称的精灵的宽度或高度。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int SPRITEWIDTH spriteName\n    int SPRITEHEIGHT spriteName\n    ```\n    获取指定名称的精灵的宽度或高度。\n    如果精灵尚未创建或已被销毁，则返回0。\n\n!!! hint \"提示\"\n\n    该函数同时支持在指令和表达式中使用。",
-    "sourcePath": "docs/Reference/SPRITEWIDTHHEIGHT.zh.md"
-  },
-  {
-    "id": "SQL_CONNECT",
-    "title": "SQL 连接管理",
-    "names": [
-      "SQL_CONNECTION_OPEN",
-      "SQL_CONNECT",
-      "SQL_DISCONNECT",
-      "SQL"
-    ],
-    "signatures": [
-      {
-        "name": "SQL_CONNECTION_OPEN",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "net"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_CONNECT",
-        "params": "`string`(, `string`)",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_DISCONNECT",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "SQLite 数据库的连接与断开相关函数。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int SQL_CONNECTION_OPEN name\n    int SQL_CONNECT dbName(, connectionString)\n    int SQL_DISCONNECT dbName\n    ```\n\n    SQLite 数据库的连接与断开相关函数。\n\n    - `SQL_CONNECTION_OPEN`：以 `name` 为名，在 `sav/sql/` 目录下自动创建或打开 SQLite 数据库文件（`name.db`）。若已存在同名连接则先关闭再重新打开。成功返回 `1`。\n        - DotNet 上游行为：自动设置 `PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF;` 以追求极致写入性能，但游戏崩溃时数据库有损坏风险。且 `name` 参数未做路径校验，恶意或写错的 ERB 脚本可通过 `../../` 等路径穿越 `sav/sql/` 目录，在系统任意位置创建或覆盖 `.db` 文件。\n        - **Skia 变体变更**：改为 `PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;`，写入性能接近 OFF 模式且崩溃时数据库不会损坏。同时 `name` 参数增加安全校验，仅允许合法文件名，禁止包含路径分隔符或 `..`（防止路径穿越）。\n    - `SQL_CONNECT`：以 `dbName` 为标识名，使用 `connectionString` 连接 SQLite 数据库。若省略 `connectionString`，默认使用内存数据库（`Data Source=:memory:`）。若已存在同名连接则直接返回 `1`。成功返回 `1`，失败抛出错误。\n    - `SQL_DISCONNECT`：断开名为 `dbName` 的数据库连接并释放资源。返回 `1`。\n\n    !!! warning \"注意\"\n\n        - `SQL_CONNECTION_OPEN` 是 DotNet 版新增的便捷函数，自动处理路径映射，适合大多数场景。\n        - `SQL_CONNECT` 是 Skia 版的底层连接函数，提供更灵活的持久化交互能力：\n            - 可指定任意路径的数据库文件（如 `Data Source=plugins/my_data.db`），不限于 `sav/sql/` 目录\n            - 可使用内存数据库（`Data Source=:memory:`）进行临时数据处理\n            - 可通过连接字符串自定义 SQLite 行为（WAL 模式、缓存大小、只读模式等）\n            - 不自动设置 PRAGMA，可自行控制 `journal_mode`、`synchronous` 等参数\n        - 两者共享同一连接池，不可对同一 `name`/`dbName` 同时使用两种方式连接。\n        - 「返回标题界面」或 `RESETDATA` 时会自动关闭所有连接。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; 使用 SQL_CONNECTION_OPEN 便捷连接（数据库文件位于 sav/sql/mydb.db）\n        SQL_CONNECTION_OPEN \"mydb\"\n        PRINTFORML 连接成功：{RESULT}\n\n        ; 执行建表\n        SQL_EXECUTE_NONQUERY \"mydb\", \"CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, price INTEGER)\"\n\n        ; 使用 SQL_CONNECT 连接内存数据库（临时数据处理）\n        SQL_CONNECT \"memdb\"\n        PRINTFORML 内存数据库连接成功：{RESULT}\n\n        ; 使用 SQL_CONNECT 连接自定义路径的数据库（如插件数据目录）\n        SQL_CONNECT \"QOL_DATA\", \"Data Source=plugins/qol_data.db\"\n        PRINTFORML 插件数据库连接成功：{RESULT}\n\n        ; 断开连接\n        SQL_DISCONNECT \"mydb\"\n        SQL_DISCONNECT \"memdb\"\n        SQL_DISCONNECT \"QOL_DATA\"\n\n        WAIT\n    ```",
-    "sourcePath": "docs/Reference/SQL_CONNECT.zh.md"
-  },
-  {
-    "id": "SQL_EXECUTE",
-    "title": "SQL 执行操作",
-    "names": [
-      "SQL_EXECUTE_NONQUERY",
-      "SQL_EXECUTE_READER",
-      "SQL_EXECUTE_SCALAR_LONG",
-      "SQL_EXECUTE_SCALAR_STRING",
-      "SQL_EXECUTE_SCALAR_FLOAT",
-      "STR",
-      "SQL",
-      "SQL_EXECUTE"
-    ],
-    "signatures": [
-      {
-        "name": "SQL_EXECUTE_NONQUERY",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "net"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_EXECUTE_READER",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "net"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_EXECUTE_SCALAR_LONG",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "net"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_EXECUTE_SCALAR_STRING",
-        "params": "`string`, `string`",
-        "returns": "`string`",
-        "engines": [
-          "net"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_EXECUTE_SCALAR_FLOAT",
-        "params": "`string`, `string`",
-        "returns": "`float`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "SQLite 数据库的 SQL 语句执行相关函数。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int SQL_EXECUTE_NONQUERY dbName, sql\n    int SQL_EXECUTE_READER dbName, sql\n    int SQL_EXECUTE_SCALAR_LONG dbName, sql\n    str SQL_EXECUTE_SCALAR_STRING dbName, sql\n    float SQL_EXECUTE_SCALAR_FLOAT dbName, sql\n    ```\n\n    SQLite 数据库的 SQL 语句执行相关函数。\n\n    - `SQL_EXECUTE_NONQUERY`：执行非查询 SQL 语句（INSERT / UPDATE / DELETE / CREATE TABLE 等），返回受影响的行数。\n    - `SQL_EXECUTE_READER`：执行查询 SQL 语句（SELECT），返回 Reader ID（用于后续 `SQL_READER_READ` 等操作）。\n    - `SQL_EXECUTE_SCALAR_LONG`：执行标量查询，返回结果的第一行第一列的整数值。若结果为 NULL 或无结果，返回 `0`。\n    - `SQL_EXECUTE_SCALAR_STRING`：执行标量查询，返回结果的第一行第一列的字符串值。若结果为 NULL 或无结果，返回空字符串。\n    - `SQL_EXECUTE_SCALAR_FLOAT`：执行标量查询，返回结果的第一行第一列的浮点数值。若结果为 NULL 或无结果，返回 `0.0`。\n\n    !!! warning \"注意\"\n\n        - 执行前必须先通过 `SQL_CONNECTION_OPEN` 或 `SQL_CONNECT` 建立连接。\n        - 若需要参数化查询（防 SQL 注入），请使用 `SQL_P_EXECUTE_*` 系列函数。\n        - `SQL_EXECUTE_READER` 返回的 Reader ID 使用完毕后必须调用 `SQL_READER_CLOSE` 关闭，否则会泄漏资源。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        SQL_CONNECTION_OPEN \"test\"\n\n        ; 建表\n        SQL_EXECUTE_NONQUERY \"test\", \"CREATE TABLE IF NOT EXISTS scores (name TEXT, score INTEGER)\"\n\n        ; 插入数据\n        SQL_EXECUTE_NONQUERY \"test\", \"INSERT INTO scores VALUES ('Alice', 95)\"\n        SQL_EXECUTE_NONQUERY \"test\", \"INSERT INTO scores VALUES ('Bob', 82)\"\n\n        ; 标量查询\n        PRINTFORML 最高分：{SQL_EXECUTE_SCALAR_LONG(\"test\", \"SELECT MAX(score) FROM scores\")}\n        PRINTFORML 第一名姓名：{SQL_EXECUTE_SCALAR_STRING(\"test\", \"SELECT name FROM scores ORDER BY score DESC LIMIT 1\")}\n\n        ; Reader 查询\n        LOCAL = SQL_EXECUTE_READER(\"test\", \"SELECT * FROM scores\")\n        REPEAT 100\n            SIF !SQL_READER_READ(LOCAL)\n                BREAK\n            PRINTFORML %SQL_READER_GET_STRING(LOCAL, 0)%: {SQL_READER_GET_LONG(LOCAL, 1)}分\n        REND\n        SQL_READER_CLOSE LOCAL\n\n        SQL_DISCONNECT \"test\"\n        WAIT\n    ```",
-    "sourcePath": "docs/Reference/SQL_EXECUTE.zh.md"
-  },
-  {
-    "id": "SQL_PARAM",
-    "title": "SQL 参数化查询",
-    "names": [
-      "SQL_ESCAPE",
-      "SQL_P_EXECUTE_NONQUERY",
-      "SQL_P_EXECUTE_READER",
-      "SQL_P_EXECUTE_SCALAR_LONG",
-      "SQL_P_EXECUTE_SCALAR_STRING",
-      "SQL_P_EXECUTE_SCALAR_FLOAT",
-      "STR",
-      "SQL",
-      "SQL_PARAM"
-    ],
-    "signatures": [
-      {
-        "name": "SQL_ESCAPE",
-        "params": "`string`",
-        "returns": "`string`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_P_EXECUTE_NONQUERY",
-        "params": "`string`, `string`(, `string`...)",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_P_EXECUTE_READER",
-        "params": "`string`, `string`(, `string`...)",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_P_EXECUTE_SCALAR_LONG",
-        "params": "`string`, `string`(, `string`...)",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_P_EXECUTE_SCALAR_STRING",
-        "params": "`string`, `string`(, `string`...)",
-        "returns": "`string`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "SQL_P_EXECUTE_SCALAR_FLOAT",
-        "params": "`string`, `string`(, `string`...)",
-        "returns": "`float`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "SQLite 参数化查询相关函数，用于防止 SQL 注入攻击。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    str SQL_ESCAPE str\n    int SQL_P_EXECUTE_NONQUERY dbName, sql(, param0, param1, ...)\n    int SQL_P_EXECUTE_READER dbName, sql(, param0, param1, ...)\n    int SQL_P_EXECUTE_SCALAR_LONG dbName, sql(, param0, param1, ...)\n    str SQL_P_EXECUTE_SCALAR_STRING dbName, sql(, param0, param1, ...)\n    float SQL_P_EXECUTE_SCALAR_FLOAT dbName, sql(, param0, param1, ...)\n    ```\n\n    SQLite 参数化查询相关函数，用于防止 SQL 注入攻击。\n\n    - `SQL_ESCAPE`：对字符串进行 SQL 转义（将单引号 `''` 双写），返回转义后的字符串。适用于手动拼接 SQL 的场景。\n    - `SQL_P_EXECUTE_NONQUERY`：参数化执行非查询 SQL。SQL 中使用 `@0`、`@1`、`@2`... 作为占位符，后续参数按顺序替换。返回受影响的行数。\n    - `SQL_P_EXECUTE_READER`：参数化执行查询 SQL。返回 Reader ID。\n    - `SQL_P_EXECUTE_SCALAR_LONG`：参数化执行标量查询，返回整数值。\n    - `SQL_P_EXECUTE_SCALAR_STRING`：参数化执行标量查询，返回字符串值。\n    - `SQL_P_EXECUTE_SCALAR_FLOAT`：参数化执行标量查询，返回浮点数值。\n\n    !!! warning \"注意\"\n\n        - **推荐使用参数化查询**而非手动拼接 SQL 字符串，以防止 SQL 注入攻击。\n        - `SQL_ESCAPE` 仅在无法使用参数化查询时作为后备方案。\n        - 参数占位符为 `@0`、`@1`、`@2`...（从 0 开始编号），而非 `?` 或命名参数。\n        - 所有参数值均以字符串形式传入，SQLite 会根据列类型自动转换。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        SQL_CONNECTION_OPEN \"test\"\n        SQL_EXECUTE_NONQUERY \"test\", \"CREATE TABLE IF NOT EXISTS users (name TEXT, age INTEGER)\"\n\n        ; 参数化插入（安全）\n        SQL_P_EXECUTE_NONQUERY \"test\", \"INSERT INTO users VALUES (@0, @1)\", \"Alice\", \"25\"\n        SQL_P_EXECUTE_NONQUERY \"test\", \"INSERT INTO users VALUES (@0, @1)\", \"Bob\", \"30\"\n\n        ; 参数化查询\n        LOCAL = SQL_P_EXECUTE_READER(\"test\", \"SELECT * FROM users WHERE age > @0\", \"26\")\n        REPEAT 100\n            SIF !SQL_READER_READ(LOCAL)\n                BREAK\n            PRINTFORML %SQL_READER_GET_STRING(LOCAL, 0)%: {SQL_READER_GET_LONG(LOCAL, 1)}岁\n        REND\n        SQL_READER_CLOSE LOCAL\n\n        ; 参数化标量查询\n        PRINTFORML 25岁以上的人数：{SQL_P_EXECUTE_SCALAR_LONG(\"test\", \"SELECT COUNT(*) FROM users WHERE age > @0\", \"25\")}\n\n        SQL_DISCONNECT \"test\"\n        WAIT\n    ```",
-    "sourcePath": "docs/Reference/SQL_PARAM.zh.md"
   }
 ];

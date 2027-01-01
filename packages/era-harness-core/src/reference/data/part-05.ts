@@ -1,12 +1,192 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_05: readonly ReferenceEntry[] = [
+  {
+    "id": "FONT_OPERATION",
+    "title": "字体操作相关",
+    "names": [
+      "FONTBOLD",
+      "FONTITALIC",
+      "FONTSTYLE",
+      "FONTREGULAR",
+      "GETSTYLE",
+      "FONT_OPERATION"
+    ],
+    "signatures": [
+      {
+        "name": "FONTBOLD",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "FONTITALIC",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "FONTSTYLE",
+        "params": "`int`",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "FONTREGULAR",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "GETSTYLE",
+        "params": "无",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "将后续文字更改为指定样式",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tFONTBOLD\n\tFONTITALIC\n\tFONTSTYLE\n\tFONTREGULAR bitStyle\n\tint GETSTYLE\n    ```\n\t将后续文字更改为指定样式\n\t`BOLD`和`ITALIC`可以叠加（粗斜体）\n\t调用`REGULAR`将取消粗体和斜体设置\n\n\tFONTSTYLE 将后续文字更改为指定样式。\n\t0为常规，1为粗体（与`FONTBOLD`同义），2为斜体（与`FONTITALIC`同义），4为删除线，8为下划线。\n\t这些样式可以按位组合。\n\t例如，FONTSTYLE 3 表示粗体且斜体。\n\t`FONTBOLD`、`FONTITALIC`会在当前样式上分别添加粗体、斜体样式。\n\t`FONTREGULAR`等同于`FONTSTYLE 0`，即恢复为常规样式。\n\n    `GETSTYLE` 会将当前字体的样式（粗体、斜体等）赋值给 `RESULT:0`。\n    这与 `SETSTYLE` 指令指定的值相同。\n    当未执行 `SETSTYLE` 指令时，返回 `0`。\n\n!!! hint \"提示\"\n\n    只有 `GETSTYLE` 支持在表达式中作为函数使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tFONTSTYLE 1 + 2\n\t\tPRINTL 粗体+斜体\n\t\tFONTSTYLE 5\n\t\tPRINTL 粗体+删除线\n\t\tFONTITALIC\n\t\tPRINTL 粗体+斜体+删除线\n\t\tPRINTFORML GETSTYLE:{GETSTYLE()}\n\t\tFONTSTYLE 0\n\t\tPRINTW 正常\n    ```\n\t![](../assets/images/FONT_OPERATION.png)",
+    "sourcePath": "docs/Reference/FONT_OPERATION.zh.md"
+  },
+  {
+    "id": "FOR",
+    "title": "FOR-NEXT",
+    "names": [
+      "FOR",
+      "NEXT",
+      "REPEAT",
+      "REND",
+      "X"
+    ],
+    "signatures": [
+      {
+        "name": "FOR",
+        "params": "`integerVariable`, `int`, `int`(, `int`)",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "NEXT",
+        "params": "无",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "FOR～NEXT 是 REPEAT～REND 的功能增强版。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    FOR integerVariable, startNum, endNum(, value)\n    ```\n    `FOR～NEXT` 是 `REPEAT～REND` 的功能增强版。\n    第一个参数表示用于计数的变量（在 `REPEAT` 中始终是 `COUNT:0`）。\n    第二个参数表示最初赋值给变量的值（在 `REPEAT` 中始终是 `0`）。\n    第三个参数表示循环结束的值（相当于 `REPEAT` 中可设置的值）。\n    第四个参数表示每次循环累加的值（在 `REPEAT` 中始终是 `1`）。\n\n    ```erb\n    FOR COUNT, 0, X\n        ;～～\n    NEXT\n    REPEAT X\n        ;～～\n    REND\n    ```\n\n\t上面的两个语句功能几乎相同。\n\t两者都是执行X次循环的语法，在循环过程中可以使用`CONTINUE`或`BREAK`。\n\t不同之处在于可以指定用于计数的变量，并且可以更改起始值和步长。\n\t此外，`FOR～NEXT`可以嵌套使用。\n\n    ```erb\n\tFOR Y, 0, 100\n\t\tFOR X, 0, 100\n\t\t\t～～\n\t\tNEXT\n\tNEXT\n\t```\n\n    第1个参数`integerVariable`只能指定数值类型的变量，不能使用角色变量。\n    第4个参数`value`是可选的，如果省略则默认为`1`。\n    当`value`为正值时，在每次循环时向`integerVariable`变量增加`value`值，直到达到第3个参数`endNum`时循环结束。\n    当`value`为负值时，当`integerVariable`变量的值小于等于`endNum`时循环结束。\n    如果`value`为0，则会产生无限循环，直到执行`BREAK`语句才会退出。\n    各个值在循环开始时就被固定下来，即使在循环过程中变量发生变化也不会受到影响。\n    以下两个例子会产生相同的结果。\n\n    ```erb\n    ;１\n    X = 10\n    FOR COUNT:X, 0, X, X/10\n        X = 10000\n    NEXT\n    ;２\n    FOR COUNT:10, 0, 10, 10/10\n        X = 10000\n    NEXT\n    ```\n    此外，如果通过 `GOTO` 等指令直接跳转到 `FOR～NEXT` 循环内部，其行为与 `REPEAT～REND` 类似：会从进入点开始正常执行，直到 `NEXT` 指令的前一行，然后忽略 `NEXT` 指令，并从下一行继续执行。\n\n!!! hint \"提示\"\n\n    仅支持指令。\n\n### 相关项目\n- REPEAT-REND\n- WHILE-WEND\n- CONTINUE,BREAK",
+    "sourcePath": "docs/Reference/FOR.zh.md"
+  },
+  {
+    "id": "FORCE_BEGIN",
+    "title": "FORCE_BEGIN",
+    "names": [
+      "FORCE_BEGIN"
+    ],
+    "signatures": [
+      {
+        "name": "FORCE_BEGIN",
+        "params": "`string`",
+        "returns": "`void`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "忽略流程控制的影响，强制执行 BEGIN 命令。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    FORCE_BEGIN SystemFuncName\n    ```\n\n    忽略流程控制的影响，强制执行 `BEGIN` 命令。\n\n!!! hint \"提示\"\n\n    只能在命令中使用。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        BEGIN ABLUP\n\n    @SHOW_JUEL\n        PRINTL @SHOW_JUEL\n        FORCE_BEGIN SHOP\n\n    @EVENTSHOP\n        PRINTL @EVENTSHOP\n\n    @SHOW_SHOP\n        PRINTL @SHOW_SHOP\n        FORCE_BEGIN TURNEND\n\n    @EVENTTURNEND\n        PRINTL @EVENTTURNEND\n        WAIT\n\n    ```\n\n    ```text\n    @SHOW_JUEL\n    @EVENTSHOP\n    @SHOW_SHOP\n    @EVENTTURNEND\n    ```\n\n### 相关项目\n- BEGIN",
+    "sourcePath": "docs/Reference/FORCE_BEGIN.zh.md"
+  },
+  {
+    "id": "FORCE_QUIT",
+    "title": "FORCE_QUIT",
+    "names": [
+      "FORCE_QUIT"
+    ],
+    "signatures": [
+      {
+        "name": "FORCE_QUIT",
+        "params": "`void`",
+        "returns": "`void`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "未附加 WAIT 的 QUIT。（即直接退出）",
+    "body": "!!! info \"API\"\n\n\t```erb\n\tFORCE_QUIT\n\t```\n\n\t未附加 `WAIT` 的 `QUIT`。（即直接退出）\n\n!!! hint \"提示\"\n\n    只能作为命令使用。\n\n### 相关项目\n- QUIT",
+    "sourcePath": "docs/Reference/FORCE_QUIT.zh.md"
+  },
+  {
+    "id": "FORCE_QUIT_AND_RESTART",
+    "title": "FORCE_QUIT_AND_RESTART",
+    "names": [
+      "FORCE_QUIT_AND_RESTART"
+    ],
+    "signatures": [
+      {
+        "name": "FORCE_QUIT_AND_RESTART",
+        "params": "`void`",
+        "returns": "`void`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "未附加 WAIT 的 QUITANDRESTART。（即直接重启）",
+    "body": "!!! info \"API\"\n\n    ```erb\n    FORCE_QUIT_AND_RESTART\n    ```\n\n    未附加 `WAIT` 的 `QUIT_AND_RESTART`。（即直接重启）\n\n!!! hint \"提示\"\n\n    只能作为命令使用。\n\t\t未插入输入等待，导致连续执行（死循环）的情况下弹出警告对话框。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n\n        FORCE_QUIT_AND_RESTART\n    ```\n\n    ![](../assets/images/FORCE_QUIT_AND_RESTART.png)\n\n### 相关项目\n- QUIT_AND_RESTART",
+    "sourcePath": "docs/Reference/FORCE_QUIT_AND_RESTART.zh.md"
+  },
+  {
+    "id": "FORCEKANA",
+    "title": "FORCEKANA",
+    "names": [
+      "FORCEKANA"
+    ],
+    "signatures": [
+      {
+        "name": "FORCEKANA",
+        "params": "`int`",
+        "returns": "无",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "指定显示命令的平假名/片假名转换。",
+    "body": "!!! info \"API \"\n\n    ```erb\n\tFORCEKANA int\n    ```\n\t指定显示命令的平假名/片假名转换。\n\t对包含关键字`K`的各种`PRINT`系命令有效。\n\t根据参数指定的值，会产生以下影响。\n\n    - 0:不进行转换\n    - 1:平假名→片假名\n    - 2:片假名→平假名（仅全角）\n    - 3:片假名→平假名（全角、半角均转换）\n\n!!! hint \"提示\"\n\n    仅支持命令。",
+    "sourcePath": "docs/Reference/FORCEKANA.zh.md"
+  },
   {
     "id": "FORCEWAIT",
     "title": "FORCEWAIT",
@@ -955,131 +1135,5 @@ export const ENTRIES_PART_05: readonly ReferenceEntry[] = [
     "summary": "在指定的gID对应的Graphics上，绘制由x, y, width, height定义的矩形。",
     "body": "!!! info \"API\"\n\n    ```erb\n\tint GFILLRECTANGLE gID, x, y, width, height\n    ```\n    在指定的`gID`对应的`Graphics`上，绘制由`x`, `y`, `width`, `height`定义的矩形。\n    如果处理成功，则返回非0值。\n    绘制颜色必须预先通过`GSETBRUSH`命令指定，否则将使用Emuera配置中的文字颜色进行绘制。\n\n!!! hint \"提示\"\n\n    此功能同时支持作为命令和表达式内函数使用。\n\n### 相关项目\n- GSETBRUSH",
     "sourcePath": "docs/Reference/GFILLRECTANGLE.zh.md"
-  },
-  {
-    "id": "GGETBRUSH",
-    "title": "GGETBRUSH",
-    "names": [
-      "GGETBRUSH"
-    ],
-    "signatures": [
-      {
-        "name": "GGETBRUSH",
-        "params": "`int`",
-        "returns": "`int`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回  gID 代表的图像中 GSETBRUSH 所指定的颜色（cARGB）。",
-    "body": "!!! info \"API\"\n\n\t```erb\n\tint GGETBRUSH gID\n\t```\n\n\t返回  `gID` 代表的图像中 `GSETBRUSH` 所指定的颜色（cARGB）。\n\n!!! warning \"Skia版注意\"\n\n\t`GCREATE` 后未调用 `GSETBRUSH` 就调用 `GGETBRUSH` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n\t```erb\n\t@SYSTEM_TITLE\n\t\tGCREATE 0, 100, 100\n\t\tGSETBRUSH 0, 0xFF112233\n\n\t\tPRINTFORMW Color:{GGETBRUSH(0)}(%CONVERT(GGETBRUSH(0), 16)%)\n\t```\n\n\t```text\n\tColor:4279312947(ff112233)\n\t```\n\n### 相关项目\n- GSETBRUSH",
-    "sourcePath": "docs/Reference/GGETBRUSH.zh.md"
-  },
-  {
-    "id": "GGETCOLOR",
-    "title": "GGETCOLOR",
-    "names": [
-      "GGETCOLOR"
-    ],
-    "signatures": [
-      {
-        "name": "GGETCOLOR",
-        "params": "`int`, `int`, `int`",
-        "returns": "`int`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "获取指定gID的Graphics在指定位置的颜色，以0xAARRGGBB格式的整数值返回。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tint GGETCOLOR gID, x, y\n    ```\n    获取指定`gID`的`Graphics`在指定位置的颜色，以`0xAARRGGBB`格式的整数值返回。\n    如果`Graphics`未创建或已销毁，或者`x,y`位于图像范围之外，则返回-1。\n\n    请注意，此命令是唯一一个在失败时返回-1而非0的命令。\n    当获取到黑色且完全透明位置的颜色时，此命令将返回0。\n\n!!! hint \"提示\"\n\n    同时支持作为命令和表达式函数使用。\n\n### 相关项目\n- GSETCOLOR",
-    "sourcePath": "docs/Reference/GGETCOLOR.zh.md"
-  },
-  {
-    "id": "GGETFONT",
-    "title": "GGETFONT",
-    "names": [
-      "GGETFONT"
-    ],
-    "signatures": [
-      {
-        "name": "GGETFONT",
-        "params": "`int`",
-        "returns": "`string`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体名称。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    string GGETFONT gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体名称。\n\n!!! warning \"Skia版注意\"\n\n    `GCREATE` 后未调用 `GSETFONT` 就调用 `GGETFONT` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回空字符串 `\"\"`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n    \tGCREATE 0, 100, 100\n    \tGSETFONT 0, \"Arial\", 100\n\n    \tGCREATE 1, 100, 100\n    \tGSETFONT 1, \"ＭＳ ゴシック\", 100\n\n    \tPRINTSL GGETFONT(0)\n    \tPRINTSL GGETFONT(1)\n    \tWAIT\n    ```\n\n    ```text\n    Arial\n    ＭＳ ゴシック\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONTSIZE\n- GGETFONTSTYLE",
-    "sourcePath": "docs/Reference/GGETFONT.zh.md"
-  },
-  {
-    "id": "GGETFONTSIZE",
-    "title": "GGETFONTSIZE",
-    "names": [
-      "GGETFONTSIZE"
-    ],
-    "signatures": [
-      {
-        "name": "GGETFONTSIZE",
-        "params": "`int`",
-        "returns": "`int`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体大小。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int GGETFONTSIZE gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体大小。\n\n!!! warning \"Skia版注意\"\n\n    `GCREATE` 后未调用 `GSETFONT` 就调用 `GGETFONTSIZE` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n    \tGCREATE 0, 100, 100\n    \tGSETFONT 0, \"Arial\", 100\n\n    \tGCREATE 1, 100, 100\n    \tGSETFONT 1, \"ＭＳ ゴシック\", 200\n\n    \tPRINTVL GGETFONTSIZE(0)\n    \tPRINTVL GGETFONTSIZE(1)\n    \tWAIT\n    ```\n\n    ```text\n    100\n    200\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONT\n- GGETFONTSTYLE",
-    "sourcePath": "docs/Reference/GGETFONTSIZE.zh.md"
-  },
-  {
-    "id": "GGETFONTSTYLE",
-    "title": "GGETFONTSTYLE",
-    "names": [
-      "GGETFONTSTYLE"
-    ],
-    "signatures": [
-      {
-        "name": "GGETFONTSTYLE",
-        "params": "`int`",
-        "returns": "`int`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体样式标记。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int GGETFONTSTYLE gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体样式标记。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        GCREATE 0, 100, 100\n        GSETFONT 0, \"Arial\", 100, 1|8  ; 0b0001|0b1000 => 0b1001 => 9\n\n        GCREATE 1, 100, 100\n        GSETFONT 1, \"ＭＳ ゴシック\", 100, 2|4  ; 0b0010|0b0100 => 0b0110 => 6\n\n        PRINTVL GGETFONTSTYLE(0)\n        PRINTVL GGETFONTSTYLE(1)\n        WAIT\n    ```\n\n    ```text\n    9\n    6\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONT\n- GGETFONTSIZE",
-    "sourcePath": "docs/Reference/GGETFONTSTYLE.zh.md"
-  },
-  {
-    "id": "GGETPEN",
-    "title": "GGETPEN",
-    "names": [
-      "GGETPEN"
-    ],
-    "signatures": [
-      {
-        "name": "GGETPEN",
-        "params": "`int`",
-        "returns": "`int`",
-        "engines": [
-          "ee"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回  gID 代表的图像中 GSETPEN 所指定的颜色（cARGB）。",
-    "body": "!!! info \"API\"\n\n\t```erb\n\tint GGETPEN gID\n\t```\n\n\t返回  `gID` 代表的图像中 `GSETPEN` 所指定的颜色（cARGB）。\n\n!!! warning \"Skia版注意\"\n\n\t`GCREATE` 后未调用 `GSETPEN` 就调用 `GGETPEN` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n\t```erb\n\t@SYSTEM_TITLE\n\t\tGCREATE 0, 100, 100\n\t\tGSETPEN 0, 0xFF00FF00, 5\n\n\t\tPRINTFORMW Color:{GGETPEN(0)}(%CONVERT(GGETPEN(0), 16)%) Width:{GGETPENWIDTH(0)}\n\t```\n\n\t```text\n\tColor:4278255360(ff00ff00) Width:5\n\t```\n\n### 相关项目\n- GSETPEN\n- GGETPENWIDTH",
-    "sourcePath": "docs/Reference/GGETPEN.zh.md"
   }
 ];

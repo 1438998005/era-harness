@@ -19,16 +19,16 @@ import { REFERENCE_ENTRIES } from '../src/reference/index.js';
 import { findReference, formatReferenceEntry } from '../src/reference/query.js';
 import type { ReferenceEntry } from '../src/reference/types.js';
 
-// ── 词表规模与键唯一性（数字与上游 emuera-lsp@407ef8f 的 tests/data 对表）────────
+// ── 词表规模与键唯一性（数字与上游 Kotera@38306072 的 tools/erbcc-rs/tests/data 对表）──
 
-test('词表规模：builtins 331 / opcodes 250+别名 315 / funcodes 317+315+331+331+161', () => {
-  assert.equal(BUILTIN_COUNT, 331);
+test('词表规模：builtins 332 / opcodes 250+别名 315 / funcodes 317+315+332+332+161', () => {
+  assert.equal(BUILTIN_COUNT, 332);
   assert.equal(OPCODE_COUNT, 250);
   assert.equal(OPCODE_ALIAS_COUNT, 315);
   assert.equal(FUNCODE_CODE_COUNT, 317);
   assert.equal(FUNCODE_BYNAME_COUNT, 315);
-  assert.equal(FUNCODE_FUNC_COUNT, 331);
-  assert.equal(FUNCODE_METHOD_COUNT, 331);
+  assert.equal(FUNCODE_FUNC_COUNT, 332);
+  assert.equal(FUNCODE_METHOD_COUNT, 332);
   assert.equal(FUNCODE_VAR_COUNT, 161);
 });
 

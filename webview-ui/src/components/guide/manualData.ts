@@ -3,7 +3,7 @@ import type { GuideManualItem } from "./types"
 /**
  * 内置指令手册（tutorial/* 27 条）的白话导读。
  *
- * 内置手册数据在 `packages/era-harness-core/src/reference/data/`，共 404 条
+ * 内置手册数据在 `packages/era-harness-core/src/reference/data/`，共 410 条
  * （Reference API + Emuera 规格 + 27 条 tutorial），由 AI 通过 era_reference 工具查询。
  * 这里只写原创中文导读，不搬运手册正文；id 与手册条目一一对应。
  */

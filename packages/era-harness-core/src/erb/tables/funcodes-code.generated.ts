@@ -1,6 +1,6 @@
 // 生成文件（npm run build:erb-tables）——勿手改。
-// 来源: Poboking/emuera-lsp@407ef8f（MIT），函数码表（funcodes.tsv：code 节 = ISA 编号 + 名字 + 返回型 + 参数数 + 类别）。
-// 完整提交号 407ef8f0422f8ef0eeee92822376647f8d993c97；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
+// 来源: Poboking/Kotera@3830607（MIT），函数码表（funcodes.tsv：code 节 = ISA 编号 + 名字 + 返回型 + 参数数 + 类别）。
+// 完整提交号 38306072da7c4c68be60587ec73444dd90ac4b34；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
 export const CODE_ROWS: ReadonlyArray<readonly [idx: string, name: string, ret: string, argCount: string, cls: string]> = [
   ['0', '__NULL__', '__NULL__', '0', 'OTHER'],
   ['1', 'SET', 'SP_SET', '4', 'VARIABLE'],

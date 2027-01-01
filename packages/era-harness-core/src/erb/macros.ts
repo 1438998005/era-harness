@@ -14,6 +14,7 @@
  */
 import { isIdentifierTerminator } from './identifier.js';
 import { splitLines } from './logical-line.js';
+import { javaUpper } from './upper.js';
 
 /** 一条已切好的 ERH 逻辑行（行号为 **1 基**物理行号，与上游 `erh_logical_lines` 一致）。 */
 export interface ErhLogicalLine {
@@ -165,7 +166,7 @@ export function collectDefineMacros(
     }
     const body = logical.slice(1).trim();
     const wsAt = firstWsIndex(body);
-    const kw = (wsAt === -1 ? body : body.slice(0, wsAt)).toUpperCase();
+    const kw = javaUpper(wsAt === -1 ? body : body.slice(0, wsAt));
     const rest = wsAt === -1 ? '' : body.slice(wsAt + 1).trim();
     if (kw.length === 0) {
       issues.push({ lineNo, message: 'ERH 的 # 后无指令名（原版告警并中止 ERH 装载）' });
@@ -198,7 +199,7 @@ export function collectDefineMacros(
       aborted = true;
       continue;
     }
-    const key = name.toUpperCase();
+    const key = javaUpper(name);
     if (prior.has(key) || seen.has(key)) {
       issues.push({ lineNo, message: `#DEFINE ${name} 重名（先到者胜，本条被弃）` });
       aborted = true;

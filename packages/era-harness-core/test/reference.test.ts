@@ -172,6 +172,27 @@ test('parseReferencePage: 没有签名表也不丢正文', () => {
   assert.ok(entry.body.includes('这里只有正文。'));
 });
 
+test('parseReferencePage: tutorial 的「函数名 | 触发时机 | 说明」说明表不是签名表', () => {
+  // 上游 tutorial 页用同名表头写说明表：首行是 @SYSTEM_TITLE，既抽不出名字，也不该被挖出正文
+  const entry = parseReferencePage(
+    'events',
+    [
+      '# 事件函数',
+      '',
+      '| 函数名 | 触发时机 | 说明 |',
+      '|--------|---------|------|',
+      '| `@SYSTEM_TITLE` | 启动后进入标题画面 | 自定义标题画面 |',
+      '',
+      '正文段落。',
+    ].join('\n'),
+  );
+  assert.deepEqual(entry.signatures, []);
+  assert.deepEqual(entry.names, ['EVENTS']);
+  assert.ok(entry.body.includes('| 函数名 | 触发时机 | 说明 |'));
+  assert.ok(entry.body.includes('`@SYSTEM_TITLE`'));
+  assert.ok(entry.body.includes('正文段落。'));
+});
+
 test('parseSignatureTable: 名字为空时用文件名兜底', () => {
   const lines = [
     '| 函数名 | 参数 | 返回值 |',
@@ -216,6 +237,20 @@ test('内置数据: id 唯一、都有摘要与 sourcePath；Reference 页必须
   assert.deepEqual(broken, []);
 });
 
+test('内置数据: 非 Reference 条目不得带签名表（tutorial 说明表不是签名表）', () => {
+  const offenders = REFERENCE_ENTRIES.filter(
+    (entry) => !entry.sourcePath?.startsWith('docs/Reference/') && entry.signatures.length > 0,
+  ).map((entry) => entry.id);
+  assert.deepEqual(offenders, []);
+
+  // tutorial/event-functions 的「函数名 | 触发时机 | 说明」多张说明表必须完整留在正文里
+  const events = REFERENCE_ENTRIES.find((entry) => entry.id === 'tutorial/event-functions');
+  assert.ok(events);
+  assert.ok(events!.body.includes('| 函数名 | 触发时机 | 说明 |'));
+  assert.ok(events!.body.includes('`@SYSTEM_TITLE`'));
+  assert.ok(events!.body.includes('`@SAVEINFO`'));
+});
+
 test('内置数据: 任何字段都不得携带指向本机的 file:// 链接（#315）', () => {
   const offenders: string[] = [];
   for (const entry of REFERENCE_ENTRIES) {
@@ -233,11 +268,11 @@ test('内置数据: 任何字段都不得携带指向本机的 file:// 链接（
   assert.deepEqual(offenders, []);
 });
 
-test('内置数据: 旧 Reference id 保持扁平形态（312 条零回归）', () => {
+test('内置数据: 旧 Reference id 保持扁平形态（318 条零回归）', () => {
   const referenceEntries = REFERENCE_ENTRIES.filter((entry) =>
     entry.sourcePath?.startsWith('docs/Reference/'),
   );
-  assert.equal(referenceEntries.length, 312);
+  assert.equal(referenceEntries.length, 318);
   for (const entry of referenceEntries) {
     assert.ok(!entry.id.includes('/'), `${entry.id} 不该带目录前缀`);
     assert.equal(entry.pageId, undefined, `${entry.id} 不该有 pageId`);

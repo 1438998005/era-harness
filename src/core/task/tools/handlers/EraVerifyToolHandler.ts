@@ -480,7 +480,7 @@ export class EraVerifyToolHandler implements IFullyManagedTool {
 					`${engine.fileName} 的主版本号低于 15。\`--CliDebug\` 协议（era_verify 的底座）是引擎 **15.0.0** 才引入的，`,
 					"老引擎收到这个参数只会当未知参数处理，拿不到任何报错数据。",
 					"",
-					"解决：把引擎换成 `Emuera_skiaV15` 以上（当前游戏仓库用的是 V16.6.13），或用 `exe` 参数指定新版本引擎。",
+					"解决：换成主版本号 15 以上的新引擎，或用 `exe` 参数指定新版本引擎。",
 				].join("\n"),
 			}
 		}

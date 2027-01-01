@@ -2,7 +2,7 @@
  * 内建函数参数个数查询 —— 数据在 `tables/builtins.generated.ts`
  * （来源 emuera-lsp（MIT）builtins.tsv，单源 = Kotera core-vm 的 Builtins.registry）。
  *
- * 只覆盖内建**函数**（331 条）；语句/命令名在 `opcodes.ts`。查表一律 ASCII 大小写不敏感。
+ * 只覆盖内建**函数**（条数见 `BUILTIN_COUNT`，2027-01-01 重建后为 332）；语句/命令名在 `opcodes.ts`。查表一律 ASCII 大小写不敏感。
  * 插件侧的 `era_reference` 经 `src/reference/query.ts` 消费本模块——它只会把这张表
  * （约 16KB）打进插件包，其余词表（opcodes/funcodes）只留在核心库。
  */

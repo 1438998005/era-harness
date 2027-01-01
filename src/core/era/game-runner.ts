@@ -53,7 +53,7 @@ function parseVersion(fileName: string): string | undefined {
 	return /v(\d+(?:\.\d+)?)/i.exec(fileName)?.[1]
 }
 
-/** 版本号降序优先（V16 比 V10 新），其次按修改时间降序（和 DEBUG_MODE.bat 的 /O-D 一致） */
+/** 版本号降序优先（V21 比 V10 新），其次按修改时间降序（和 DEBUG_MODE.bat 的 /O-D 一致） */
 function compareCandidates(a: EngineCandidate, b: EngineCandidate): number {
 	const versionA = a.version ? Number.parseFloat(a.version) : -1
 	const versionB = b.version ? Number.parseFloat(b.version) : -1

@@ -68,7 +68,7 @@ export const CLI_DEBUG_MIN_MAJOR_VERSION = 15
 /** quit 后等引擎自行关闭的宽限时长，超时强杀 */
 export const QUIT_GRACE_MS = 15_000
 
-/** 从引擎文件名取主版本号（Emuera_skiaV16.6.13_x64.exe → 16）；解析失败返回 0 */
+/** 从引擎文件名取主版本号（Emuera_skiaV21_x64.exe → 21）；解析失败返回 0 */
 export function engineMajorVersion(fileName: string): number {
 	const match = /v(\d+)/i.exec(fileName)
 	return match ? Number.parseInt(match[1] ?? "0", 10) : 0

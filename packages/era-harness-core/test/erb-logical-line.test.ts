@@ -81,6 +81,18 @@ test('readLogicalLines: `{}` 块内全空白不产逻辑行', () => {
   assert.equal(r.issues.length, 0);
 });
 
+test('readLogicalLines: 物理行跨度 physSpan（块 = { 行..} 行，非块首末相等）', () => {
+  const r = readLogicalLines('{\nA\nB\n}\nC\n');
+  assert.deepEqual(
+    r.lines.map((l) => [l.lineNo, l.physSpan]),
+    [
+      [3, [0, 3]],
+      [4, [4, 4]],
+    ],
+  );
+  assert.equal(r.lines[0]?.content, 'A B ');
+});
+
 test('readLogicalLines: 行连续块的结构问题被收集而非中止（口径差异见模块头注释）', () => {
   const stray = readLogicalLines('}\nA\n');
   assert.equal(stray.issues[0]?.kind, 'stray-close-brace');
@@ -176,6 +188,22 @@ test('readLogicalLines: `[IF 宏]` 宏表为空 ⇒ 分支整体跳过', () => {
 test('readLogicalLines: `[IF 宏]` 宏已定义 ⇒ 分支进正文', () => {
   const r = readLogicalLines('[IF TEST]\nA = 1\n[ENDIF]\nB = 2\n', { macros: ['TEST'] });
   assert.deepEqual(r.lines.map((l) => l.content), ['A = 1', 'B = 2']);
+});
+
+test('宏名大写折叠按 Java 17 口径（新版 Unicode 才补的大写映射不折）', () => {
+  // ƛ (U+019B) 在 JDK 17 保持原样，Node 会大写为 Ƛ (U+A7DC)：两者不能互相命中
+  const matched = readLogicalLines('[IF ƛ]\nPRINT ƛ\n[ENDIF]\n', { macros: ['ƛ'] });
+  assert.deepEqual(
+    matched.lines.map((l) => l.content),
+    ['PRINT ƛ'],
+  );
+  const crossed = readLogicalLines('[IF Ƛ]\nPRINT X\n[ENDIF]\n', { macros: ['ƛ'] });
+  assert.deepEqual(crossed.lines, []);
+
+  const issues: ErhIssue[] = [];
+  const seen = new Map<string, string>();
+  collectDefineMacros([{ lineNo: 1, content: '#DEFINE ƛ 1' }], new Map(), seen, issues, true);
+  assert.deepEqual([...seen.keys()], ['ƛ']);
 });
 
 test('readLogicalLines: SKIPSTART 块跳过、SKIPEND 恢复', () => {

@@ -76,7 +76,7 @@ export const erabasicSyntaxDirectivesEntry: KnowledgeEntry = {
 
 > 依据：上游文档站 \`docs/Emuera/function.zh.md\` 的「定义」小节，
 > \`docs/Emuera/variables.zh.md\` 的 \`LOCAL\` / \`LOCALS\` 条目。
-> 快照 2026-10-28，上游 \`41451be6\`。
+> 快照 2027-01-01，上游 \`ab05a985\`。
 
 ## 位置规则
 
@@ -99,7 +99,7 @@ export const erabasicSyntaxDirectivesEntry: KnowledgeEntry = {
 2. **必须 > 0 的常量**。0、含变量的表达式、无法解释的字符串都会被忽略。
 3. **忽略后回退** \`VariableSize.csv\`。eratw 的 \`VariableSize.csv\` 实测写着
    \`LOCAL,200\` / \`LOCALS,100\`；文件里完全没写这两行时才是引擎内建默认 1000 / 100。
-   注意工程里 **95% 的声明值是 \`1\`**（\`#LOCALSIZE 1\` 10,460 处 / \`#LOCALSSIZE 1\` 10,677 处），
+   注意工程里 **绝大多数声明值是 \`1\`**（\`#LOCALSIZE 1\` 16,690 处 / \`#LOCALSSIZE 1\` 16,956 处），
    删掉会把容量**从 1 悄悄改成 200**；而少数声明 \`1000\`/\`10000\` 的函数删掉后会**变小**、
    用到高位槽时真的越界。两个方向都是没人要的改动，而且**不会报错**。
 
@@ -113,8 +113,8 @@ export const erabasicSyntaxDirectivesEntry: KnowledgeEntry = {
 \`#DIM\` / \`#DIMS\` 是**声明变量**（新代码的推荐写法），
 \`#LOCALSIZE\` 是**调整既有 \`LOCAL\` 数组的大小**（历史写法）。
 上游建议新工程把 \`VariableSize.csv\` 的 \`LOCAL\`/\`LOCALS\` 设为 \`-1\` 禁用，
-强制迁移到 \`#DIM\`/\`#DIMS\`。目标工程里 \`#LOCALSIZE\` 有 10,970 处、\`#LOCALSSIZE\`
-10,908 处（合计 21,878 处，分布在 1,416 个脚本文件里；\`#LOCALFSIZE\` 为 0 处），
+强制迁移到 \`#DIM\`/\`#DIMS\`。目标工程里 \`#LOCALSIZE\` 有 17,154 处、\`#LOCALSSIZE\`
+17,059 处（合计 34,213 处，分布在 1,633 个脚本文件里；\`#LOCALFSIZE\` 为 0 处），
 属于存量写法，改动时必须原样保留。
 
 ## 反模式
@@ -124,8 +124,8 @@ export const erabasicSyntaxDirectivesEntry: KnowledgeEntry = {
 - 为「整理格式」把容量行挪到函数中间 → 引擎忽略并告警。
 `,
   source: {
-    upstream: 'https://github.com/qirchen421/emuera.sk.doc/blob/41451be6091363e37ed066aaf04416decbf0127f/docs/Emuera/function.zh.md',
-    sha: '41451be6',
-    snapshotAt: '2026-10-28',
+    upstream: 'https://github.com/qirchen421/emuera.sk.doc/blob/ab05a9852c744b5632c2c25058ea6e11f9465b7d/docs/Emuera/function.zh.md',
+    sha: 'ab05a985',
+    snapshotAt: '2027-01-01',
   },
 };

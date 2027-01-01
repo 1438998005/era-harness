@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * 生成 ERB 词表 TS 常量 —— 数据源：emuera-lsp（MIT）`crates/erbcc-lang/tests/data/*.tsv`。
+ * 生成 ERB 词表 TS 常量 —— 数据源：Kotera（MIT）`tools/erbcc-rs/tests/data/*.tsv`。
  *
  * 用法：npm run build:erb-tables -- <包含 builtins.tsv / funcodes.tsv / opcodes.tsv 的目录>
  * 上游仓库与提交写死在下方 SOURCE 常量；换上游版本时同步改这里并重跑。
+ * 早前取自 emuera-lsp `crates/erbcc-lang/tests/data/*.tsv`（两者逐行相同，Kotera 为单源且更新更快）。
  *
  * 口径：
  * - builtins.tsv：tab 分隔，8 列（name ret minArgs maxArgs omitStart variadic placeholder needsExprArgs）；
@@ -16,8 +17,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SOURCE_REPO = 'Poboking/emuera-lsp';
-const SOURCE_COMMIT = '407ef8f0422f8ef0eeee92822376647f8d993c97';
+const SOURCE_REPO = 'Poboking/Kotera';
+const SOURCE_COMMIT = '38306072da7c4c68be60587ec73444dd90ac4b34';
 const SOURCE_LICENSE = 'MIT';
 
 const inputDir = process.argv[2];

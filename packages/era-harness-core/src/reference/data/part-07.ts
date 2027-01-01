@@ -1,12 +1,284 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_07: readonly ReferenceEntry[] = [
+  {
+    "id": "LOADTEXT",
+    "title": "LOADTEXT",
+    "names": [
+      "LOADTEXT",
+      "LOCALS"
+    ],
+    "signatures": [
+      {
+        "name": "LOADTEXT",
+        "params": "`int`(, `int`, `int`)",
+        "returns": "`string`",
+        "engines": [
+          "emuera",
+          "em"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "LOADTEXT 命令版本会读取 textXX.sav 文件并将其结果赋值给 RESULTS:0。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tLOADTEXT fileNo{, force_savdir, int force_UTF8}\n    ```\n\t`LOADTEXT` 命令版本会读取 `textXX.sav` 文件并将其结果赋值给 `RESULTS:0`。\n\t若指定第二个参数为非 0，则无论选项如何，都会在 sav 文件夹内寻找文件。\n\t若指定第三个参数为非 0，则会以 UTF-8 编码格式读取文件。\n\t如果失败，`RESULTS:0` 将变为空字符串。\n\t也存在同名的表达式中函数，它不操作 `RESULTS:0`，而是将读取结果或空字符串作为返回值返回。\n\n!!! info \"EM+EE 扩展：字符串路径重载\"\n\n    ```erb\n\tLOADTEXT filePath\n    ```\n    当第一个参数为**字符串**时，将其作为文件路径加载。这是 EM+EE 新增的参数类型重载，提供更灵活的文件读取能力：\n\n    - 路径为相对于 `Emuera.exe` 的相对路径，`..` 无效\n    - 只能使用由设置界面或 `Emuera.config` 中「LOADTEXTとSAVETEXTで使える拡張子」项目所允许的扩展名（默认为仅 `txt`）\n    - 如果指定的扩展名不在允许列表中，**直接返回空字符串**（不会自动改为 `.txt`，与 SAVETEXT 行为不同）\n    - 使用字符串路径时，**自动检测文件编码**（忽略 `force_UTF8` 参数）\n    - 读取结果中的 `\\r` 会被自动移除\n\n    ```text\n    LOADTEXTとSAVETEXTで使える拡張子:txt,xml,json\n    ```\n\n    ```erb\n    ; 标准用法：按编号从 sav 文件夹加载\n    LOADTEXT 0\n\n    ; EM+EE 扩展：按路径从自定义位置加载\n    LOCALS = %LOADTEXT(\"plugins/config.json\")%\n    ```\n\n!!! hint \"提示\"\n\n    该功能同时支持作为命令和表达式函数使用。\n\n### 相关项目\n- SAVETEXT",
+    "sourcePath": "docs/Reference/LOADTEXT.zh.md"
+  },
+  {
+    "id": "MAP_ENHANCED",
+    "title": "MAP 扩展操作函数",
+    "names": [
+      "MAP_MERGE",
+      "MAP_REMOVEIF",
+      "MAP_FINDKEY",
+      "MAP",
+      "MAP_ENHANCED"
+    ],
+    "signatures": [
+      {
+        "name": "MAP_MERGE",
+        "params": "`string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_REMOVEIF",
+        "params": "`string`, `string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_FINDKEY",
+        "params": "`string`, `string`, `string`",
+        "returns": "`string`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "Skia（SkiaSharp版）新增的 MAP 扩展操作函数。提供批量合并、条件删除、条件查找功能。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int MAP_MERGE destMapName, srcMapName\n    int MAP_REMOVEIF mapName, matchValue, mode\n    string MAP_FINDKEY mapName, matchValue, mode\n    ```\n\n    Skia（SkiaSharp版）新增的 `MAP` 扩展操作函数。提供批量合并、条件删除、条件查找功能。\n\n    - `MAP_MERGE`：将 `srcMapName` 的所有键值对合并到 `destMapName`。同名 key 的值会被源 MAP 覆盖。成功返回 `1`，任一 MAP 不存在返回 `0`。\n    - `MAP_REMOVEIF`：根据 `mode` 指定的匹配模式，批量删除符合条件的键值对。返回实际删除的数量，无效模式返回 `-1`。\n    - `MAP_FINDKEY`：根据 `mode` 指定的匹配模式，查找符合条件的 key，返回逗号分隔的 key 列表。`RESULT` 设置为匹配数量。\n\n    **匹配模式**（`MAP_REMOVEIF` 和 `MAP_FINDKEY` 共用）：\n\n    | 模式 | 说明 |\n    | :--- | :--- |\n    | `\"KEY_CONTAINS\"` | key 包含 matchValue |\n    | `\"KEY_PREFIX\"` | key 以 matchValue 开头 |\n    | `\"KEY_SUFFIX\"` | key 以 matchValue 结尾 |\n    | `\"VAL_CONTAINS\"` | value 包含 matchValue |\n    | `\"VAL_EQ\"` | value 等于 matchValue |\n\n    `MAP_REMOVEIF` 额外支持的模式：\n\n    | 模式 | 说明 |\n    | :--- | :--- |\n    | `\"VAL_NE\"` | value 不等于 matchValue |\n\n    !!! note \"MAP_FINDKEY 与 MAP_REMOVEIF 的区别\"\n        `MAP_FINDKEY` 不支持 `\"VAL_NE\"` 模式（查找\"不等于\"意义不大，且结果可能过多）。`MAP_FINDKEY` 只查找不删除，`MAP_REMOVEIF` 查找并删除。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; === MAP_MERGE ===\n        MAP_CREATE \"baseDB\"\n        MAP_SET \"baseDB\", \"name\", \"无名\"\n        MAP_SET \"baseDB\", \"level\", \"1\"\n\n        MAP_CREATE \"overrideDB\"\n        MAP_SET \"overrideDB\", \"name\", \"勇者\"\n        MAP_SET \"overrideDB\", \"class\", \"战士\"\n\n        MAP_MERGE \"baseDB\", \"overrideDB\"\n        PRINTFORML 合并后: %MAP_TOSTRING(\"baseDB\")%\n\n        ; === MAP_FINDKEY ===\n        MAP_CREATE \"itemDB\"\n        MAP_SET \"itemDB\", \"sword\", \"铁剑\"\n        MAP_SET \"itemDB\", \"potion_hp\", \"药水\"\n        MAP_SET \"itemDB\", \"potion_mp\", \"药水\"\n        MAP_SET \"itemDB\", \"shield\", \"木盾\"\n\n        LOCALS = MAP_FINDKEY(\"itemDB\", \"potion_\", \"KEY_PREFIX\")\n        PRINTFORML potion_ 前缀的键: %LOCALS% (共{RESULT}个)\n\n        LOCALS = MAP_FINDKEY(\"itemDB\", \"药水\", \"VAL_CONTAINS\")\n        PRINTFORML 值含\"药水\"的键: %LOCALS% (共{RESULT}个)\n\n        ; === MAP_REMOVEIF ===\n        MAP_CREATE \"tempDB\"\n        MAP_SET \"tempDB\", \"a\", \"1\"\n        MAP_SET \"tempDB\", \"b\", \"2\"\n        MAP_SET \"tempDB\", \"c\", \"1\"\n        MAP_SET \"tempDB\", \"d\", \"3\"\n\n        LOCAL = MAP_REMOVEIF(\"tempDB\", \"1\", \"VAL_EQ\")\n        PRINTFORML 删除了 {LOCAL} 个值为1的条目\n        PRINTFORML 剩余: %MAP_TOSTRING(\"tempDB\")%\n\n        ; === 清理 ===\n        MAP_RELEASE \"baseDB\"\n        MAP_RELEASE \"overrideDB\"\n        MAP_RELEASE \"itemDB\"\n        MAP_RELEASE \"tempDB\"\n\n        ONEINPUT\n    ```\n    ```text\n    合并后: name=勇者,level=1,class=战士\n    potion_ 前缀的键: potion_hp,potion_mp (共2个)\n    值含\"药水\"的键: potion_hp,potion_mp (共2个)\n    删除了 2 个值为1的条目\n    剩余: b=2,d=3\n    ```\n\n### 相关项目\n- MAP管理\n- MAP操作\n- MAP键值获取\n- MAP序列化",
+    "sourcePath": "docs/Reference/MAP_ENHANCED.zh.md"
+  },
+  {
+    "id": "MAP_GETKEYS",
+    "title": "MAP_GETKEYS / MAP_VALUES",
+    "names": [
+      "MAP_GETKEYS",
+      "MAP_VALUES"
+    ],
+    "signatures": [
+      {
+        "name": "MAP_GETKEYS",
+        "params": "`string`",
+        "returns": "`string`",
+        "engines": [
+          "em"
+        ],
+        "overloads": [
+          "`string`, `int`",
+          "`string`, `ref` `string[]`, `int`"
+        ]
+      },
+      {
+        "name": "MAP_VALUES",
+        "params": "`string`",
+        "returns": "`string`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": [
+          "`string`, `int`",
+          "`string`, `ref` `string[]`, `int`"
+        ]
+      }
+    ],
+    "summary": "输出 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）中保存的键名（key）或值（value）。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    1. string MAP_GETKEYS, mapName\n    2. string MAP_GETKEYS, mapName, doOutput\n    3. string MAP_GETKEYS, mapName, ref outputArray, doOutput\n    4. string MAP_VALUES, mapName\n    5. string MAP_VALUES, mapName, doOutput\n    6. string MAP_VALUES, mapName, ref outputArray, doOutput\n    ```\n\n    输出 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）中保存的键名（key）或值（value）。\n\n    - `MAP_GETKEYS`：输出 `MAP` 的所有键名。\n    - `MAP_VALUES`：Skia（SkiaSharp版）新增。输出 `MAP` 的所有值。与 `MAP_GETKEYS` 对称。\n\n    1. 返回形如 `键名1,键名2,键名3,...` 的字符串。如果指定的 `MAP` 不存在，则返回空字符串。不会抛出异常，如有需要请使用 `MAP_EXIST` 提前进行检查。\n    2. 参数 `doOutput` 为 `0` 以外的数值时，将获取到的键名（或值）依次保存到 `RESULTS`，返回 `RESULTS:0`；并将获取到的 `MAP` 大小保存到 `RESULT`。\n    3. 参数 `doOutput` 为 `0` 以外的数值时，将获取到的键名（或值）依次保存到字符串数组 `outputArray`，返回空字符串。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        #DIM i\n        #DIMS keys, 5\n\n        MAP_CREATE \"MyMap\"\n        FOR i, 0, 5\n            MAP_SET \"MyMap\", TOSTR(i*100), \"\"\n        NEXT\n        PRINTSL MAP_GETKEYS(\"MyMap\")\n        PRINTSL MAP_GETKEYS(\"MyMap\", 1)\n        FOR i, 0, 5\n            PRINTFORML RESULTS:[%RESULTS:i%] key:[%keys:i%]\n        NEXT\n        VARSET RESULTS\n        PRINTSL MAP_GETKEYS(\"MyMap\", keys, 1)\n        FOR i, 0, 5\n            PRINTFORML RESULTS:[%RESULTS:i%] key:[%keys:i%]\n        NEXT\n\n        ONEINPUT\n    ```\n    ```text\n    0,100,200,300,400\n    0\n    RESULTS:[0] key:[]\n    RESULTS:[100] key:[]\n    RESULTS:[200] key:[]\n    RESULTS:[300] key:[]\n    RESULTS:[400] key:[]\n\n    RESULTS:[] key:[0]\n    RESULTS:[] key:[100]\n    RESULTS:[] key:[200]\n    RESULTS:[] key:[300]\n    RESULTS:[] key:[400]\n    ```\n\n### 相关项目\n- MAP操作",
+    "sourcePath": "docs/Reference/MAP_GETKEYS.zh.md"
+  },
+  {
+    "id": "MAP_MANAGE",
+    "title": "MAP 管理相关函数",
+    "names": [
+      "MAP_CREATE",
+      "MAP_EXIST",
+      "MAP_RELEASE",
+      "MAP",
+      "MAP_MANAGE"
+    ],
+    "signatures": [
+      {
+        "name": "MAP_CREATE",
+        "params": "`string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_EXIST",
+        "params": "`string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_RELEASE",
+        "params": "`string`",
+        "returns": "`1`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "创建 / 删除 / 判断是否存在 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）的一系列函数。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int MAP_CREATE mapName\n    int MAP_EXIST mapName\n    1 MAP_RELEASE mapName\n    ```\n\n    创建 / 删除 / 判断是否存在 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）的一系列函数。\n\n    - `MAP_CREATE`：生成名为 `mapName` 的 `MAP`。\n        如果已经存在名为 `mapName` 的 `MAP`（创建失败），返回 `0`；若创建成功，返回 `1`。\n    - `MAP_EXIST`：判断是否存在名为 `mapName` 的 `MAP`，若存在，返回 `1`；否则返回 `0`。\n    - `MAP_RELEASE`：删除名为 `mapName` 的 `MAP`。\n\n    !!! warning \"注意\"\n\n        关于生成的 `MAP` 保存进存档文件请参考「`XML`、`MAP`、`DataTable` 保存功能」。「タイトル画面へ戻る（返回标题界面）」或 [`RESETDATA`](https://osdn.net/projects/emuera/wiki/excom#h5-RESETDATA) 后会自动删除。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n\n        RESETDATA ; 自动删除所有 MAP\n\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n        MAP_RELEASE \"MyMap\"\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n\n        ONEINPUT\n    ```\n    ```text\n    MAP「MyMap」是否存在：0\n    创建成功\n    已经存在\n    创建成功\n    MAP「MyMap」是否存在：1\n    MAP「MyMap」是否存在：0\n    ```\n\n### 相关项目\n- MAP操作",
+    "sourcePath": "docs/Reference/MAP_MANAGE.zh.md"
+  },
+  {
+    "id": "MAP_OPERATION",
+    "title": "MAP 操作相关函数",
+    "names": [
+      "MAP_GET",
+      "MAP_HAS",
+      "MAP_SET",
+      "MAP_REMOVE",
+      "MAP_SIZE",
+      "MAP_CLEAR",
+      "MAP",
+      "MAP_OPERATION"
+    ],
+    "signatures": [
+      {
+        "name": "MAP_GET",
+        "params": "`string`, `string`",
+        "returns": "`string`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_HAS",
+        "params": "`string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_SET",
+        "params": "`string`, `string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_REMOVE",
+        "params": "`string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_SIZE",
+        "params": "`string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_CLEAR",
+        "params": "`string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "操作已保存的 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）的一系列函数。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    string MAP_GET mapName, key\n    int MAP_HAS mapName, key\n    int MAP_SET mapName, key, value\n    int MAP_REMOVE mapName, key\n    int MAP_SIZE mapName\n    int MAP_CLEAR mapName\n    ```\n\n    操作已保存的 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）的一系列函数。\n\n    - `MAP_GET`：在名为 `mapName` 的 `MAP` 中取出 `key` 对应的值。指定的 `MAP` 不存在，或没有找到该 `key` 时，返回空字符串。不会抛出异常，如有需要请使用 `MAP_HAS` / `MAP_EXIST` 提前进行检查。\n    - `MAP_HAS`：判断名为 `mapName` 的 `MAP` 中是否存在指定的 `key`。如果存在，返回 `1`，否则返回 `0`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_SET`：在名为 `mapName` 的 `MAP` 中覆写 `key` 对应的值（`value`）；若指定的 `key` 不存在，自动添加 `key`；成功设置新值后返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_REMOVE`：在名为 `mapName` 的 `MAP` 中删除 `key` 对应的键值对，返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_SIZE`：返回名为 `mapName` 的 `MAP` 中保存的键值对数量。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_CLEAR`：删除名为 `mapName` 的 `MAP` 中保存的所有键值对，返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n\n        MAP_CREATE \"MyMap\"\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n        MAP_SET \"MyMap\", \"Id\", \"username\"\n        MAP_SET \"MyMap\", \"PassWord\", \"123456\"\n        PRINTFORML ID：%MAP_GET(\"MyMap\", \"Id\")% Password：%MAP_GET(\"MyMap\", \"PassWord\")%\n        PRINTFORML Name?:{MAP_HAS(\"MyMap\", \"Name\")}\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n        MAP_CLEAR \"MyMap\"\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n\n        ONEINPUT\n    ```\n    ```text\n    「MyMap」的大小：0\n    ID：username Password：123456\n    Name?:0\n    「MyMap」的大小：2\n    「MyMap」的大小：0\n    ```\n\n### 相关项目\n- MAP生成",
+    "sourcePath": "docs/Reference/MAP_OPERATION.zh.md"
+  },
+  {
+    "id": "MAP_SERIALIZATION",
+    "title": "MAP 序列化相关函数",
+    "names": [
+      "MAP_TOXML",
+      "MAP_FROMXML",
+      "MAP_TOSTRING",
+      "MAP_FROMSTRING",
+      "MAP",
+      "MAP_SERIALIZATION"
+    ],
+    "signatures": [
+      {
+        "name": "MAP_TOXML",
+        "params": "`string`",
+        "returns": "`string`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_FROMXML",
+        "params": "`string`, `string`",
+        "returns": "`int`",
+        "engines": [
+          "em"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_TOSTRING",
+        "params": "`string`(, `string`, `string`)",
+        "returns": "`string`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      },
+      {
+        "name": "MAP_FROMSTRING",
+        "params": "`string`, `string`(, `string`, `string`)",
+        "returns": "`int`",
+        "engines": [
+          "skia"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "将 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）与 XML 或字符串互相转换的函数。想把 MAP 的内容保存到文件（数据持久化）的时候可以使用。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    1. string MAP_TOXML, mapName\n    2. int MAP_FROMXML, mapName, xmlMap\n    3. string MAP_TOSTRING, mapName{, sep, kvSep}\n    4. int MAP_FROMSTRING, mapName, data{, sep, kvSep}\n    ```\n\n    将 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）与 `XML` 或字符串互相转换的函数。想把 `MAP` 的内容保存到文件（数据持久化）的时候可以使用。\n\n    - `MAP_TOXML`：将名为 `mapName` 的 `MAP` 转换为 `XML`，返回转换后的 XML 文本。\n    - `MAP_FROMXML`：解析对应格式的 `XML` 并将内容读取到名为 `mapName` 的 `MAP` 中。\n    - `MAP_TOSTRING`：Skia（SkiaSharp版）新增。将名为 `mapName` 的 `MAP` 序列化为 `key=value` 格式的字符串。`sep` 为条目分隔符（默认 `\",\"`），`kvSep` 为键值分隔符（默认 `\"=\"`）。例如：`\"k1=v1,k2=v2,k3=v3\"`。\n    - `MAP_FROMSTRING`：Skia（SkiaSharp版）新增。将 `MAP_TOSTRING` 序列化的字符串反序列化到 `MAP` 中。`sep` 和 `kvSep` 含义与 `MAP_TOSTRING` 相同。按第一个 `kvSep` 分割键和值，空条目或无 `kvSep` 的条目会被跳过。\n\n    `XML` 必须为如下格式：\n    ``` xml\n    <map>\n        <p><k>键名1</k><v>值1</v></p>\n        <p><k>键名2</k><v>值2</v></p>\n        <p><k>键名2</k><v>值3</v></p>\n        ....\n    </map>\n    ```\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        #DIM i\n        #DIMS xml\n\n        MAP_CREATE \"MyMap\"\n        FOR i, 0, 3\n            MAP_SET \"MyMap\", TOSTR(i), TOSTR(i*100)\n        NEXT\n        xml '= MAP_TOXML(\"MyMap\")\n        PRINTSL xml\n\n        MAP_CLEAR \"MyMap\"\n        FOR i, 0, 3\n            MAP_SET \"MyMap\", TOSTR(i), TOSTR(i)\n            PRINTFORML MyMap[\"%TOSTR(i)%\"] = %MAP_GET(\"MyMap\", TOSTR(i))%\n        NEXT\n        PRINTL\n\n        MAP_FROMXML \"MyMap\", xml\n        FOR i, 0, 3\n            PRINTFORML MyMap[\"%TOSTR(i)%\"] = %MAP_GET(\"MyMap\", TOSTR(i))%\n        NEXT\n\n        ONEINPUT\n    ```\n    ```text\n    <map><p><k>0</k><v>0</v></p><p><k>1</k><v>100</v></p><p><k>2</k><v>200</v></p></map>\n    MyMap[\"0\"] = 0\n    MyMap[\"1\"] = 1\n    MyMap[\"2\"] = 2\n\n    MyMap[\"0\"] = 0\n    MyMap[\"1\"] = 100\n    MyMap[\"2\"] = 200\n    ```",
+    "sourcePath": "docs/Reference/MAP_SERIALIZATION.zh.md"
+  },
   {
     "id": "MATCH",
     "title": "MATCH",
@@ -1005,141 +1277,5 @@ export const ENTRIES_PART_07: readonly ReferenceEntry[] = [
     "summary": "如果 str 符合 pattern 正则表达式规则，返回匹配到的结果数量，否则返回 0。",
     "body": "!!! info \"API\"\n\n    ```erb\n    1. int REGEXPMATCH str, pattern(, output)\n    2. int REGEXPMATCH str, pattern, ref groupCount, ref matches\n    ```\n\n    如果 `str` 符合 `pattern` 正则表达式规则，返回匹配到的结果数量，否则返回 `0`。\n\n    1. `output` 参数为 `0` 以外的整数时(默认为`0`)，匹配到的子表达式组数保存到 `RESULT:1`，所有的匹配结果全部保存到 `RESULTS` 数组（共「子表达式组数量」×「返回值（匹配结果数量）」个）。\n    2. 匹配到的子表达式组数保存到 `groupCount`，所有的匹配结果全部保存到 `matches`（数量同上）。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        #DIM groupCount\n        #DIMS matches, 10\n        #DIM i\n        #DIM j\n        #DIM count\n\n        REGEXPMATCH \"Apple Banana Car\", \"(.{2})\\\\b\"\n        PRINTFORML 匹配结果数量: {RESULT}\n        count = REGEXPMATCH(\"Apple Banana Car\", \".(.{2})\\\\b\", groupCount, matches)\n        PRINTFORML 匹配结果数量: {count}  子表达式组数量: {groupCount}\n        PRINTL\n        FOR i, 0, count\n            PRINTFORML 匹配结果{i+1}:\n            FOR j, 0, groupCount\n                PRINTFORML 子表达式组{j}: %matches:(i*groupCount+j)%\n            NEXT\n            PRINTL\n        NEXT\n\n        ONEINPUT\n\n    ```\n    ```text\n    匹配结果数量: 3\n    匹配结果数量: 3  子表达式组数量: 2\n\n    匹配结果1:\n    子表达式组0: ple\n    子表达式组1: le\n\n    匹配结果2:\n    子表达式组0: ana\n    子表达式组1: na\n\n    匹配结果3:\n    子表达式组0: Car\n    子表达式组1: ar\n    ```",
     "sourcePath": "docs/Reference/REGEXPMATCH.zh.md"
-  },
-  {
-    "id": "REPEAT",
-    "title": "REPEAT-REND",
-    "names": [
-      "REPEAT",
-      "REND"
-    ],
-    "signatures": [
-      {
-        "name": "REPEAT",
-        "params": "`int`",
-        "returns": "无",
-        "engines": [
-          "eramaker"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "REND",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "eramaker"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "REPEAT～REND之间的代码块，将按照参数指定的次数进行循环。循环次数被记录在COUNT变量中。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tREPEAT loopCount\n\tREND\n    ```\n    `REPEAT`～`REND`之间的代码块，将按照参数指定的次数进行循环。循环次数被记录在`COUNT`变量中。\n\t当执行`CONTINUE`时，将返回到`REPEAT`行，并将`COUNT`变量加1。\n\t当执行`BREAK`时，将终止后续的循环处理，并跳转到`REND`行。\n\n!!! hint \"提示\"\n\n    仅支持指令形式。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tREPEAT 5\n\t\t\tSIF COUNT == 2\n\t\t\t\tCONTINUE\n\t\t\tSIF COUNT == 4\n\t\t\t\tBREAK\n\t\t\tPRINTFORML {COUNT}\n\t\tREND\n\t\tPRINTFORMW {COUNT}\n    ```\n    ```text\n\t0\n\t1\n\t3\n\t5\n    ```\n\n### 相关项目\n- FOR-NEXT\n- WHILE_WEND\n- CONTINUE,BREAK",
-    "sourcePath": "docs/Reference/REPEAT.zh.md"
-  },
-  {
-    "id": "REPLACE",
-    "title": "REPLACE",
-    "names": [
-      "REPLACE"
-    ],
-    "signatures": [
-      {
-        "name": "REPLACE",
-        "params": "`string`, `string`, `string`",
-        "returns": "`string`",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "在目标字符串中搜索目标模式，如果匹配成功，则用替换字符串进行替换。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tstring REPLACE string, searchWord, replaceWord\n    ```\n\t在目标字符串中搜索目标模式，如果匹配成功，则用替换字符串进行替换。\n\t内部处理完全基于正则表达式。第二个参数遵循 C# 正则表达式的规范进行操作。\n\t因此，对于正则表达式中使用的符号，如 `()`、`[]`、`$`、`/`、`.`、`*`、`+` 等，必须进行转义。\n\n!!! hint \"提示\"\n\n    该函数同时支持指令和表达式内函数两种形式。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tPRINTFORMW %REPLACE(\"12億3456万7890円\", \"[^0-9]\", \"\")%\n    ```\n    ```text\n\t1234567890\n    ```",
-    "sourcePath": "docs/Reference/REPLACE.zh.md"
-  },
-  {
-    "id": "RESET_STAIN",
-    "title": "RESET_STAIN",
-    "names": [
-      "RESET_STAIN"
-    ],
-    "signatures": [
-      {
-        "name": "RESET_STAIN",
-        "params": "`int`",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "这是初始化第1个参数所指定角色的STAIN的指令。初始值与BEGIN TRAIN时赋入的值相同，可通过_replace.csv的污渍初始值进行指定。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tRESET_STAIN charaID\n    ```\n\t这是初始化第1个参数所指定角色的`STAIN`的指令。初始值与`BEGIN TRAIN`时赋入的值相同，可通过[`_replace.csv`的`污渍初始值`](../Emuera/replace.zh.md)进行指定。\n\n!!! hint \"提示\"\n\n    仅支持作为指令使用。\n\n### 相关项目\n- [_replace.csv>污渍初始值](../Emuera/replace.zh.md)",
-    "sourcePath": "docs/Reference/RESET_STAIN.zh.md"
-  },
-  {
-    "id": "RESETDATA",
-    "title": "RESETDATA",
-    "names": [
-      "RESETDATA"
-    ],
-    "signatures": [
-      {
-        "name": "RESETDATA",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "初始化除全局变量外的所有变量。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tRESETDATA\n    ```\n\t初始化除全局变量外的所有变量。\n\t具体来说，会删除所有角色，并将所有局部变量及所有普通变量赋值为`0`或空字符串。\n\t此外，对于`PALAMLV`或`STR`等设置了初始值的变量，会为其赋予初始值。\n\n!!! hint \"提示\"\n\n    仅支持指令。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tRESULT = 123\n\t\tLOCAL = 456\n\n\t\tRESETDATA\n\t\tPRINTFORMW {RESULT} {LOCAL}\n    ```\n    ```text\n\t0 0\n    ```\n\n### 相关项目\n- RESETGLOBAL",
-    "sourcePath": "docs/Reference/RESETDATA.zh.md"
-  },
-  {
-    "id": "RESETGLOBAL",
-    "title": "RESETGLOBAL",
-    "names": [
-      "RESETGLOBAL"
-    ],
-    "signatures": [
-      {
-        "name": "RESETGLOBAL",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "emuera"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "初始化全局变量。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tRESETGLOBAL\n    ```\n\t初始化全局变量。\n\t具体来说，将数值型全局变量赋值为`0`，将字符串型全局变量赋值为空字符串。\n\n!!! hint \"提示\"\n\n    仅支持指令形式。\n\n!!! example \"例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\tGLOBAL = 123\n\n\t\tRESETGLOBAL\n\t\tPRINTFORMW {GLOBAL}\n    ```\n    ```text\n\t0\n    ```\n\n### 相关项目\n- RESETDATA",
-    "sourcePath": "docs/Reference/RESETGLOBAL.zh.md"
-  },
-  {
-    "id": "RESTART",
-    "title": "RESTART",
-    "names": [
-      "RESTART"
-    ],
-    "signatures": [
-      {
-        "name": "RESTART",
-        "params": "无",
-        "returns": "无",
-        "engines": [
-          "eramaker"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "返回当前正在执行的函数的开头。使用DYNAMIC定义的动态变量不会被初始化",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tRESTART\n    ```\n    返回当前正在执行的函数的开头。使用`DYNAMIC`定义的动态变量不会被初始化\n\n!!! hint \"提示\"\n\n    仅支持作为指令使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\t#DIM DYNAMIC RESTARTCOUNT\n\n\t\tRESTARTCOUNT++\n\n\t\tSELECTCASE RESTARTCOUNT\n\t\t\tCASE 1\n\t\t\t\tPRINTL Doe, a deer, a female deer\n\t\t\t\tRESTART\n\t\t\tCASE 2\n\t\t\t\tPRINTL Ray, a drop of golden sun\n\t\t\t\tRESTART\n\t\t\tCASE 3\n\t\t\t\tPRINTL Me, a name I call my self\n\t\t\t\tRESTART\n\t\t\tCASE 4\n\t\t\t\tPRINTL Far, a long, long way to run\n\t\t\t\tRESTART\n\t\t\tCASE 5\n\t\t\t\tPRINTL Sew, a needle pulling thread\n\t\t\t\tRESTART\n\t\t\tCASE 6\n\t\t\t\tPRINTL La, a note to follow Sew\n\t\t\t\tRESTART\n\t\t\tCASE 7\n\t\t\t\tPRINTL Tea, a drink with jam and bread\n\t\t\t\tRESTART\n\t\tENDSELECT\n\n\t\tPRINTW That will bring us back to Do\n    ```\n    ```text\n\tDoe, a deer, a female deer\n\tRay, a drop of golden sun\n\tMe, a name I call my self\n\tFar, a long, long way to run\n\tSew, a needle pulling thread\n\tLa, a note to follow Sew\n\tTea, a drink with jam and bread\n\tThat will bring us back to Do\n    ```\n\n### 相关项目\n- RETURN",
-    "sourcePath": "docs/Reference/RESTART.zh.md"
   }
 ];

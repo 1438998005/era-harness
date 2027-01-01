@@ -1,12 +1,138 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_06: readonly ReferenceEntry[] = [
+  {
+    "id": "GGETBRUSH",
+    "title": "GGETBRUSH",
+    "names": [
+      "GGETBRUSH"
+    ],
+    "signatures": [
+      {
+        "name": "GGETBRUSH",
+        "params": "`int`",
+        "returns": "`int`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回  gID 代表的图像中 GSETBRUSH 所指定的颜色（cARGB）。",
+    "body": "!!! info \"API\"\n\n\t```erb\n\tint GGETBRUSH gID\n\t```\n\n\t返回  `gID` 代表的图像中 `GSETBRUSH` 所指定的颜色（cARGB）。\n\n!!! warning \"Skia版注意\"\n\n\t`GCREATE` 后未调用 `GSETBRUSH` 就调用 `GGETBRUSH` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n\t```erb\n\t@SYSTEM_TITLE\n\t\tGCREATE 0, 100, 100\n\t\tGSETBRUSH 0, 0xFF112233\n\n\t\tPRINTFORMW Color:{GGETBRUSH(0)}(%CONVERT(GGETBRUSH(0), 16)%)\n\t```\n\n\t```text\n\tColor:4279312947(ff112233)\n\t```\n\n### 相关项目\n- GSETBRUSH",
+    "sourcePath": "docs/Reference/GGETBRUSH.zh.md"
+  },
+  {
+    "id": "GGETCOLOR",
+    "title": "GGETCOLOR",
+    "names": [
+      "GGETCOLOR"
+    ],
+    "signatures": [
+      {
+        "name": "GGETCOLOR",
+        "params": "`int`, `int`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "获取指定gID的Graphics在指定位置的颜色，以0xAARRGGBB格式的整数值返回。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tint GGETCOLOR gID, x, y\n    ```\n    获取指定`gID`的`Graphics`在指定位置的颜色，以`0xAARRGGBB`格式的整数值返回。\n    如果`Graphics`未创建或已销毁，或者`x,y`位于图像范围之外，则返回-1。\n\n    请注意，此命令是唯一一个在失败时返回-1而非0的命令。\n    当获取到黑色且完全透明位置的颜色时，此命令将返回0。\n\n!!! hint \"提示\"\n\n    同时支持作为命令和表达式函数使用。\n\n### 相关项目\n- GSETCOLOR",
+    "sourcePath": "docs/Reference/GGETCOLOR.zh.md"
+  },
+  {
+    "id": "GGETFONT",
+    "title": "GGETFONT",
+    "names": [
+      "GGETFONT"
+    ],
+    "signatures": [
+      {
+        "name": "GGETFONT",
+        "params": "`int`",
+        "returns": "`string`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体名称。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    string GGETFONT gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体名称。\n\n!!! warning \"Skia版注意\"\n\n    `GCREATE` 后未调用 `GSETFONT` 就调用 `GGETFONT` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回空字符串 `\"\"`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n    \tGCREATE 0, 100, 100\n    \tGSETFONT 0, \"Arial\", 100\n\n    \tGCREATE 1, 100, 100\n    \tGSETFONT 1, \"ＭＳ ゴシック\", 100\n\n    \tPRINTSL GGETFONT(0)\n    \tPRINTSL GGETFONT(1)\n    \tWAIT\n    ```\n\n    ```text\n    Arial\n    ＭＳ ゴシック\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONTSIZE\n- GGETFONTSTYLE",
+    "sourcePath": "docs/Reference/GGETFONT.zh.md"
+  },
+  {
+    "id": "GGETFONTSIZE",
+    "title": "GGETFONTSIZE",
+    "names": [
+      "GGETFONTSIZE"
+    ],
+    "signatures": [
+      {
+        "name": "GGETFONTSIZE",
+        "params": "`int`",
+        "returns": "`int`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体大小。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int GGETFONTSIZE gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体大小。\n\n!!! warning \"Skia版注意\"\n\n    `GCREATE` 后未调用 `GSETFONT` 就调用 `GGETFONTSIZE` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n    \tGCREATE 0, 100, 100\n    \tGSETFONT 0, \"Arial\", 100\n\n    \tGCREATE 1, 100, 100\n    \tGSETFONT 1, \"ＭＳ ゴシック\", 200\n\n    \tPRINTVL GGETFONTSIZE(0)\n    \tPRINTVL GGETFONTSIZE(1)\n    \tWAIT\n    ```\n\n    ```text\n    100\n    200\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONT\n- GGETFONTSTYLE",
+    "sourcePath": "docs/Reference/GGETFONTSIZE.zh.md"
+  },
+  {
+    "id": "GGETFONTSTYLE",
+    "title": "GGETFONTSTYLE",
+    "names": [
+      "GGETFONTSTYLE"
+    ],
+    "signatures": [
+      {
+        "name": "GGETFONTSTYLE",
+        "params": "`int`",
+        "returns": "`int`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回指定的 gID 使用 GSETFONT 设置的字体样式标记。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int GGETFONTSTYLE gID\n    ```\n\n    返回指定的 `gID` 使用 `GSETFONT` 设置的字体样式标记。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        GCREATE 0, 100, 100\n        GSETFONT 0, \"Arial\", 100, 1|8  ; 0b0001|0b1000 => 0b1001 => 9\n\n        GCREATE 1, 100, 100\n        GSETFONT 1, \"ＭＳ ゴシック\", 100, 2|4  ; 0b0010|0b0100 => 0b0110 => 6\n\n        PRINTVL GGETFONTSTYLE(0)\n        PRINTVL GGETFONTSTYLE(1)\n        WAIT\n    ```\n\n    ```text\n    9\n    6\n    ```\n\n### 相关项目\n- GSETFONT\n- GGETFONT\n- GGETFONTSIZE",
+    "sourcePath": "docs/Reference/GGETFONTSTYLE.zh.md"
+  },
+  {
+    "id": "GGETPEN",
+    "title": "GGETPEN",
+    "names": [
+      "GGETPEN"
+    ],
+    "signatures": [
+      {
+        "name": "GGETPEN",
+        "params": "`int`",
+        "returns": "`int`",
+        "engines": [
+          "ee"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "返回  gID 代表的图像中 GSETPEN 所指定的颜色（cARGB）。",
+    "body": "!!! info \"API\"\n\n\t```erb\n\tint GGETPEN gID\n\t```\n\n\t返回  `gID` 代表的图像中 `GSETPEN` 所指定的颜色（cARGB）。\n\n!!! warning \"Skia版注意\"\n\n\t`GCREATE` 后未调用 `GSETPEN` 就调用 `GGETPEN` 时，EM+EE 会抛出 NullReferenceException，而 Skia 版返回 `0`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n\t```erb\n\t@SYSTEM_TITLE\n\t\tGCREATE 0, 100, 100\n\t\tGSETPEN 0, 0xFF00FF00, 5\n\n\t\tPRINTFORMW Color:{GGETPEN(0)}(%CONVERT(GGETPEN(0), 16)%) Width:{GGETPENWIDTH(0)}\n\t```\n\n\t```text\n\tColor:4278255360(ff00ff00) Width:5\n\t```\n\n### 相关项目\n- GSETPEN\n- GGETPENWIDTH",
+    "sourcePath": "docs/Reference/GGETPEN.zh.md"
+  },
   {
     "id": "GGETPENWIDTH",
     "title": "GGETPENWIDTH",
@@ -821,277 +947,5 @@ export const ENTRIES_PART_06: readonly ReferenceEntry[] = [
     "summary": "加载 GLOBAL 与 GLOBALS。保存目标文件为 global.sav。",
     "body": "!!! info \"API\"\n\n    ```erb\n    LOADGLOBAL\n    ```\n    加载 `GLOBAL` 与 `GLOBALS`。保存目标文件为 `global.sav`。\n    即使加载失败也不会引发错误。\n    加载成功时，将 `1` 赋值给 `RESULT`；失败时，将 `0` 赋值给 `RESULT`。\n    与普通的存档数据类似，在 `gamebase.csv` 中设置的 [`代码、版本`](../Emuera/variables.md#gamebasecsv) 不正确的文件将无法加载。\n    关于变量 `GLOBAL` 的详细信息，请参阅变量章节。\n\n!!! hint \"提示\"\n\n    仅支持作为指令使用。\n\n### 相关项目\n- SAVEGLOBAL\n- [常量·变量>存档间共享的变量](../Emuera/variables.md#_8)",
     "sourcePath": "docs/Reference/LOADGLOBAL.zh.md"
-  },
-  {
-    "id": "LOADTEXT",
-    "title": "LOADTEXT",
-    "names": [
-      "LOADTEXT",
-      "LOCALS"
-    ],
-    "signatures": [
-      {
-        "name": "LOADTEXT",
-        "params": "`int`(, `int`, `int`)",
-        "returns": "`string`",
-        "engines": [
-          "emuera",
-          "em"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "LOADTEXT 命令版本会读取 textXX.sav 文件并将其结果赋值给 RESULTS:0。",
-    "body": "!!! info \"API\"\n\n    ```erb\n\tLOADTEXT fileNo{, force_savdir, int force_UTF8}\n    ```\n\t`LOADTEXT` 命令版本会读取 `textXX.sav` 文件并将其结果赋值给 `RESULTS:0`。\n\t若指定第二个参数为非 0，则无论选项如何，都会在 sav 文件夹内寻找文件。\n\t若指定第三个参数为非 0，则会以 UTF-8 编码格式读取文件。\n\t如果失败，`RESULTS:0` 将变为空字符串。\n\t也存在同名的表达式中函数，它不操作 `RESULTS:0`，而是将读取结果或空字符串作为返回值返回。\n\n!!! info \"EM+EE 扩展：字符串路径重载\"\n\n    ```erb\n\tLOADTEXT filePath\n    ```\n    当第一个参数为**字符串**时，将其作为文件路径加载。这是 EM+EE 新增的参数类型重载，提供更灵活的文件读取能力：\n\n    - 路径为相对于 `Emuera.exe` 的相对路径，`..` 无效\n    - 只能使用由设置界面或 `Emuera.config` 中「LOADTEXTとSAVETEXTで使える拡張子」项目所允许的扩展名（默认为仅 `txt`）\n    - 如果指定的扩展名不在允许列表中，**直接返回空字符串**（不会自动改为 `.txt`，与 SAVETEXT 行为不同）\n    - 使用字符串路径时，**自动检测文件编码**（忽略 `force_UTF8` 参数）\n    - 读取结果中的 `\\r` 会被自动移除\n\n    ```text\n    LOADTEXTとSAVETEXTで使える拡張子:txt,xml,json\n    ```\n\n    ```erb\n    ; 标准用法：按编号从 sav 文件夹加载\n    LOADTEXT 0\n\n    ; EM+EE 扩展：按路径从自定义位置加载\n    LOCALS = %LOADTEXT(\"plugins/config.json\")%\n    ```\n\n!!! hint \"提示\"\n\n    该功能同时支持作为命令和表达式函数使用。\n\n### 相关项目\n- SAVETEXT",
-    "sourcePath": "docs/Reference/LOADTEXT.zh.md"
-  },
-  {
-    "id": "MAP_ENHANCED",
-    "title": "MAP 扩展操作函数",
-    "names": [
-      "MAP_MERGE",
-      "MAP_REMOVEIF",
-      "MAP_FINDKEY",
-      "MAP",
-      "MAP_ENHANCED"
-    ],
-    "signatures": [
-      {
-        "name": "MAP_MERGE",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_REMOVEIF",
-        "params": "`string`, `string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_FINDKEY",
-        "params": "`string`, `string`, `string`",
-        "returns": "`string`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "Skia（SkiaSharp版）新增的 MAP 扩展操作函数。提供批量合并、条件删除、条件查找功能。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int MAP_MERGE destMapName, srcMapName\n    int MAP_REMOVEIF mapName, matchValue, mode\n    string MAP_FINDKEY mapName, matchValue, mode\n    ```\n\n    Skia（SkiaSharp版）新增的 `MAP` 扩展操作函数。提供批量合并、条件删除、条件查找功能。\n\n    - `MAP_MERGE`：将 `srcMapName` 的所有键值对合并到 `destMapName`。同名 key 的值会被源 MAP 覆盖。成功返回 `1`，任一 MAP 不存在返回 `0`。\n    - `MAP_REMOVEIF`：根据 `mode` 指定的匹配模式，批量删除符合条件的键值对。返回实际删除的数量，无效模式返回 `-1`。\n    - `MAP_FINDKEY`：根据 `mode` 指定的匹配模式，查找符合条件的 key，返回逗号分隔的 key 列表。`RESULT` 设置为匹配数量。\n\n    **匹配模式**（`MAP_REMOVEIF` 和 `MAP_FINDKEY` 共用）：\n\n    | 模式 | 说明 |\n    | :--- | :--- |\n    | `\"KEY_CONTAINS\"` | key 包含 matchValue |\n    | `\"KEY_PREFIX\"` | key 以 matchValue 开头 |\n    | `\"KEY_SUFFIX\"` | key 以 matchValue 结尾 |\n    | `\"VAL_CONTAINS\"` | value 包含 matchValue |\n    | `\"VAL_EQ\"` | value 等于 matchValue |\n\n    `MAP_REMOVEIF` 额外支持的模式：\n\n    | 模式 | 说明 |\n    | :--- | :--- |\n    | `\"VAL_NE\"` | value 不等于 matchValue |\n\n    !!! note \"MAP_FINDKEY 与 MAP_REMOVEIF 的区别\"\n        `MAP_FINDKEY` 不支持 `\"VAL_NE\"` 模式（查找\"不等于\"意义不大，且结果可能过多）。`MAP_FINDKEY` 只查找不删除，`MAP_REMOVEIF` 查找并删除。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; === MAP_MERGE ===\n        MAP_CREATE \"baseDB\"\n        MAP_SET \"baseDB\", \"name\", \"无名\"\n        MAP_SET \"baseDB\", \"level\", \"1\"\n\n        MAP_CREATE \"overrideDB\"\n        MAP_SET \"overrideDB\", \"name\", \"勇者\"\n        MAP_SET \"overrideDB\", \"class\", \"战士\"\n\n        MAP_MERGE \"baseDB\", \"overrideDB\"\n        PRINTFORML 合并后: %MAP_TOSTRING(\"baseDB\")%\n\n        ; === MAP_FINDKEY ===\n        MAP_CREATE \"itemDB\"\n        MAP_SET \"itemDB\", \"sword\", \"铁剑\"\n        MAP_SET \"itemDB\", \"potion_hp\", \"药水\"\n        MAP_SET \"itemDB\", \"potion_mp\", \"药水\"\n        MAP_SET \"itemDB\", \"shield\", \"木盾\"\n\n        LOCALS = MAP_FINDKEY(\"itemDB\", \"potion_\", \"KEY_PREFIX\")\n        PRINTFORML potion_ 前缀的键: %LOCALS% (共{RESULT}个)\n\n        LOCALS = MAP_FINDKEY(\"itemDB\", \"药水\", \"VAL_CONTAINS\")\n        PRINTFORML 值含\"药水\"的键: %LOCALS% (共{RESULT}个)\n\n        ; === MAP_REMOVEIF ===\n        MAP_CREATE \"tempDB\"\n        MAP_SET \"tempDB\", \"a\", \"1\"\n        MAP_SET \"tempDB\", \"b\", \"2\"\n        MAP_SET \"tempDB\", \"c\", \"1\"\n        MAP_SET \"tempDB\", \"d\", \"3\"\n\n        LOCAL = MAP_REMOVEIF(\"tempDB\", \"1\", \"VAL_EQ\")\n        PRINTFORML 删除了 {LOCAL} 个值为1的条目\n        PRINTFORML 剩余: %MAP_TOSTRING(\"tempDB\")%\n\n        ; === 清理 ===\n        MAP_RELEASE \"baseDB\"\n        MAP_RELEASE \"overrideDB\"\n        MAP_RELEASE \"itemDB\"\n        MAP_RELEASE \"tempDB\"\n\n        ONEINPUT\n    ```\n    ```text\n    合并后: name=勇者,level=1,class=战士\n    potion_ 前缀的键: potion_hp,potion_mp (共2个)\n    值含\"药水\"的键: potion_hp,potion_mp (共2个)\n    删除了 2 个值为1的条目\n    剩余: b=2,d=3\n    ```\n\n### 相关项目\n- MAP管理\n- MAP操作\n- MAP键值获取\n- MAP序列化",
-    "sourcePath": "docs/Reference/MAP_ENHANCED.zh.md"
-  },
-  {
-    "id": "MAP_GETKEYS",
-    "title": "MAP_GETKEYS / MAP_VALUES",
-    "names": [
-      "MAP_GETKEYS",
-      "MAP_VALUES"
-    ],
-    "signatures": [
-      {
-        "name": "MAP_GETKEYS",
-        "params": "`string`",
-        "returns": "`string`",
-        "engines": [
-          "em"
-        ],
-        "overloads": [
-          "`string`, `int`",
-          "`string`, `ref` `string[]`, `int`"
-        ]
-      },
-      {
-        "name": "MAP_VALUES",
-        "params": "`string`",
-        "returns": "`string`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": [
-          "`string`, `int`",
-          "`string`, `ref` `string[]`, `int`"
-        ]
-      }
-    ],
-    "summary": "输出 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）中保存的键名（key）或值（value）。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    1. string MAP_GETKEYS, mapName\n    2. string MAP_GETKEYS, mapName, doOutput\n    3. string MAP_GETKEYS, mapName, ref outputArray, doOutput\n    4. string MAP_VALUES, mapName\n    5. string MAP_VALUES, mapName, doOutput\n    6. string MAP_VALUES, mapName, ref outputArray, doOutput\n    ```\n\n    输出 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）中保存的键名（key）或值（value）。\n\n    - `MAP_GETKEYS`：输出 `MAP` 的所有键名。\n    - `MAP_VALUES`：Skia（SkiaSharp版）新增。输出 `MAP` 的所有值。与 `MAP_GETKEYS` 对称。\n\n    1. 返回形如 `键名1,键名2,键名3,...` 的字符串。如果指定的 `MAP` 不存在，则返回空字符串。不会抛出异常，如有需要请使用 `MAP_EXIST` 提前进行检查。\n    2. 参数 `doOutput` 为 `0` 以外的数值时，将获取到的键名（或值）依次保存到 `RESULTS`，返回 `RESULTS:0`；并将获取到的 `MAP` 大小保存到 `RESULT`。\n    3. 参数 `doOutput` 为 `0` 以外的数值时，将获取到的键名（或值）依次保存到字符串数组 `outputArray`，返回空字符串。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        #DIM i\n        #DIMS keys, 5\n\n        MAP_CREATE \"MyMap\"\n        FOR i, 0, 5\n            MAP_SET \"MyMap\", TOSTR(i*100), \"\"\n        NEXT\n        PRINTSL MAP_GETKEYS(\"MyMap\")\n        PRINTSL MAP_GETKEYS(\"MyMap\", 1)\n        FOR i, 0, 5\n            PRINTFORML RESULTS:[%RESULTS:i%] key:[%keys:i%]\n        NEXT\n        VARSET RESULTS\n        PRINTSL MAP_GETKEYS(\"MyMap\", keys, 1)\n        FOR i, 0, 5\n            PRINTFORML RESULTS:[%RESULTS:i%] key:[%keys:i%]\n        NEXT\n\n        ONEINPUT\n    ```\n    ```text\n    0,100,200,300,400\n    0\n    RESULTS:[0] key:[]\n    RESULTS:[100] key:[]\n    RESULTS:[200] key:[]\n    RESULTS:[300] key:[]\n    RESULTS:[400] key:[]\n\n    RESULTS:[] key:[0]\n    RESULTS:[] key:[100]\n    RESULTS:[] key:[200]\n    RESULTS:[] key:[300]\n    RESULTS:[] key:[400]\n    ```\n\n### 相关项目\n- MAP操作",
-    "sourcePath": "docs/Reference/MAP_GETKEYS.zh.md"
-  },
-  {
-    "id": "MAP_MANAGE",
-    "title": "MAP 管理相关函数",
-    "names": [
-      "MAP_CREATE",
-      "MAP_EXIST",
-      "MAP_RELEASE",
-      "MAP",
-      "MAP_MANAGE"
-    ],
-    "signatures": [
-      {
-        "name": "MAP_CREATE",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_EXIST",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_RELEASE",
-        "params": "`string`",
-        "returns": "`1`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "创建 / 删除 / 判断是否存在 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）的一系列函数。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    int MAP_CREATE mapName\n    int MAP_EXIST mapName\n    1 MAP_RELEASE mapName\n    ```\n\n    创建 / 删除 / 判断是否存在 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）的一系列函数。\n\n    - `MAP_CREATE`：生成名为 `mapName` 的 `MAP`。\n        如果已经存在名为 `mapName` 的 `MAP`（创建失败），返回 `0`；若创建成功，返回 `1`。\n    - `MAP_EXIST`：判断是否存在名为 `mapName` 的 `MAP`，若存在，返回 `1`；否则返回 `0`。\n    - `MAP_RELEASE`：删除名为 `mapName` 的 `MAP`。\n\n    !!! warning \"注意\"\n\n        关于生成的 `MAP` 保存进存档文件请参考「`XML`、`MAP`、`DataTable` 保存功能」。「タイトル画面へ戻る（返回标题界面）」或 [`RESETDATA`](https://osdn.net/projects/emuera/wiki/excom#h5-RESETDATA) 后会自动删除。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n\n        RESETDATA ; 自动删除所有 MAP\n\n        MAP_CREATE \"MyMap\"\n        PRINTSL RESULT ? \"创建成功\" # \"已经存在\"\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n        MAP_RELEASE \"MyMap\"\n        PRINTFORML MAP「MyMap」是否存在：{MAP_EXIST(\"MyMap\")}\n\n        ONEINPUT\n    ```\n    ```text\n    MAP「MyMap」是否存在：0\n    创建成功\n    已经存在\n    创建成功\n    MAP「MyMap」是否存在：1\n    MAP「MyMap」是否存在：0\n    ```\n\n### 相关项目\n- MAP操作",
-    "sourcePath": "docs/Reference/MAP_MANAGE.zh.md"
-  },
-  {
-    "id": "MAP_OPERATION",
-    "title": "MAP 操作相关函数",
-    "names": [
-      "MAP_GET",
-      "MAP_HAS",
-      "MAP_SET",
-      "MAP_REMOVE",
-      "MAP_SIZE",
-      "MAP_CLEAR",
-      "MAP",
-      "MAP_OPERATION"
-    ],
-    "signatures": [
-      {
-        "name": "MAP_GET",
-        "params": "`string`, `string`",
-        "returns": "`string`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_HAS",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_SET",
-        "params": "`string`, `string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_REMOVE",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_SIZE",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_CLEAR",
-        "params": "`string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "操作已保存的 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）的一系列函数。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    string MAP_GET mapName, key\n    int MAP_HAS mapName, key\n    int MAP_SET mapName, key, value\n    int MAP_REMOVE mapName, key\n    int MAP_SIZE mapName\n    int MAP_CLEAR mapName\n    ```\n\n    操作已保存的 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）的一系列函数。\n\n    - `MAP_GET`：在名为 `mapName` 的 `MAP` 中取出 `key` 对应的值。指定的 `MAP` 不存在，或没有找到该 `key` 时，返回空字符串。不会抛出异常，如有需要请使用 `MAP_HAS` / `MAP_EXIST` 提前进行检查。\n    - `MAP_HAS`：判断名为 `mapName` 的 `MAP` 中是否存在指定的 `key`。如果存在，返回 `1`，否则返回 `0`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_SET`：在名为 `mapName` 的 `MAP` 中覆写 `key` 对应的值（`value`）；若指定的 `key` 不存在，自动添加 `key`；成功设置新值后返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_REMOVE`：在名为 `mapName` 的 `MAP` 中删除 `key` 对应的键值对，返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_SIZE`：返回名为 `mapName` 的 `MAP` 中保存的键值对数量。若指定的 `MAP` 本身就不存在，返回 `-1`。\n    - `MAP_CLEAR`：删除名为 `mapName` 的 `MAP` 中保存的所有键值对，返回 `1`。若指定的 `MAP` 本身就不存在，返回 `-1`。\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n\n        MAP_CREATE \"MyMap\"\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n        MAP_SET \"MyMap\", \"Id\", \"username\"\n        MAP_SET \"MyMap\", \"PassWord\", \"123456\"\n        PRINTFORML ID：%MAP_GET(\"MyMap\", \"Id\")% Password：%MAP_GET(\"MyMap\", \"PassWord\")%\n        PRINTFORML Name?:{MAP_HAS(\"MyMap\", \"Name\")}\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n        MAP_CLEAR \"MyMap\"\n        PRINTFORML 「MyMap」的大小：{MAP_SIZE(\"MyMap\")}\n\n        ONEINPUT\n    ```\n    ```text\n    「MyMap」的大小：0\n    ID：username Password：123456\n    Name?:0\n    「MyMap」的大小：2\n    「MyMap」的大小：0\n    ```\n\n### 相关项目\n- MAP生成",
-    "sourcePath": "docs/Reference/MAP_OPERATION.zh.md"
-  },
-  {
-    "id": "MAP_SERIALIZATION",
-    "title": "MAP 序列化相关函数",
-    "names": [
-      "MAP_TOXML",
-      "MAP_FROMXML",
-      "MAP_TOSTRING",
-      "MAP_FROMSTRING",
-      "MAP",
-      "MAP_SERIALIZATION"
-    ],
-    "signatures": [
-      {
-        "name": "MAP_TOXML",
-        "params": "`string`",
-        "returns": "`string`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_FROMXML",
-        "params": "`string`, `string`",
-        "returns": "`int`",
-        "engines": [
-          "em"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_TOSTRING",
-        "params": "`string`(, `string`, `string`)",
-        "returns": "`string`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      },
-      {
-        "name": "MAP_FROMSTRING",
-        "params": "`string`, `string`(, `string`, `string`)",
-        "returns": "`int`",
-        "engines": [
-          "skia"
-        ],
-        "overloads": []
-      }
-    ],
-    "summary": "将 MAP（键值对映射数组，或称「字典」，Dictionary<string,string>）与 XML 或字符串互相转换的函数。想把 MAP 的内容保存到文件（数据持久化）的时候可以使用。",
-    "body": "!!! info \"API\"\n\n    ```erb\n    1. string MAP_TOXML, mapName\n    2. int MAP_FROMXML, mapName, xmlMap\n    3. string MAP_TOSTRING, mapName{, sep, kvSep}\n    4. int MAP_FROMSTRING, mapName, data{, sep, kvSep}\n    ```\n\n    将 `MAP`（键值对映射数组，或称「字典」，[`Dictionary<string,string>`](https://docs.microsoft.com/zh-cn/dotnet/api/system.collections.generic.dictionary-2?view=netframework-4.8)）与 `XML` 或字符串互相转换的函数。想把 `MAP` 的内容保存到文件（数据持久化）的时候可以使用。\n\n    - `MAP_TOXML`：将名为 `mapName` 的 `MAP` 转换为 `XML`，返回转换后的 XML 文本。\n    - `MAP_FROMXML`：解析对应格式的 `XML` 并将内容读取到名为 `mapName` 的 `MAP` 中。\n    - `MAP_TOSTRING`：Skia（SkiaSharp版）新增。将名为 `mapName` 的 `MAP` 序列化为 `key=value` 格式的字符串。`sep` 为条目分隔符（默认 `\",\"`），`kvSep` 为键值分隔符（默认 `\"=\"`）。例如：`\"k1=v1,k2=v2,k3=v3\"`。\n    - `MAP_FROMSTRING`：Skia（SkiaSharp版）新增。将 `MAP_TOSTRING` 序列化的字符串反序列化到 `MAP` 中。`sep` 和 `kvSep` 含义与 `MAP_TOSTRING` 相同。按第一个 `kvSep` 分割键和值，空条目或无 `kvSep` 的条目会被跳过。\n\n    `XML` 必须为如下格式：\n    ``` xml\n    <map>\n        <p><k>键名1</k><v>值1</v></p>\n        <p><k>键名2</k><v>值2</v></p>\n        <p><k>键名2</k><v>值3</v></p>\n        ....\n    </map>\n    ```\n\n!!! hint \"提示\"\n\n    命令 / 行内函数两种写法均有效。\n\n!!! example \"示例代码\"\n\n    ```erb\n    @SYSTEM_TITLE\n        #DIM i\n        #DIMS xml\n\n        MAP_CREATE \"MyMap\"\n        FOR i, 0, 3\n            MAP_SET \"MyMap\", TOSTR(i), TOSTR(i*100)\n        NEXT\n        xml '= MAP_TOXML(\"MyMap\")\n        PRINTSL xml\n\n        MAP_CLEAR \"MyMap\"\n        FOR i, 0, 3\n            MAP_SET \"MyMap\", TOSTR(i), TOSTR(i)\n            PRINTFORML MyMap[\"%TOSTR(i)%\"] = %MAP_GET(\"MyMap\", TOSTR(i))%\n        NEXT\n        PRINTL\n\n        MAP_FROMXML \"MyMap\", xml\n        FOR i, 0, 3\n            PRINTFORML MyMap[\"%TOSTR(i)%\"] = %MAP_GET(\"MyMap\", TOSTR(i))%\n        NEXT\n\n        ONEINPUT\n    ```\n    ```text\n    <map><p><k>0</k><v>0</v></p><p><k>1</k><v>100</v></p><p><k>2</k><v>200</v></p></map>\n    MyMap[\"0\"] = 0\n    MyMap[\"1\"] = 1\n    MyMap[\"2\"] = 2\n\n    MyMap[\"0\"] = 0\n    MyMap[\"1\"] = 100\n    MyMap[\"2\"] = 200\n    ```",
-    "sourcePath": "docs/Reference/MAP_SERIALIZATION.zh.md"
   }
 ];

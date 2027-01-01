@@ -1,12 +1,140 @@
 // 本文件由 scripts/build-reference.ts 生成，请勿手工修改。
 //
 // 数据来源：https://github.com/qirchen421/emuera.sk.doc  docs/Reference、docs/Emuera、docs/tutorial/*.zh.md
-// 上游版本：41451be6091363e37ed066aaf04416decbf0127f
+// 上游版本：ab05a9852c744b5632c2c25058ea6e11f9465b7d
 // 许可：CC BY-NC 4.0（http://creativecommons.org/licenses/by-nc/4.0/）
 //       与自有代码的 MITNC-1.1 分开管理，见 NOTICE-emuera-sk-doc.md
 import type { ReferenceEntry } from '../types.js';
 
 export const ENTRIES_PART_02: readonly ReferenceEntry[] = [
+  {
+    "id": "CBGREMOVERANGE",
+    "title": "CBGREMOVERANGE",
+    "names": [
+      "CBGREMOVERANGE"
+    ],
+    "signatures": [
+      {
+        "name": "CBGREMOVERANGE",
+        "params": "`int`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "解除由 CBGSETG、CBGSETSPRITE、CBGSETBUTTONSPRITE 命令设置的图像中，Z深度在 zMin 以上 zMax 以下（含）的图像。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGREMOVERANGE zMin, zMax\n    ```\n\t解除由 `CBGSETG`、`CBGSETSPRITE`、`CBGSETBUTTONSPRITE` 命令设置的图像中，Z深度在 `zMin` 以上 `zMax` 以下（含）的图像。\n\n!!! hint \"提示\"\n\n    该函数同时支持在命令和表达式中使用。",
+    "sourcePath": "docs/Reference/CBGREMOVERANGE.zh.md"
+  },
+  {
+    "id": "CBGSETBMAPG",
+    "title": "CBGSETBMAPG",
+    "names": [
+      "CBGSETBMAPG"
+    ],
+    "signatures": [
+      {
+        "name": "CBGSETBMAPG",
+        "params": "`int`",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "将gID指定的Graphics设置为客户端区域的按钮映射。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int CBGSETBMAPG gID\n    ```\n    将`gID`指定的`Graphics`设置为客户端区域的按钮映射。\n    此处设置的按钮映射会影响`CBGSETBUTTONSPRITE`命令及`INPUTMOUSEKEY`命令。\n    按钮映射图像不会显示，但会像`CBGSETG`命令设置的图像一样，使画面左下角与图像左下角对齐进行放置。\n    鼠标光标正下方的按钮映射图像的颜色，将被识别为按钮的值。\n    但是，当颜色的Alpha值不为255（透明或半透明）时，将不会被识别为按钮的值。\n\n!!! hint \"提示\"\n\n    该函数同时支持命令和表达式函数两种形式。",
+    "sourcePath": "docs/Reference/CBGSETBMAPG.zh.md"
+  },
+  {
+    "id": "CBGSETBUTTONSPRITE",
+    "title": "CBGSETBUTTONSPRITE",
+    "names": [
+      "CBGSETBUTTONSPRITE"
+    ],
+    "signatures": [
+      {
+        "name": "CBGSETBUTTONSPRITE",
+        "params": "`int`, `string`, `string`, `int`, `int`, `zDepth`",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": [
+          "`int`, `string`, `string`, `int`, `int`, `zDepth`, `string`"
+        ]
+      }
+    ],
+    "summary": "此命令与CBGSETBMAPG命令设置的按钮映射联动，用于设置可选择的按钮。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGSETBUTTONSPRITE button, spriteName, spriteNameB, x, y, zDepth\n\tint CBGSETBUTTONSPRITE button, spriteName, spriteNameB, x, y, zDepth, tooltip\n    ```\n\t此命令与`CBGSETBMAPG`命令设置的按钮映射联动，用于设置可选择的按钮。\n\t当鼠标正下方的按钮映射图像颜色的`0xRRGGBB`值与参数`button`相等时，将显示`spriteNameB`指定的精灵；其他情况下，则显示`spriteName`指定的精灵。\n\t`spriteName`或`spriteNameB`可以指定为空字符串，这种情况下，在非选中或选中状态将不显示任何内容。\n\t`x, y, zdepth`参数与`CBGSETSPRITE`命令相同。请注意，基准位置`(x,y) = (0,0)`是屏幕左下角与图像左下角重合的位置。\n\t可选地，可以通过`tooltip`参数指定选中该按钮时显示的工具提示字符串。\n\t可以为同一个`button`值分配多个`CBGSETBUTTONSPRITE`命令，并且按钮的位置无需与图像位置一致。\n\t在这种情况下，工具提示的显示与图像的`x, y`位置无关，将优先显示在设置了工具提示字符串的精灵中`zDepth`值最大的那个（最先被绘制、看起来在最底层的精灵）。\n\n!!! hint \"提示\"\n\n    命令和表达式函数均支持。",
+    "sourcePath": "docs/Reference/CBGSETBUTTONSPRITE.zh.md"
+  },
+  {
+    "id": "CBGSETG",
+    "title": "CBGSETG",
+    "names": [
+      "CBGSETG"
+    ],
+    "signatures": [
+      {
+        "name": "CBGSETG",
+        "params": "`int`, `int`, `int`, `int`",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "将指定gID的Graphics设置为在客户端区域内显示。",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tint CBGSETG gID, x, y, zDepth\n    ```\n    将指定`gID`的`Graphics`设置为在客户端区域内显示。\n    当`x`和`y`指定为0时，图像左下角将与客户端区域的左下角对齐显示。\n    `x`的正方向为右，`y`的正方向为下，`zDepth`的正方向为屏幕纵深方向（向里）。\n    `zDepth`必须指定非零值。通常的文字绘制相当于`zDepth==0`，如果`zDepth`为负值，则会在文字的前方绘制。\n\n!!! hint \"提示\"\n\n    此函数同时支持作为命令和表达式内函数使用。\n\n### 相关项目\n- CBGSETSPRITE\n- CBGCLEAR",
+    "sourcePath": "docs/Reference/CBGSETG.zh.md"
+  },
+  {
+    "id": "CBGSETSPRITE",
+    "title": "CBGSETSPRITE",
+    "names": [
+      "CBGSETSPRITE"
+    ],
+    "signatures": [
+      {
+        "name": "CBGSETSPRITE",
+        "params": "`string`, `int`, `int`, `int`(, `int`, `int`, `int`, `var`)",
+        "returns": "`int`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "将指定资源名 spriteName 对应的精灵（sprite）设置为在客户端区域显示。",
+    "body": "!!! info \"API\"\n\n    ```erb\n    int CBGSETSPRITE, spriteName, x, y, zDepth{, width, height, opacity, colorMatrix}\n    ```\n\n    将指定资源名 `spriteName` 对应的精灵（sprite）设置为在客户端区域显示。\n    当 `x` 和 `y` 指定为 0 时，精灵将显示在客户端区域的左下角，且其左下角与区域左下角对齐。\n    `x` 轴正方向为右，`y` 轴正方向为下，`zDepth` 轴正方向为屏幕向里（远离观察者）。\n    `zDepth` 必须指定非零值。通常的文字绘制相当于 `zDepth==0`，若 `zDepth` 为负值，则精灵将绘制在文字的前方。\n\n    **Skia（SkiaSharp版）扩展参数**（第5个参数起，均可省略）：\n\n    | 参数 | 类型 | 默认值 | 说明 |\n    | :--- | :--- | :----- | :--- |\n    | `width` | `int` | `0` | 目标宽度。0 表示使用 Sprite 原始宽度 |\n    | `height` | `int` | `0` | 目标高度。0 表示使用 Sprite 原始高度 |\n    | `opacity` | `int` | `255` | 不透明度（0～255）。255 为完全不透明 |\n    | `colorMatrix` | `var` | `null` | 5×5 颜色矩阵数组引用（如 `CM_GRAY:0:0`）。省略则不应用颜色变换 |\n\n    - `opacity` 为整数 0～255，引擎内部会除以 255 转为浮点数。\n    - `colorMatrix` 传递二维/三维整数数组的起始地址（如 `CM:0:0` 或 `CM_PRESET:0:0:0`），引擎读取 5×5 子矩阵并除以 256 转为浮点数。\n\n    !!! warning \"注意\"\n        - `zDepth` 不可为 0。\n        - `colorMatrix` 参数在 WINAPI 模式下不支持。\n\n!!! hint \"提示\"\n\n    此函数同时支持作为命令和表达式函数使用。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n        ; 基本渲染：在 (0,0) 位置以 depth=1 显示 Sprite\n        CBGSETSPRITE \"pet_1\", 0, 0, 1\n\n        ; 缩放 + 透明度：缩放到 200x200，约 78% 不透明\n        CBGSETSPRITE \"pet_2\", 100, 50, 2, 200, 200, 200\n\n        ; 颜色矩阵：灰度效果\n        #DIM CM_GRAY, 5, 5\n        CM_GRAY:0:0 =  77, 150,  29,   0,   0\n        CM_GRAY:1:0 =  77, 150,  29,   0,   0\n        CM_GRAY:2:0 =  77, 150,  29,   0,   0\n        CM_GRAY:3:0 =   0,   0,   0, 256,   0\n        CM_GRAY:4:0 =   0,   0,   0,   0, 256\n        CBGSETSPRITE \"pet_3\", 300, 50, 3, 150, 150, 255, CM_GRAY:0:0\n\n        ; 作为表达式调用\n        RESULT = CBGSETSPRITE(\"pet_1\", 0, 0, 1)\n        PRINTVL RESULT\n    ```\n\n### 相关项目\n- CBGSETG\n- CBGCLEAR",
+    "sourcePath": "docs/Reference/CBGSETSPRITE.zh.md"
+  },
+  {
+    "id": "CHARATU",
+    "title": "CHARATU",
+    "names": [
+      "CHARATU"
+    ],
+    "signatures": [
+      {
+        "name": "CHARATU",
+        "params": "`string`, `int`",
+        "returns": "`string`",
+        "engines": [
+          "emuera"
+        ],
+        "overloads": []
+      }
+    ],
+    "summary": "获取字符串中指定位置字符的式中函数CHARATU",
+    "body": "!!! info \"API\"\n\n    ```erb\n\tstring CHARATU string, position\n    ```\n\t获取字符串中指定位置字符的式中函数`CHARATU`\n\n\t\tCHARATU(<参照字符串>, [获取字符位置])\n\n    获取字符串中指定位置的字符\n　　处理系统采用Unicode编码\n\n!!! hint \"提示\"\n\n    该功能同时支持指令和表达式函数两种形式。\n\n!!! example \"示例\"\n\n    ```erb\n    @SYSTEM_TITLE\n\t\t#DIMS HOGES = \"いろはにほ\"\n\n\t\tREPEAT 5\n\t\t\tPRINTFORML %CHARATU(HOGES, COUNT)%\n\t\tREND\n\t\tWAIT\n    ```\n    ```text\n\tい\n\tろ\n\tは\n\tに\n\tほ\n    ```\n\n### 相关项目\n- SUBSTRING",
+    "sourcePath": "docs/Reference/CHARATU.zh.md"
+  },
   {
     "id": "CHKCHARADATA",
     "title": "CHKCHARADATA",
@@ -1095,71 +1223,5 @@ export const ENTRIES_PART_02: readonly ReferenceEntry[] = [
     "signatures": [],
     "summary": "※默认情况下无法使用调试命令。",
     "body": "# 调试命令\n※默认情况下无法使用调试命令。\n如有需要，请在帮助的设置中勾选`使用调试命令`。\n\n**※此功能是调试模式尚未出现版本的简易功能。**\n**建议现版本调试使用调试模式启动。**\n\n在脚本执行中（游戏中），输入以`@`开头的字符串时会作为调试命令接收。\n是否区分大小写取决于`emuera.config`中的`忽略大小写差异`设置。\n\n调试命令使用与ERB相同的格式指定。\n例如，\n\n\t@MONEY = 10000\n\t@PRINTV FLAG:200\n\t@PRINTFORM %NAME:MASTER%的CFAG(1) = {CFLAG:MASTER:1}\n\t@ADDCHARA 1\n\n可以这样书写。\n另外，仅输入变量或表达式时，会输出它们的值\n（下面@后面的半角空格不是必需的）\n\n\t@ FLAG:200\n\t@ @\"%NAME:MASTER%的CFAG(1) = {CFLAG:MASTER:1}\"\n\n但是无法使用改变脚本流程的指令如`[IF](../Reference/IF.zh.md)`、`[CALL](../Reference/CALL.zh.md)`，以及要求输入的指令如`[INPUT](../Reference/INPUT.zh.md)`、`[WAIT](../Reference/WAIT.zh.md)`。\n\n还有一些ERB中没有的指令。\n\n\t@REBOOT\n\n重新启动并重新读取`emuera.config`、csv和erb文件。\n\n\t@OUTPUT\n\n将当前日志输出到`emuera.log`。如果已存在则会覆盖。\n这与`OUTPUTLOG`指令相同操作。\n\n\t@EXIT\n\n退出Emuera。与`[QUIT](../Reference/QUIT.zh.md)`指令相同操作。\n\n\t@CONFIG\n\n打开设置对话框。\n\n\t@DEBUG\n\n打开调试对话框。这仅在以调试模式启动时有效。\n\n除上述外，即执行普通ERB指令时，MASTER的姓名和称呼名会被强制改为`作弊`。\n这是因为调试命令也具有作弊的性质，为防止滥用而采取的措施。"
-  },
-  {
-    "id": "Emuera/differences_of_Emuera_and_eramaker",
-    "sourcePath": "docs/Emuera/differences_of_Emuera_and_eramaker.zh.md",
-    "title": "与eramaker的差异点",
-    "names": [],
-    "signatures": [],
-    "summary": "在eramaker中，如果数组的最后一个元素不是0，加载时数据会被破坏。",
-    "body": "# 与eramaker的差异点\n## Bug和不自然动作的修复\n### 数组最后一个元素无法使用\n在eramaker中，如果数组的最后一个元素不是0，加载时数据会被**破坏**。\nEmuera中不会出现这个问题。\n这个问题是由于eramaker中保存和加载机制不统一导致的，而Emuera统一使用了保存时的机制。\n因此，用eramaker保存并用Emuera加载不会出现问题，但用Emuera保存并用eramaker加载时会重现此问题。\n\n### 单目运算符`-`的异常\neramaker中存在`-100 < 0`为假等问题。\nEmuera中不会出现这个问题。\n\n### 文件最后一行无法读取\neramaker会忽略没有换行符的行。\n也就是说，无论是CSV还是ERB，文件的最后一行都会被忽略。\nEmuera不会重现这种行为。\n\n### 数组有多余元素时被忽略\n\n\tA:1:2 = 34\n\n上述表达式在eramaker中会将`34`赋值给`A:1`。\nEmuera会将其视为错误。\n\n### 数组调用时特定格式无法使用\neramaker中可以使用`A:0`或`A:(COUNT+1)`这样的变量用法。\n然而，对于二维数组变量，写成`ABL:0:2`或`TALENT:(COUNT+1):2`这样的格式时会出错。\n此外，在调用字符串变量时省略参数可能导致错误。\nEmuera不会出现这个问题。\n二维数组参数无论是常数还是表达式都不会出错，字符串变量的参数也可以省略。\n\n### CSV中异常数值当作整数处理\n\n\t0,罗塔,200\n\t0xFF,路由,200\n\n如果上述内容出现在`Item.csv`中，eramaker会将`0xFF`解释为`0`，并定义`TALENT:0`为路由。\nEmuera不会重现这种情况，而是报错并使此定义无效，`TALENT:0`将被定义为罗塔。\n\n### 不自然的记号能正常运行\n\n\tA:0:1:99999 +-RESULTS:0=@=+123|*?=Y\n\n上述表达式在eramaker中可以运行。\nEmuera会将其视为错误。\n\n## 其他与eramaker运行不同的地方\n[`SIF`](../Reference/IF.zh.md)后直接是空行或注释行等情况\n\n对于如下脚本：\n\tSIF 条件\n\t\t;注释\n\t\tPRINT hogehoge\n\neramaker总是执行[`PRINT`](../Reference/PRINT.zh.md)行。\n因为eramaker认为`SIF`的下一行是\";注释\"。\n\nEmuera与吉里吉里等一样，只在条件为真时执行`PRINT`行。\nEmuera将空行和注释行完全当作不存在，认为`SIF`的下一行是`PRINT hogehoge`。\n此外，eramaker中可以在`SIF`后放置[`IF`](../Reference/IF.zh.md)语句或REPEAT语句，但这通常会导致与作者意图不同的行为，因此Emuera限制了可以放在`SIF`后的内容。\n\n### 省略`IF`、`ELSEIF`等参数时的动作\neramaker中省略`IF`、`ELSEIF`或赋值语句的参数时，动作会不确定。\n不过，省略[`RETURN`](../Reference/RETURN.zh.md)参数时为`RETURN 0`。\nEmuera总是将省略的参数解释为`0`，因此`IF`以下永远不执行，但会被警告。\n\n### 函数名可使用的字符\neramaker中符号、全角字符等所有字符都可以使用。\nEmuera中也可以使用全角字符，但除了`_（下划线）`以外的符号不能使用。\n此外，Emuera不建议函数名以半角数字开头。\n以下脚本在eramaker中可以运行，但在Emuera中会报错。\n\n\tCALL \\.,)(][+-%*　@&$\n\n\t@\\.,)(][+-%*　@&$\n\tPRINTL 函数@\\.,)(][+-%*　@&$被调用。\n\tRETURN 0\n\nEmuera中，如果函数名包含\",\"或\"(\"，会被误认为是函数参数。\n另外，如果函数名包含\"@\"或运算符符号等，`LOCAL@函数名`这种调用方式就无法正常工作。\n包含\"{}\"或\"%\"时，`CALLFORM`调用会受阻。\n因此，Emuera与C#、吉里吉里等许多编程语言一样，禁止在函数名中使用符号。\n在ver 1.721中，这只是警告级别1，并不会立即错误终止，但可能会出现意外行为。\n另外，如果函数名以半角数字开头，则无法作为`表达式中可使用的函数`(in_expression_functions.zh.md)调用。\n因为在表达式中，会根据第一个字符判断是数字还是变量/函数。\n\n### `RAND`的规格\n\n\tA = RAND:X\n\n关于这一点，eramaker中当`X`为`0`时返回`0`。\n其他情况下，返回`(0～32767的随机数) % (X的绝对值)`。\n这种方式即使X为负值也能运行，不会返回`32767`以上的值，当`X`超过1000左右时值的偏差变得不可忽视。\n\nEmuera不会重现这些特性。\nEmuera返回`(0～18446744073709551615的随机数) % (X)`。\n当`X`为`0`或负值时，Emuera会产生错误。\n（基于官方说明中\"RAND:A返回的是0到A-1之间的整数\"的描述，为了保持返回值的一致性）\n此外，`X`的有效范围是`1～9223372036854775807`（64位有符号整数的正值范围）。\n只要X在100万亿以下，几乎不会有明显的偏差。\n\n### `WAIT`的规格\neramaker中执行[`WAIT`](../Reference/WAIT.zh.md)指令时不换行，按Enter键时才换行。\nEmuera中执行`WAIT`指令时如果光标在行中间则会换行，而在\"按Enter键\"、\"左键单击\"等操作时不换行。\n\n### `JUMP`的规格\neramaker中无法从通过[`CALL`](../Reference/CALL.zh.md)调用的函数中执行[`JUMP`](../Reference/JUMP.zh.md)。\nEmuera中即使是被`CALL`调用的函数也可以执行`JUMP`。\n在`JUMP`目标处执行[`RETURN`](../Reference/RETURN.zh.md)时，与从`JUMP`源函数返回时动作相同。\n\n**示例**\n\n\tCALL FOOBAR\n\n\t@FOO\n\tPRINTL 函数@FOO\n\tJUMP BAR\n\t@BAR\n\tPRINTL 函数@BAR\n\tRETURN 0\n\t@FOOBAR\n\tPRINTL 函数@FOOBAR\n\tCALL FOO\n\tPRINTW 返回到函数@FOOBAR\n\n**执行结果**\n**eramaker（错误）**\n\n\t试图从CALL调用的函数中执行JUMP函数\n\n**Emuera**\n\n\t函数@FOOBAR\n\t函数@FOO\n\t函数@BAR\n\t返回到函数@FOOBAR\n\n### CALLNAME的规格\neramaker中引用`CALLNAME`时，如果`CALLNAME`为空字符串，则返回`NAME`的值。\nEmuera中如果`CALLNAME`为空字符串则返回空字符串。\n\n为了弥补这个差异，Emuera提供了`当CALLNAME为空字符串时代入NAME`选项。\n当此选项为`YES`时，如果在`chara*.csv`中未设置`CALLNAME`或设置为空字符串，则当作与`NAME`相同字符串处理。\n不过，即使使用此选项也不能完全重现。\n例如，将eramaker中添加角色的存档数据在Emuera中读取时，可能会出现不同的行为。\n\n### `PRINTFORM`等`FORM`的展开\neramaker会重复展开直到没有可展开的内容为止。\n如果有自引用或循环引用，会导致程序冻结。\nEmuera只展开一次。\neramaker的展开大概是按以下方式进行的。\n\n\tstr = 要展开的字符串\n\twhile(str中包含{～～})\n\t\t展开最左边的{～～}\n\twhile(str中包含%～～%)\n\t\t展开最左边的%～～%\n\twhile(str中包含***)\n\t\t展开最左边的***\n\twhile(str中包含$$$)\n\t\t展开最左边的$$$\n\twhile(str中包含+++)\n\t\t展开最左边的+++\n\twhile(str中包含///)\n\t\t展开最左边的///\n\twhile(str中包含===)\n\t\t展开最左边的===\n\n因此，eramaker中可以做到以下事情。\n\n**示例**\n\n\tSTR:1 = S1%STR:2%3%4%\n\tSTR:2 = S2%STR:\n\tSTR:3 = S3%STR:\n\tSTR:4 = S4\n\tPRINTFORMSL STR:1\n\tPRINTFORML %STR:1%\n\tDRAWLINE\n\n**结果**\n\n\t;S1S2S3S4\n\t;S1S2S3S4\n\nEmuera不会重现这种情况。\n\n### EVENT函数的属性\neramaker中事件函数的调用如下进行。\n\n\tforeach(#PRI标注的函数)\n\t{\n\t\t函数调用\n\t\tif(#SINGLE且返回值为1)\n\t\t\tbreak;\n\t}\n\tforeach(既没有#PRI也没有#LATER标注的函数)\n\t{\n\t\t函数调用\n\t\tif(#SINGLE且返回值为1)\n\t\t\tbreak;\n\t}\n\tforeach(#LATER标注的函数)\n\t{\n\t\t函数调用\n\t\tif(#SINGLE且返回值为1)\n\t\t\tbreak;\n\t}\n\n同时标注了`#PRI`和`#LATER`的事件函数会被调用两次。\n`#SINGLE`仅在返回值为`1`时才中断后续函数调用。\n此外，`#SINGLE`引起的函数调用中断是按`#PRI`或`#LATER`组合分别进行的。\n从ver1.800（开发版包括1.756alpha018）开始，Emuera准确重现了这种行为。\n\n更早的Emuera中，事件函数的调用如下进行。\n根据`#PRI`、`#LATER`对函数列表排序\n\n\tforeach(所有函数)\n\t{\n\t\t函数调用\n\t\tif(#SINGLE且返回值为1)\n\t\t\tbreak;\n\t}\n\n同时标注`#PRI`和`#LATER`时，会当作两者都没标注一样处理。\n`#SINGLE`中断函数调用时，无论有无`#PRI`、`#LATER`，该事件函数的调用都会结束。\n\n顺便说一下，Emuera1.751b之前，`#SINGLE`会在返回值非0时中断后续函数调用。\n这在1.752中得到了修正，当前版本中与eramaker一样，只在返回值为1时中断后续函数调用。\n\n### `gamebase.csv`\"代码\"的读取方式\n当在[`gamebase.csv`](../eramaker/CSV_format.md#gamebasecsv)的代码中写入超出eramaker可处理数字范围`-2147483648～2147483647`的数值时，\neramaker会将csv中的值转换为十六进制，并取其后8位作为游戏代码。\n例如，`代码,08231000181818110`的情况下，游戏代码会变为`301712126`，变成eramaker可处理的范围。\n\nEmuera不会重现这种行为。\nver1.803以前的Emuera中，`代码,08231000181818110`的情况下，游戏代码会变为`0`。\nEmuera可以处理`-9223372036854775808～9223372036854775807`范围的数字，\n但`GAMEBASE_GAMECODE`与eramaker一样，只能处理`-2147483648～2147483647`范围的数字，超出范围时会变为`0`。\n\n此外，从ver1.804开始的Emuera中，`代码,08231000181818110`的情况下，游戏代码会按所写变为`8231000181818110`。\n（`GAMEBASE_GAMECODE`也已改为与其他变量同样处理范围的变量）\n这种情况下，如果像`代码,98231000181818110110`一样，数值超出Emuera可处理的范围，游戏代码会变为`0`。\n另外，从ver1.805开始的Emuera中，即使存档数据的游戏代码为`0`，也可以不受游戏端游戏代码的影响进行加载。\n\n### `abl.csv`等的读取方式\neramaker中可以为索引指定负值或非常大的值，如`99999:技巧`。\n不过，这里指定的编号会在[`PRINT_ABL`](../Reference/PRINT_STATUS.zh.md)等时使用，因此在`PRINT_ABL`时（在eramaker内部）会引用`ABL:99999`，导致错误。\n因此，实用上可用的值与`ABL`或`TALENT`的数组数量相同。\n在`item.csv`中，`SHOP`引用`ITEM`或`ITEMSALES`时也会出错。\nEmuera中无法指定`ABL`等数组范围外的值。\n这样的行会被忽略。\n作为替代，可以通过`VariableSize.csv`改变数组范围。\n\n### train.csv的读取方式\n基本上与其他csv文件相同，但略有不同。\neramaker中即使定义了`XXX,99999`，只要`@COM99999`被定义，就能正常执行。\n另一方面，如果像`YYY,-2`一样定义负值，虽然命令会显示，但选择后什么都不会发生。\n\nEmuera不会重现这种行为。\n可定义的范围为`VariableSize.csv`中指定的`TRAINNAME`大小，其他会被忽略。\n如果没有改变`TRAINNAME`的大小，则有效范围是`0～999`。\n\n### chara*.csv的读取方式\neramaker中，即使`号码`为0以下或1000以上，也能正常执行[`ADDCHARA`](../Reference/ADDCHARA.zh.md)。\nEmuera也是如此。\n\neramaker中，如`基础,0`一样，第三位值是必需的情况下省略该值时，会当作`0`处理。\n另外，如`素质,0,100`一样，第三位值不需要时指定值也会被忽略，变为`1`。\nEmuera不会重现这种行为。\n`基础,0`的话`MAXBASE:0`会变为`1`，`素质,0,100`的话`TALENT:0`会变为`100`。\n\n### 文件换行符\neramaker中，将`[CR][LF]`和`[LF]`当作换行符，但只有`[CR]`时不会被当作换行符，会出现各种错误行为。\nEmuera不会重现这种行为，只有`[CR]`时也视为换行。\n\n## 未修复的Bug和不自然行为\n### 文件读取顺序依赖于文件系统\neramaker basic中，多重定义的函数在被[`CALL`](../Reference/CALL.zh.md)调用时等，动作依赖于文件读取顺序。\n然而，由于eramaker的文件读取顺序依赖于文件系统，可能不会按预期运行。\nEmuera中也会重现这个问题。\n目前公开的许多脚本都假设文件系统是NTFS，如果文件系统是FAT则无法正常运行。\n\n### REPEAT-REND结束时COUNT递增\neramaker中，从[`REPEAT-REND`](../Reference/REPEAT.zh.md)退出时`COUNT`会+1。\n即使是用`BREAK`退出也会+1。\nEmuera会重现这种行为。\n`FOR-NEXT`结构中同样会对循环变量+1。\n请注意，这与一般编程语言的`for`结构和`break`语句动作不同。\n\n### NEXTCOM的动作\neramaker中`NEXTCOM`的初始值是-1，但`NEXTCOM`执行后被赋的值不是-1而是0。\n因此，除非ERB侧再次赋值，否则会一直重复`COM0`。\n另外，eramaker的官方说明中并未记载`NEXTCOM`的存在。\nEmuera也会重现这种行为。\n`NEXTCOM`功能仅为与eramaker兼容而重现，不推荐使用。\n对于不打算在eramaker中运行的代码，建议考虑使用`DOTRAIN`或`CALLTRAIN`指令。\n\n## 修改的功能\n### SP角色\neramaker中，csv中`CFLAG:0`被设置为非0的角色是SP角色。\n需要通过[`ADDCHARA`](../Reference/ADDCHARA.zh.md)注册，而不能用`ADDCHARA`注册，这有点难以理解。\n此外，无意中将`CFLAG:0`设置为非0，导致无法用`ADDCHARA`注册，这也是造成bug的原因之一。\n从ver 1.816开始，Emuera决定默认不支持此功能。\n`CFLAG:0`不再特殊处理，所有角色都可以通过`ADDCHARA`注册。\n虽然可以通过兼容性选项\"使用SP角色\"重现eramaker的动作，但不推荐将其用于除运行旧脚本以外的目的。\n\n<!--\n## 新增功能\n参考Emuera中新增的扩展语法\n-->"
-  },
-  {
-    "id": "Emuera/ERH",
-    "sourcePath": "docs/Emuera/ERH.zh.md",
-    "title": "头文件",
-    "names": [],
-    "signatures": [],
-    "summary": "在ERB文件夹中，除了扩展名为ERB的文件外，还可以放置扩展名为ERH的文件。",
-    "body": "# 头文件\n在ERB文件夹中，除了扩展名为ERB的文件外，还可以放置扩展名为ERH的文件。\nERH文件中应写入需要在ERB之前处理的内容。\n具体来说，就是用`#DIM`和`#DIMS`定义全局变量和用`#DEFINE`定义宏。\n在头文件中不能写入`#DIM`、`#DIMS`和`#DEFINE`以外的行。\n\nEmuera会读取ERB文件夹中的所有`*.ERH`文件。\n处理顺序是`csv文件夹内的文件`→`*.ERH`→`*.ERB`，所以ERH的效果不会影响CSV文件夹内的内容。\n相反，`_rename.csv`的替换也会应用到`*.ERH`。\neramakerEX不会对`*.ERH`应用`_rename.csv`，因此使用ERH文件会失去与`eramakerEX`的兼容性。\n\n## 全局变量的声明\n※请同时参考用户定义的变量。\n\n头文件中可以声明新变量。\n这与在ERB中声明的私有变量不同，成为可以在ERB中所有地方引用的全局变量。\n与私有变量不同，没有`DYNAMIC`、`STATIC`的区别，也不能声明使用`REF`的引用型变量，但可以像平常一样声明使用`CONST`的常量。\n可声明的变量最多可定义三维数组。\n如果不指定元素数，将成为元素数为1的数组，可以像非数组变量一样使用。\n变量声明按如下方式使用`#DIM`或`#DIMS`进行。\n例如，`#DIM HOGE,1,2`会成为二维数组。\n\n\t<*.ERH>\n\t\t#DIM MY_INT\n\t\t#DIM MY_INT_ARRAY, 100\n\t\t#DIMS MY_STR\n\t\t#DIMS MY_STR_ARRAY, 100\n\n在ERH中按上述方式定义后，在ERB中可以如下使用变量：\n\n\t<*.ERB>\n\t\tMY_INT = 100\n\t\tMY_INT_ARRAY:10 = MY_INT_ARRAY:10 + 45\n\t\tMY_STR = 哎呀呀\n\t\tPRINTFORML {MY_INT_ARRAY:10} %MY_STR%\n\n`#DIM`变量声明的元素数指定除了数值外，也可以用常量表达式指定。\n但请注意，与`*.ERB`中的`#DIM`不同，宏不会展开。\n\n### `SAVEDATA` 关键字\n\n在变量声明时添加`SAVEDATA`关键字可以声明可保存的变量。\n但是，使用`SAVEDATA`关键字声明可保存的多维变量时，选项`以二进制格式保存存档数据`必须启用。\n\n\t<*.ERH>\n\t\t#DIM SAVEDATA MY_INT_ARRAY, 100\n\t\t#DIMS SAVEDATA MY_STR_ARRAY, 100\n\n这样声明后，`MY_INT_ARRAY`、`MY_STR_ARRAY`的内容会与`DAY`、`MONEY`等现有变量一样被保存和加载。\n换句话说，没有添加`SAVEDATA`关键字声明的变量不会被保存，加载时会被初始化。\n\n### `CHARADATA` 关键字\n在变量声明时添加`CHARADATA`关键字可以声明角色变量。\n`CHARADATA`可以与`SAVEDATA`关键字同时使用。\n\n\t<*.ERH>\n\t\t#DIM CHARADATA C_INT_ARRAY, 100\n\t\t#DIMS CHARADATA C_STR_ARRAY, 100\n\t\t#DIM CHARADATA SAVEDATA CS_INT_ARRAY, 100\n\n上面的例子中，`C_INT_ARRAY`、`C_STR_ARRAY`是角色变量，但不会被保存加载。\n`CS_INT_ARRAY`既是角色变量，也进行保存和加载。\n\n### `GLOBAL` 关键字\n在变量声明时添加`GLOBAL`关键字可以声明全局变量。\n`GLOBAL`可以与`SAVEDATA`关键字同时使用。\n\n\t<*.ERH>\n\t\t#DIM GLOBAL G_INT_ARRAY, 100\n\t\t#DIMS GLOBAL G_STR_ARRAY, 100\n\t\t#DIM GLOBAL SAVEDATA GS_INT_ARRAY, 100\n\n全局变量在通常的保存加载时既不会加载也不会初始化。\n由于这个特性，可以在不同的存档数据之间共享数据。\n当同时使用`GLOBAL`和`SAVEDATA`关键字时，将成为通过`SAVEGLOBAL`、`LOADGLOBAL`指令读写`global.sav`文件的变量。\n\n其他关于初始值、常量化等详细信息请参考用户定义的变量。\n\n## 宏的定义\n这里所说的宏是将ERB代码中的字符串替换为预先定义的另一字符串的功能。\n虽然名为宏，但与Emuera运行中`F1～F12键`可用的键盘宏无关。\n此功能参考了C或C++的`#define`。\n在ERH文件中定义宏后会应用于所有ERB文件内的代码。\n\n### 基本用法\n宏通常定义如下：\n\n\t<*.ERH>\n\t\t#DEFINE <替换源标识符> <替换后表达式>\n\n这样在ERB中<替换源标识符>会被替换为<替换后表达式>。例如，在.ERH中\n\n\t<*.ERH>\n\t\t#DEFINE FIVE 5\n\n预先定义后，.ERB中的FIVE字符串将被替换为5。例如\n\n\t<*.ERB>\n\t\tX = FIVE\n\n展开为\n\n\t(展开后)\n\t\tX = 5\n\n宏也可以添加行末注释。\n分号以后的部分会被忽略为注释。\n分号以后的部分不会包含在宏中，也不会被展开。\n\n\t<*.ERH>\n\t\t#DEFINE FIVE 5 ;注释\n\t<*.ERB>\n\t\tX = FIVE + FIVE\n\t(展开后)\n\t\tX = 5 + 5\n\n请注意宏的展开几乎是直接进行字符串替换。\n\n\t<*.ERH>\n\t\t#DEFINE SIX       1 + 5\n\t\t#DEFINE NINE      8 + 1\n\t<*.ERB>\n\t\tX = SIX * NINE\n\n你可能以为`X`会被赋值为`6*9`，也就是36，但实际上展开为\n\n\t(展开后)\n\t\tX = 1 + 5 * 8 + 1\n\n所以乘法优先，结果是`X = 42`。\n\n宏可以展开为`\"～～\"`等常量字符串，也可以是变量、函数、表达式。\n只要认为`#DEFINE`右侧的字符串直接展开，大致就能理解。\n\n\t<*.ERH>\n\t\t#DEFINE HOGE    \"霍格霍格\"\n\t\t#DEFINE PIYO    A\n\t\t#DEFINE FUGA    DA:10\n\t\t#DEFINE HOGERA    LOCAL + MY_FUNC(X, Y)\n\t<*.ERB>\n\t\tX = STRLEN(HOGE)\n\t\tY = PIYO + 5\n\t\tFUGA:20 += PIYO\n\t\tLOCAL = HOGERA\n\n\t\t@MY_FUNC(ARG, ARG:1)\n\t\t#FUNCTION\n\t\t\t～略～\n\t(展开后)\n\t\tX = STRLEN(\"霍格霍格\")\n\t\tY = A + 5\n\t\tDA:10:20 += A\n\t\tLOCAL = LOCAL + MY_FUNC(X, Y)\n\n\t\t@MY_FUNC(ARG, ARG:1)\n\t\t#FUNCTION\n\t\t\t～略～\n\n由于宏按字符串直接展开，替换后可以不是完整的表达式，而是运算符或表达式的一部分。\n但不推荐这样使用。\n若不小心使用，会严重损害代码的可读性。\n\n\t<*.ERH>\n\t\t#DEFINE PLUS     +\n\t\t#DEFINE FIVEPLUS   5 +\n\t<*.ERB>\n\t\tX = 1 PLUS 2\n\t\tY = FIVEPLUS 2\n\t(展开后)\n\t\tX = 1 + 2\n\t\tY = 5 + 2\n\n### 宏的多重展开\n可以定义包含宏的宏。这样的宏在ERB加载时会反复展开，直到无法再应用宏为止。\n\n\t<.ERH>\n\t\t#DEFINE FIVE_1 5\n\t\t#DEFINE FIVE_2 FIVE_1 + FIVE_1\n\t\t#DEFINE FIVE_3 FIVE_2 + FIVE_2\n\t<.ERB>\n\t\tX = FIVE_3\n\t(展开后)\n\t\tX = 5 + 5 + 5 + 5\n\n即使重复展开一定次数后宏仍然存在，Emuera会认为是自引用或循环引用宏而停止处理并报错。\n请注意不要创建如下自引用或循环引用的宏。\n\n\t<.ERH>\n\t\t#DEFINE HOGE HOGE\n\t\t#DEFINE PIYO FUGA + 1\n\t\t#DEFINE FUGA PIYO + 2\n\t<.ERB>\n\t;会出错\n\t\tX = HOGE\n\t\tY = PIYO\n\n### 预处理器\n可以根据宏是否定义来决定执行多行或分支。\n`[IF XXX]`行和`[ENDIF]`行之间的行只在`XXX`被`DEFINE`时执行。例如如下使用\n\n\t<*.ERB>\n\t\t[IF HOGE]\n\t\t\tPRINTL HOGE被定义了\n\t\t[ELSEIF PUYO]\n\t\t\tPRINTL HOGE未被定义\n\t\t\tPRINTL PUYO被定义了\n\t\t[ELSE]\n\t\t\tPRINTL HOGE和PUYO都未被定义\n\t\t[ENDIF]\n\n为此目的，也可以定义空宏（没有替换目标的宏）。\n\n\t<*.ERH>\n\t\t#DEFINE HOGE\n\n同样的用途，EM+EE也可以使用[`ISDEFINED`](../Reference/ISDEFINED.zh.md)\n\n### 宏的限制\n宏展开基本只在表达式中进行。\n\n\t<*.ERH>\n\t\t#DEFINE FIVE 5\n\t<*.ERB>\n\t\tPRINT FIVE\n\n只是打印`FIVE`字符。这与`PRINT X`只打印`X`字符而不打印`X`的值是一样的。\n\n宏的替换目标不能是赋值运算符，也不能包含赋值运算符的表达式。以下宏定义会报错。\n\n\t<*.ERH>\n\t;会出错\n\t\t#DEFINE HOGE =\n\t\t#DEFINE PUGE X = 1\n\n虽然说宏的替换目标可以是表达式的一部分，但括号对应必须在宏内部完成。以下宏定义会报错。\n\n\t<*.ERH>\n\t;会出错\n\t\t#DEFINE HOGE ( X +\n\t\t#DEFINE PUGE Y )\n\t<*.ERB>\n\t\tZ = HOGE PUGE\n\n宏的替换目标不能是指令。以下宏定义会报错。\n\n\t<*.ERH>\n\t\t#DEFINE MY_PRINTL   PRINTL\n\t<*.ERB>\n\t\tMY_PRINTL 这是PRINTL\n\t(展开后)\n\t\t;会出错\n\n如前所述，宏只应用于`*.ERB`，不应用于`*.csv`和`*.ERH`。\n此外，在`*.ERB`中，预处理器、属性名和行首符号也不应用宏。\n`[SKIPSTART]`等、`#DIM`或`#FUNCTION`等、`@EVENTFIRST`等的`@`部分，都不在替换范围内。\n例如即使`#DEFINE HOGE SKIPSTART`，`[HOGE]`也不会开始注释。\n但是，即使是以`#`开头的字符串，`#DIM`的变量名等也会被替换。\n例如以下代码\n\n\t<*.ERH>\n\t\t#DEFINE HOGE MY_INT\n\t\t#DEFINE FIVE 5\n\t<*.ERB>\n\t\t@FUNC\n\t\t#DIM HOGE, FIVE\n\t\tHOGE:0 = 10\n\t(展开后)\n\t\t@FUNC\n\t\t#DIM MY_INT, 5\n\t\tMY_INT:0 = 10\n\n会如此展开，所以能正常运行。"
-  },
-  {
-    "id": "Emuera/expression",
-    "sourcePath": "docs/Emuera/expression.zh.md",
-    "title": "Emuera中新增的语法",
-    "names": [],
-    "signatures": [],
-    "summary": "A = B ;将B赋值给A",
-    "body": "# Emuera中新增的语法\n## 行末注释\n\n\tA = B ;将B赋值给A\n\n这样可以在行末插入注释\n不过，也有例外，如[`PRINT`](../Reference/PRINT.zh.md)指令那样参数为简单字符串的指令，不会被注释化，而是被评价为字符串的一部分\n\n\tPRINT foobar;霍格霍格\n\n这种情况下，会`PRINT` `foobar;霍格霍格`\n\n## 行连接\n\n\t{\n\t\tDIM CONST HOGE =\n\t\t\t1,2,3,4\n\t}\n\n这样写会被解释为`#DIM CONST HOGE = 1,2,3,4`\n`{`、`}`行不能有空白字符以外的其他字符\n换行符号的位置会补充半角空格\n也就是说不能在函数名·变量名中间分割行，\n分割`PRINT`等会导致显示字符串中包含换行时的半角空格\n在Emuera的语法解释中，行连接处理在注释解释之前进行\n也就是说\n\n\t{\n\t\t#DIM CONST HOGE =\n\t\t\t1,2,3,4 ;注释\n\t\t\t,5,6,7,8\n\t}\n\n会变成`#DIM CONST HOGE = 1,2,3,4 ;注释 ,5,6,7,8`，\n`,5,6,7,8`被视为行末注释的一部分而被忽略\n\n## 特殊注释行\n### `;!;`\n无论Emuera还是eramaker，以`;`开头的行都被视为注释行，但Emuera将`;!;`开头的行视为有效行而非注释。\n在eramaker中不想执行的语句可以这样写。\n例如，在`@SHOWSHOP`中加入以下脚本可以禁止在Emuera中运行。\n\n\t;!;PRINTW 此脚本无法在Emuera中运行\n\t;!;QUIT\n\n另外，与`[SKIPSTART]`和`[SKIPEND]`一起使用时，可以像以下脚本一样禁止在Emuera以外运行。\n请在不想在Emuera以外执行的语句中使用。\n\n\t;!;[SKIPSTART]\n\tPRINTW 此脚本无法在Emuera以外运行\n\tQUIT\n\t;!;[SKIPEND]\n\n### `;#;`\n以`;#;`开头的行只在调试模式时执行。\n非调试模式时被视为注释行不执行。\n但是，`DEBUG`系列指令原本在非调试模式时就被忽略，所以不需要在行首添加`;#;`。\n同样，调试变量在非调试模式时也为空字符串或0，不用担心出错。\n关于调试模式请参考这里。\n\n## 角色数组\neramaker中可能只为角色创建准备了100个数组。\n因此，即使在`chara3.csv`和`chara03.csv`和`chara3B.csv`中分别定义不同的角色，也只有一个生效。\nEmuera中只要内存允许，可以定义任意多个角色。\n另外，只要是符合`chara*.csv`的，`chara101.csv`、`charaABC.csv`等任何文件都会读取。\n角色注册编号 (NO) 重复，在使用[`ADDCHARA`](../Reference/ADDCHARA.zh.md)或`ADDSPCHARA`时有多个候选时，只有先读取的那个生效。\n\n## 整数类型的值范围\neramaker中可处理的整数是32位有符号整数，即`-2147483648～2147483647`范围。\nEmuera中与吉里吉里一样，处理64位有符号整数，`-9223372036854775808～9223372036854775807`范围的值。\n\n## 数组变量批量赋值\n\n\tA:10 = 1,2,3\n\tDA:0:0 = 1,2,3\n\n像上面这样写时，分别将`1`,`2`,`3`赋值给`A:10`～`A:12`\n像下面这样的多维数组中，分别将`1`,`2`,`3`赋值给`DA:0:0`～`DA:0:2`\n不会在`DA:0:0`～`DA:0:99`之后赋值给`DA:1:0`，而是数组越界引用错误\n不过，复合赋值运算不能使用（不能写`A += 1,2,3`等）。\n另外，对字符串型数组变量赋值使用批量赋值时，必须使用[字符串表达式赋值](#_9)\n\n\t;STR:20被赋值为\"草莓,蜜瓜,蓝色夏威夷\"这样的字符串\n\tSTR:20 = 草莓,蜜瓜,蓝色夏威夷\n\t;分别将\"草莓\"\"蜜瓜\"\"蓝色夏威夷\"赋值给STR:20～STR22\n\tSTR:20 '= \"草莓\", \"蜜瓜\", \"蓝色夏威夷\"\n\n## 使用FORM语法对字符串变量赋值\n对字符串变量赋值时，可以使用与[`PRINTFORM`](../Reference/PRINT.zh.md)相同的形式指定要赋值的字符串。\n\n\tSAVESTR:0 = %RESULTS%\n\n这句中可以将`RESULTS`的内容赋值给`SAVESTR:0`。\n同一语句在eramaker中会将字符串`%RESULTS%`本身赋值给`SAVESTR:0`。\n在Emuera中想将字符串`%RESULTS%`本身赋值时，请如下书写。\n\n\tSAVESTR:0 = \\%RESULT\\%\n\n`\\`符号后面的字符不会被当作系统符号处理。\n想在字符串中包含`\\`符号本身时，请写成`\\\\`\n虽然不太常见，但想让eramaker和Emuera有相同动作时，需要如下书写。\n\n\t;!;SAVESTR:0 = \\%RESULT\\%\n\t;!;[SKIPSTART]\n\tSAVESTR:0 = %RESULTS%\n\t;!;[SKIPEND]\n\n## 使用字符串表达式对字符串变量赋值\n从ver1813开始的Emuera中，新增了可以用赋值运算符`'=`和字符串表达式对字符串变量赋值的功能。\n\n\t;\"STR = あいう\"与之相同\n\tSTR '= \"あいう\"\n\t;\"STR = %TSTR:0%いろは\"与之相同\n\tSTR '= TSTR:0 + \"いろは\"\n\n## 用字符串指定数组变量元素 { #string-array-element }\n以下变量，可以用`*.csv`中定义的字符串作为参数调用。\n关于Emuera新增变量的详细信息，请参阅Emuera新增的扩展语法 - 常量·变量。\n\n\tITEM (item.csv)\n\tITEMSALES (item.csv)\n\tLOSEBASE (base.csv)\n\tBASE (base.csv)\n\tMAXBASE (base.csv)\n\tABL (abl.csv)\n\tTALENT (talent.csv)\n\tEXP (exp.csv)\n\tMARK (mark.csv)\n\tRELATION (chara*.csv)\n\tUP (palam.csv)\n\tDOWN (palam.csv)\n\tPALAM (palam.csv)\n\tJUEL (palam.csv)\n\tGOTJUEL (palam.csv)\n\tSTAIN (stain.csv)\n\tSOURCE (source.csv)\n\tEX (ex.csv)\n\tNOWEX (ex.csv)\n\tTEQUIP (tequip.csv)\n\tEQUIP (equip.csv)\n\tFLAG (flag.csv)\n\tTFLAG (tflag.csv)\n\tCFLAG (cflag.csv)\n\tSTR (strname.csv)\n\tSAVESTR (savestr.csv)\n\t以下是Emuera新增的变量\n\tITEMPRICE (item.csv)\n\tDOWNBASE (base.csv)\n\tCUP (palam.csv)\n\tCDOWN (palam.csv)\n\tTCVAR (tcvar.csv)\n\tTSTR (tstr.csv)\n\tCSTR (cstr.csv)\n\tCDFLAG (cdflag1.csv, cdflag2.csv)\n\tGLOBAL (global.csv)\n\tGLOBALS (globals.csv)\n\n例如，如果`abl.csv`中有`2,技巧`这样的定义，则以下4行含义相同。\n\n\tABL:技巧 += 1\n\tABL:2 += 1\n\tABL:\"技巧\" += 1\n\tABL:(ABLNAME:2) += 1\n\n`RELATION`可以用`NAME`或`CALLNAME`指定。\n同名有多个定义时，优先调用先定义的。\n例如，如果`abl.csv`中有`2,技巧`和`4,技巧`，且`2,技巧`在前面的行中定义，则`ABL:技巧`等同于`ABL:2`。\n字符串也可以是表达式或变量。这种情况下请如下添加()。\n\n\tABL:(RESULTS:0) = ABL:(RESULTS:0) + 1\n\n省略`()`时，可能存在物品名与变量名相同的情况。这种情况下优先使用变量。\n例如，即使`abl.csv`中有`0,罗塔`这样的定义，\n\n\t@HOGE\n\t#DIM 罗塔, 0\n\t罗塔 = 1\n\tPRINTFORML {ABL:罗塔}\n\n这种情况下，会被解释为1号`ABL`而不是0号`ABL`。\n同样，如果物品名是数值，则优先按数值解释。\n例如，如果`abl.csv`中有`0,10`这样的定义，引用`ABL:10`时不会被解释为0号`ABL`而是10号`ABL`。\n这也可以在`chara*.csv`的定义中使用。\n例如，如果`abl.csv`中有`2,技巧`这样的定义，则以下2行含义相同。\n\n\t能力,2,2\n\t能力,技巧,2\n\n不过，不能用于相性(`RELATION`)。\n因为在读取`chara*.csv`阶段，系统还未掌握`chara`的姓名与`NO`的对应关系。\n\n## 格式化字符串（FORM语法）扩展\n在[`PRINTFORM`](../Reference/PRINT.zh.md)等使用的格式化字符串中，可以为`{}`、`%%`指定显示位数（字符数）。\n指定格式为`{变量·表达式等,显示位数, 对齐(LEFT or RIGHT)}`、`%变量、字符串表达式等, 显示位数, 对齐(LEFT or RIGHT)%`。\n字符数按全角字符算2字符计算。\n不足显示位数（字符数）的部分会补充半角空格。\n通常为右对齐，指定关键词`LEFT`则为左对齐。\n指定的显示位数小于原始位数时，按原样显示。\n\n**示例**\n\n\tA = 123456\n\tSTR:0 = あいう\n\tPRINTFORML [{A}]\n\tPRINTFORML [{A,10}]\n\tPRINTFORML [{A,10,LEFT}]\n\tPRINTFORML [%STR:0%]\n\tPRINTFORML [%STR:0,10%]\n\tPRINTFORML [%STR:0,10,LEFT%]\n\tPRINTFORML [{A,2}]\n\tPRINTFORML [%STR:0,2%]\n\n**结果**\n\n\t[123456]\n\t[  123456]\n\t[123456  ]\n\t[あいう]\n\t[  あいう]\n\t[あいう  ]\n\t[123456]\n\t[あいう]\n\n## 在字符串表达式中使用格式化字符串（`FORM`语法）\n在`PRINTS`或用户定义的表达式函数参数等字符串表达式中使用`FORM`语法时会出错。\n因此，在字符串表达式中使用格式化字符串时，与在字符串表达式中使用定字符串时使用`\"～\"`一样，\n使用`@\"～\"`。另外，如果`@\"～\"`中的字符串仅为`\\@～\\@`的三元运算子记述，则可以省略`@\"～\"`直接写成`\\@～\\@`。\n\n**正确示例**\n\n\t;赋值使用FORM语法\n\tSTR:0 = あいう\n\t;加法使用字符串表达式\n\tRESULTS += STR:0\n\t;字符串表达式中使用定字符串示例\n\tRESULTS += \"えお\"\n\t;字符串表达式中使用FORM语法示例\n\tPRINTS @\"%RESULTS%かきくけこ\"\n\n\t;以下4行都相同\n\tPRINTS STR:0 + \"！\"\n\tPRINTFORM %STR:0%！\n\tPRINTS @\"%STR:0%！\"\n\tPRINTFORM %STR:0 + \"！\"%\n\n**错误示例**\n\n\t;内容为\"RESULTS\"\n\tSTR:0 = RESULTS\n\t;出错\n\tRESULTS += えお\n\t;出错\n\tRESULTS += %STR:0%\n\t;显示\"@\"和\"\"\n\tPRINTFORM @\"%RESULTS%かきくけこ\"\n\n## `INPUTS`系列中使用宏语法\n在[`INPUTS`](../Reference/INPUT.zh.md)及类似输入接收指令中，可以使用宏表达式。\n关于宏的语法，请参考使用方法中的宏项。\n如果不使用宏语法，单纯将`()`作为字符串使用时，请使用`\\`转义。"
-  },
-  {
-    "id": "Emuera/function#CALLTRAINEND",
-    "pageId": "Emuera/function",
-    "sourcePath": "docs/Emuera/function.zh.md",
-    "localOnly": true,
-    "title": "@CALLTRAINEND",
-    "names": [
-      "@CALLTRAINEND"
-    ],
-    "signatures": [],
-    "summary": "CALLTRAIN自动执行结束后，系统内部自动调用的函数。",
-    "body": "`CALLTRAIN`自动执行结束后，系统内部自动调用的函数。\n请注意，这不是事件函数，因此不能多重定义。\n\n### 格式\n\n<!--※1.54u到1.60版本间规格不同！※  -->\n\n**函数侧**\n\n　　　@(函数名),(参数1),{(参数2)....}\n　　　参数为数值时使用ARG(:0,1,2...)，为字符串时使用ARGS(:0,1,2...)\n　　　在函数中使用#DIM、#DIMS定义的私有变量也可以作为参数\n\n**调用侧**\n\n　　　CALL (函数名),(参数1),{(参数2)....}\n\n数值可以使用数值表达式或字符串表达式。\n将字符串字面量（常量）作为参数时，请用`\"\"`括起来。\n将格式化字符串字面量作为参数时，请写成`@\"～～\"`。\n除了[`CALL`](../Reference/CALL.zh.md)外，[`JUMP`](../Reference/JUMP.zh.md)、CALLFORM、TRYCALL等也可以使用相同格式。\n函数侧可以指定任意多个参数。\n截至ver1.808，函数侧和调用侧类型不同时，无论从数值到字符串还是从字符串到数值，都会出错而不是转换。\n如果想像ver1.807以前一样在字符串型参数中传递数值进行调用，请更改配置设置或使用`TOSTR`函数。\n参数可以省略。省略时，数值型参数为0，字符串型参数为空字符串（未设置初始值的情况下）。\n被调用的函数侧可以通过`ARG`和`ARGS`引用传递的值\n基本上是值传递，因此请注意修改`ARG`内容不会改变传递的原始变量等的值。\n也可以将`ARG`、`ARGS`或函数中使用`#DIM`、`#DIMS`定义的私有变量以外的变量（`A`或`STR`）作为参数，但有几个限制。\n截至ver1.808，使用这些变量时无法设置初始值，也不能省略参数。\n\n\t;定义\n\t@FOOBAR, ARG:0, ARGS:0\n\t\t～～\n\t@HOGEHOGE, ARG:0, ARG:1, ARG:2\n\t\t～～\n\t;调用\n\t;用变量指定\n\t\tCALL FOOBAR, X , STR:0\n\t;用常量指定\n\t\tCALL FOOBAR, 123 , \"あいう\"\n\t;用格式化字符串指定\n\t\tCALL FOOBAR, 123 , @\"[{COUNT}] あいう\"\n\t;用表达式指定\n\t\tCALL FOOBAR, X + 10, \"あいう\" * 10\n\t;省略参数-全部\n\t\tCALL FOOBAR\n\t;省略参数-第1参数\n\t\tCALL FOOBAR, , \"あいう\"\n\t;省略参数-第2参数\n\t\tCALL FOOBAR, 123\n\n**<会出错的例子>**\n\n\t;错误(参数过多)\n\t\tCALL FOOBAR, X , STR:0, Y\n\t;错误(参数类型不同-尝试将字符串赋值给数值型第1参数)\n\t\tCALL FOOBAR, \"あいう\", \"かきく\"\n\t;错误(参数类型不同-尝试将数值赋值给字符串型第2参数)\n\t\tCALL FOOBAR, 123 , 456\n\n**<虽然可以运行但不推荐的例子>**\n\n\t;虽然可以不用ARG、ARGS作为赋值目标，但通常建议使用ARG\n\t@FOOBAR, X, Y\n\t;可以将赋值目标设为可变的，但可读性会降低。\n\t@FOOBAR, ARG:X, ARG:Y\n\t;可读性会降低。\n\t@FOOBAR, ARG:0, ARG:(ARG:0)\n\n### 参数初始值\n\n可以为函数参数设置初始值。\n设置初始值时，函数侧如下所示。\n\n\t@(函数名),(参数1 = 初始值1),{(参数2 = 初始值2)....}\n\t参数为数值时使用ARG(:0,1,2...)，为字符串时使用ARGS(:0,1,2...)，\n\t或函数中使用#DIM、#DIMS定义的私有变量\n\t指定其他参数时无法设置初始值。\n\n可指定的初始值仅限常量和常字符串，不能指定变量。\n另外，字符串初始值请用`\"\"`括起来。\n设置初始值且调用侧省略参数时，会赋值为设置的初始值。\n不省略参数调用函数时，与平常一样，`ARG`和`ARGS`会接收到传递的值。\n\n\t;设置初始值（部分省略也可以）\n\t@FUNCTION, ARGS:0 = \"かきく\", ARG:0 = 111, ARG:1, ARG:2 = 200\n\t\t～～\n\n\t;错误(初始值仅限常量和常字符串)\n\t@FOOBAR, ARG:0 = MASTER, ARG:1 = TARGET\n\t;对 ARG、ARGS、#DIM/#DIMS 私有变量以外的参数设置初始值会触发解析错误（ArgCanOnlyPrivVar）。\n\t;初始值请设置在 ARG/ARGS/私有变量上。\n\t@FOOBAR, X = 5, Y = 4\n\n### 参数省略与兼容设置\n\n能否省略参数由**形参类型**决定。`ALLOW ARGUMENTS OMISSION FOR USER FUNCTIONS`（允许省略用户定义函数的所有参数）只影响其中**除 ARG/ARGS/私有变量以外**（全局变量）的形参。\n\n| 形参 | 可省略 | 省略时的值 | 是否受配置影响 |\n|---|---|---|---|\n| `ARG`／`ARGS`／`ARGF`、`#DIM`/`#DIMS` 私有变量（有初始值） | 可 | 初始值 | 否 |\n| 同上（无初始值） | 可 | 数值 `0`／实数 `0.0`／字符串 `\"\"` | 否 |\n| 全局变量（`A`、`STR` 等）且无初始值 | `NO`：不可（`CanNotOmitArg`）／`YES`：可 | `YES` 时不赋值，维持调用前的值（1.807 以前行为） | **是** |\n| 非 `OUT` 的 `REF` 形参 | 不可（`CanNotOmitRefArg`） | — | 否 |\n| `OUT` 的 `REF` 形参 | 可 | 空引用 | 否 |\n\n- 配置名虽叫「所有参数」，实际只影响**全局变量形参（无初始值）**；`ARG`/`ARGS`/私有变量的省略在 `NO` 下也始终合法。\n- 判定由现行 fork 的 `ErbLoader.cs` 的 `canDef` 分支（`ARG`/`ARGS`/`ARGF`/私有变量补 `0`/`0.0`/`\"\"`）与 `Process.CalledFunction.cs` 的 `ConvertArg`（`func.Def[i]` 为 `null` 且配置 `NO` 时报 `CanNotOmitArg`）完成。\n- 初始值只能设置在 `ARG`/`ARGS`/私有变量上；给全局变量形参写初始值会触发 `ArgCanOnlyPrivVar` 解析错误。\n\n```\n@F(ARGS:0 = \"x\", ARG:1)   ; 省略第 2 参时 ARG:1 = 0\n@G(FLAG:0)                ; 配置 NO 时不能省略 FLAG:0\n```\n\n### 参数引用传递\n\n从ver1.810开始，通过在形参中使用引用型变量可以实现参数的引用传递。\n引用型变量的定义方法请参考[引用型变量](user_defined_variables.md#_6)章节。\n\n**<xxx.ERB>**\n\n\t@SYSTEM_TITLE\n\tA = 0\n\tCALL TEST(A)\n\tB = 1\n\tCALL TEST(B)\n\tPRINTFORML A == {A}\n\tPRINTFORML B == {B}\n\tWAIT\n\n\t@TEST(HOGE)\n\t#DIM REF HOGE\n\tHOGE = 100\n\tRETURN\n\n**<执行结果>**\n\n\tA == 100\n\tB == 100\n\n在上面的例子中，函数`@TEST`的形参使用了引用型变量。\n第一次调用`@TEST`时，`HOGE`会引用实参`A`。\n在函数`@TEST`中执行`HOGE = 100`时，引用的目标变量`A`被赋值为`100`，所以第一次`PRINTFORML`的结果是`100`。\n同样，第二次调用`@TEST`时，变量`B`被赋值为`100`，第二次`PRINTFORML`的结果也是`100`。"
-  },
-  {
-    "id": "Emuera/function#DEFINE",
-    "pageId": "Emuera/function",
-    "sourcePath": "docs/Emuera/function.zh.md",
-    "localOnly": true,
-    "title": "#DEFINE",
-    "names": [
-      "#DEFINE"
-    ],
-    "signatures": [],
-    "summary": "DEFINE宏声明。在ERH中使用时，可以将全ERB代码中的字符串替换为预先定义的另一字符串。",
-    "body": "DEFINE宏声明。在ERH中使用时，可以将全ERB代码中的字符串替换为预先定义的另一字符串。\n详情请参考头文件（ERH）。"
-  },
-  {
-    "id": "Emuera/function#DIM",
-    "pageId": "Emuera/function",
-    "sourcePath": "docs/Emuera/function.zh.md",
-    "localOnly": true,
-    "title": "#DIM",
-    "names": [
-      "#DIM"
-    ],
-    "signatures": [],
-    "summary": "用户定义变量声明。在ERB中的特定函数内使用，可以定义仅在该函数内使用的数值型变量。",
-    "body": "用户定义变量声明。在ERB中的特定函数内使用，可以定义仅在该函数内使用的数值型变量。\n详情请参考用户定义的变量。\n另外，在ERH中使用时，可以定义所有函数间共享值的数值型变量。\n详情请参考头文件（ERH）。"
   }
 ];

@@ -1,6 +1,6 @@
 // 生成文件（npm run build:erb-tables）——勿手改。
-// 来源: Poboking/emuera-lsp@407ef8f（MIT），指令/语句表（opcodes.tsv：opcode 节 = ISA 编号名，alias 节 = 语句别名）。
-// 完整提交号 407ef8f0422f8ef0eeee92822376647f8d993c97；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
+// 来源: Poboking/Kotera@3830607（MIT），指令/语句表（opcodes.tsv：opcode 节 = ISA 编号名，alias 节 = 语句别名）。
+// 完整提交号 38306072da7c4c68be60587ec73444dd90ac4b34；口径与许可登记见包根 NOTICE-emuera-lsp-port.md。
 export const OPCODE_ROWS: ReadonlyArray<readonly [name: string, cls: string]> = [
   ['_NOP', 'internal'],
   ['_HALT', 'internal'],

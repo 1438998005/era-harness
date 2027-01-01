@@ -39,7 +39,7 @@ export function GuideManualBrowser() {
 
 	return (
 		<div className="flex flex-col gap-2">
-			<GuideNote text="内置指令手册共 404 条（指令参考 312 条 + 引擎规格 65 条 + 入门教程 27 条）。这里放的是 27 条教程的原创中文导读，方便你直接浏览；查某条具体指令时，在对话里问 AI 即可（它用内置手册工具查）。手册原文来自 emuera.sk.doc（CC BY-NC 4.0），本页是摘要不是原文。" />
+			<GuideNote text="内置指令手册共 410 条（指令参考 318 条 + 引擎规格 65 条 + 入门教程 27 条）。这里放的是 27 条教程的原创中文导读，方便你直接浏览；查某条具体指令时，在对话里问 AI 即可（它用内置手册工具查）。手册原文来自 emuera.sk.doc（CC BY-NC 4.0），本页是摘要不是原文。" />
 
 			<div className="flex items-center gap-2">
 				<div

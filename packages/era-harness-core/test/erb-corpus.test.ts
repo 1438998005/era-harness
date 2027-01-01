@@ -15,8 +15,9 @@ import { parseRenameCsv } from '../src/erb/rename.js';
 // ② 无结构问题 ③ 发出/隐藏与测试内**独立**状态机的判定一致 ④ 代码上下文的 `[[改名]]` 全部可解析。
 // 环境变量门控：未设 ERA_PROJECT_PATH 时跳过（无语料的机器不假绿）。
 // 失败信息注明「可能是工程当前的工作中状态」——这个闸盯的是本库回归，不是用户工程的对错。
-// 规模下限的基线读数：2026-12-13 只读实测（ERB 4,181 .erb / 215 .erh；`{` 起始行 610；
-// SKIPSTART 2,363；改名命中约 2.0 万；ERH 宏 22）。
+// 规模下限的基线读数：2027-01-01 只读实测（ERB 4,505 .erb / 247 .erh；`{` 起始行 615；
+// SKIPSTART 2,310；改名命中 18,980（表内键 2,131）；ERH 宏 24）。
+// 历史基线（2026-12-13）：ERB 4,181 .erb / 215 .erh、`{` 610、SKIPSTART 2,363、改名约 2.0 万、宏 22。
 
 const projectRoot = process.env.ERA_PROJECT_PATH;
 
@@ -397,13 +398,13 @@ function scanCorpus(): Promise<CorpusScan> {
 
 const note = '（可能是工程当前的工作中状态，不一定是本库回归；失败会给出文件与行号）';
 
-test('corpus: 规模下限（防扫错目录假绿，基线 2026-12-13 实测）', { skip: projectRoot === undefined }, async () => {
+test('corpus: 规模下限（防扫错目录假绿，基线 2027-01-01 实测）', { skip: projectRoot === undefined }, async () => {
   const s = await scanCorpus();
   assert.ok(s.erbCount >= 4000, `ERB 文件数 ${s.erbCount} 应 ≥ 4000`);
   assert.ok(s.erhCount >= 100, `ERH 文件数 ${s.erhCount} 应 ≥ 100`);
   assert.ok(s.braceOpen >= 600, `{} 行连续块起始行 ${s.braceOpen} 应 ≥ 600`);
   assert.ok(s.skipStart >= 2000, `[SKIPSTART] 行 ${s.skipStart} 应 ≥ 2000`);
-  assert.ok(s.renameResolved >= 15000, `改名命中 ${s.renameResolved} 应 ≥ 15000（基线约 2.0 万）`);
+  assert.ok(s.renameResolved >= 15000, `改名命中 ${s.renameResolved} 应 ≥ 15000（基线约 1.9 万）`);
   assert.ok(s.macroCount >= 1, `ERH 宏表 ${s.macroCount} 应 ≥ 1`);
 });
 

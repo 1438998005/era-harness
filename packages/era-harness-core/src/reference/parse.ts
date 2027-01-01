@@ -226,6 +226,21 @@ export function extractSummary(body: string): string {
   return '';
 }
 
+/**
+ * 判断一行是否为签名表表头。
+ *
+ * 不能只看首列是不是「函数名」：tutorial 页也有 `| 函数名 | 触发时机 | 说明 |` 这类说明表，
+ * 首行单元格是 `@SYSTEM_TITLE`（带 `@` 抽不出名字），会被误当成签名表并从正文里挖掉。
+ * 签名表的第二列必须是「参数」（Reference 页有 3 列，TOOLTIP_EXTENSION 这种只有 2 列）。
+ */
+function isSignatureHeader(line: string): boolean {
+  if (!/^\|\s*(函数名|Function)\s*\|/i.test(line)) {
+    return false;
+  }
+  const header = splitTableRow(line);
+  return /^(参数|Parameters?|Params?)$/i.test((header[1] ?? '').replace(/\s+/g, ''));
+}
+
 /** 解析签名表；表格不存在或格式异常时返回空数组 */
 export function parseSignatureTable(
   lines: readonly string[],
@@ -236,7 +251,7 @@ export function parseSignatureTable(
   tableStart: number;
   tableEnd: number;
 } {
-  const headerIndex = lines.findIndex((line) => /^\|\s*(函数名|Function)\s*\|/i.test(line));
+  const headerIndex = lines.findIndex((line) => isSignatureHeader(line));
   if (headerIndex === -1) {
     return { signatures: [], tableStart: -1, tableEnd: -1 };
   }

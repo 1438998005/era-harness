@@ -13,10 +13,10 @@ import { ENTRIES_PART_10 } from './part-10.js';
 import { ENTRIES_PART_11 } from './part-11.js';
 
 /** 上游版本（commit sha），改数据后必须一并更新 */
-export const REFERENCE_SOURCE_SHA = '41451be6091363e37ed066aaf04416decbf0127f';
+export const REFERENCE_SOURCE_SHA = 'ab05a9852c744b5632c2c25058ea6e11f9465b7d';
 
 /** 抓取时间（ISO） */
-export const REFERENCE_FETCHED_AT = '2026-10-27T16:57:06.893Z';
+export const REFERENCE_FETCHED_AT = '2027-01-01T04:04:35.158Z';
 
 /** 全部指令条目，按 id 排序 */
 export const REFERENCE_ENTRIES: readonly ReferenceEntry[] = [
@@ -34,7 +34,7 @@ export const REFERENCE_ENTRIES: readonly ReferenceEntry[] = [
 ];
 
 /** 条目数（Reference 页 + Emuera 规格页切段 + tutorial 页） */
-export const REFERENCE_ENTRY_COUNT = 404;
+export const REFERENCE_ENTRY_COUNT = 410;
 
 /** 可检索的名字总数（一个页可能覆盖多个名字，如 SETCOLOR / RESETCOLOR） */
-export const REFERENCE_NAME_COUNT = 725;
+export const REFERENCE_NAME_COUNT = 731;

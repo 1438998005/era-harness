@@ -10,11 +10,17 @@
 |---|---|
 | 上游仓库 | <https://github.com/qirchen421/emuera.sk.doc> |
 | 抓取分支 | `feature/tutorial-restructure` |
-| 抓取版本 | `41451be6091363e37ed066aaf04416decbf0127f` |
-| 抓取目录 | `docs/Reference/*.zh.md`（312 页，一页一条）<br>`docs/Emuera/*.zh.md`（20 页 → **65 条**，按 `###`/`####` 小节切段）<br>`docs/tutorial/*.zh.md`（27 页 → **27 条**，一页一条） |
+| 抓取版本 | `ab05a9852c744b5632c2c25058ea6e11f9465b7d` |
+| 抓取目录 | `docs/Reference/*.zh.md`（318 页，一页一条）<br>`docs/Emuera/*.zh.md`（20 页 → **65 条**，按 `###`/`####` 小节切段）<br>`docs/tutorial/*.zh.md`（27 页 → **27 条**，一页一条） |
 | 抓取时间 | 见 `src/reference/data/meta.json` 的 `fetchedAt` |
 | **本地正本** | 集群文档仓 `emuera.em.doc-1`（同一分支）的检出；`--local` 直接读它的 `docs/`，版本标识取该检出的 `git rev-parse HEAD`。**本机没有该检出时才走 GitHub raw**（在线兜底） |
 
+> **2027-01-01 刷新**：上游 `feature/tutorial-restructure` 自 `41451be6` 前进 25 个提交到 `ab05a985`。
+> 范围重抓 365 页后，条目 404 → **410**、可检索名字 725 → **731**（Reference 312 → 318，
+> 新增 `AUDIO_BUS` / `AUDIO_BUS_QUERY` / `AUDIO_CTL` / `AUDIO_DUCK` / `AUDIO_PLAY` / `AUDIO_QUERY` 六页；
+> `Emuera` 规格页与 tutorial 条数不变，若干页面内容更新）。
+> 同步更新了 `src/reference/data/` 全部生成物与 `meta.json`。
+>
 > **2026-10-28 范围扩展**：原范围只有 `docs/Reference`（312 条 / 653 名字），
 > 导致 `#LOCALSIZE`、`#DIM`、变量作用域这类**语法/规格问题两个知识库都查不到**。
 > 现扩到三目录，条目 312 → **404**，名字 653 → **725**，覆盖上游 359 页。

@@ -22,9 +22,9 @@ const INSTRUCTION_TARGET_EN =
 const INSTRUCTION_TARGET_ZH_CN = "仅 parse 模式：.ERB 文件或目录（递归编译）。省略则用探测到的工程 ERB 目录。"
 
 const INSTRUCTION_EXE_EN =
-	"Optional engine file name or path fragment (e.g. Emuera_skiaV16_x64.exe or V16). Omit to use the newest version. Must be engine 15.0.0+."
+	"Optional engine file name or path fragment (e.g. Emuera_skiaV21_x64.exe or V21). Omit to use the newest version. Must be engine 15.0.0+."
 const INSTRUCTION_EXE_ZH_CN =
-	"可选的引擎文件名或路径片段（如 Emuera_skiaV16_x64.exe 或 V16）。省略则用最新版本。引擎必须 15.0.0+。"
+	"可选的引擎文件名或路径片段（如 Emuera_skiaV21_x64.exe 或 V21）。省略则用最新版本。引擎必须 15.0.0+。"
 
 const INSTRUCTION_TIMEOUT_EN =
 	"Seconds to allow before force-closing the engine: parse 5-900 (default 300; whole-tree parsing of large games takes minutes), boot 5-300 (default 90)."
@@ -59,7 +59,7 @@ const generic: ClineToolSpec = {
 			name: "exe",
 			required: false,
 			instruction: (context: SystemPromptContext) => (isZhCN(context.locale) ? INSTRUCTION_EXE_ZH_CN : INSTRUCTION_EXE_EN),
-			usage: "Emuera_skiaV16_x64.exe",
+			usage: "Emuera_skiaV21_x64.exe",
 		},
 		{
 			name: "timeout_seconds",
