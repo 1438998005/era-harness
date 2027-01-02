@@ -24,6 +24,7 @@ import {
 	actOnEngine,
 	DRIVER_SETTLE_TIMEOUT_MS,
 	type DriverInputAction,
+	MAX_AUTO_PASS_WAITS,
 	readEngineLog,
 	syncEngine,
 } from "@core/era/driver-session"
@@ -59,7 +60,7 @@ type DrivePlan =
 	| { kind: "message"; text: string }
 	| { kind: "start"; engine: EngineCandidate; candidates: readonly EngineCandidate[] }
 	| { kind: "sync"; entry: DriverSession }
-	| { kind: "act"; entry: DriverSession; action: DriverInputAction; timeoutSeconds: number }
+	| { kind: "act"; entry: DriverSession; action: DriverInputAction; timeoutSeconds: number; passWaits: boolean }
 	| { kind: "log"; entry: DriverSession; lines: number; timeoutSeconds: number }
 	| { kind: "stop"; entry: DriverSession }
 
@@ -73,6 +74,12 @@ function parseLines(raw: string | undefined): number {
 	const value = Number.parseInt((raw || "").trim(), 10)
 	if (!Number.isFinite(value)) return DEFAULT_LOG_LINES
 	return Math.min(MAX_LOG_LINES, Math.max(1, value))
+}
+
+/** 与 EraVerifyToolHandler 同款：true / 1 / yes 都算真 */
+function parseBoolParam(raw: string | undefined): boolean {
+	const lowered = (raw || "").trim().toLowerCase()
+	return lowered === "true" || lowered === "1" || lowered === "yes"
 }
 
 function formatCandidate(candidate: EngineCandidate): string {
@@ -164,6 +171,7 @@ export class EraDriveToolHandler implements IFullyManagedTool {
 			} else if (plan.kind === "act") {
 				const act = await actOnEngine(plan.entry.engine, plan.entry.memory, plan.action, {
 					settleTimeoutMs: plan.timeoutSeconds * 1000,
+					autoPassWaits: plan.passWaits ? MAX_AUTO_PASS_WAITS : 0,
 				})
 				body = formatDriveActReport(act)
 			} else if (plan.kind === "log") {
@@ -377,18 +385,19 @@ export class EraDriveToolHandler implements IFullyManagedTool {
 		// action === "act"
 		const rawOp = (block.params.op || "").trim().toLowerCase()
 		const timeoutSeconds = parseTimeoutSeconds(block.params.timeout_seconds)
+		const passWaits = parseBoolParam(block.params.pass_waits)
 		if (rawOp === "log") {
 			return { kind: "log", entry, lines: parseLines(block.params.lines), timeoutSeconds }
 		}
 		if (rawOp === "key" || rawOp === "") {
 			const key = (block.params.key || "enter").trim() || "enter"
-			return { kind: "act", entry, action: { kind: "key", key }, timeoutSeconds }
+			return { kind: "act", entry, action: { kind: "key", key }, timeoutSeconds, passWaits }
 		}
 		if (rawOp === "input") {
 			if (block.params.text === undefined) {
 				return { kind: "message", text: "## op=input 缺少 text 参数\n请传 `text`（要输入的字符串，例如 `1` 或 `a`）。" }
 			}
-			return { kind: "act", entry, action: { kind: "input", text: block.params.text }, timeoutSeconds }
+			return { kind: "act", entry, action: { kind: "input", text: block.params.text }, timeoutSeconds, passWaits }
 		}
 		if (rawOp === "click") {
 			const rawIndex = (block.params.index || "").trim()
@@ -399,7 +408,7 @@ export class EraDriveToolHandler implements IFullyManagedTool {
 					text: "## op=click 缺少合法 index 参数\n请传 `index`（先用 action=sync 看当前 buttons 列表里的 index，如 `0`）。",
 				}
 			}
-			return { kind: "act", entry, action: { kind: "click", index }, timeoutSeconds }
+			return { kind: "act", entry, action: { kind: "click", index }, timeoutSeconds, passWaits }
 		}
 		return {
 			kind: "message",

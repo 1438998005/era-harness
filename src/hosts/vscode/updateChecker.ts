@@ -449,6 +449,13 @@ async function downloadVsix(options: {
 		}
 
 		reporter.report(DOWNLOAD_END_PERCENT, `下载完成 · ${formatBytes(bytes)}，正在校验…`)
+		// #316：rename 前把已通过 sha256 读回校验的 part 文件同步到盘，断电窗口不留半截 vsix
+		const partHandle = await fs.open(partPath, "r+")
+		try {
+			await partHandle.sync()
+		} finally {
+			await partHandle.close()
+		}
 		await fs.rename(partPath, finalPath)
 		reporter.report(VERIFY_PERCENT, "校验通过")
 		Logger.log(`[update] 已下载 ${finalPath}（${bytes} bytes，source=${source}）`)

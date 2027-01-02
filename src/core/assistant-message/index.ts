@@ -79,6 +79,7 @@ export const toolParamNames = [
 	"allow_progress",
 	"steps",
 	"seed",
+	"pass_waits",
 ] as const
 
 export type ToolParamName = (typeof toolParamNames)[number]

@@ -29,8 +29,15 @@ import { StateManager } from "./StateManager"
 async function atomicWriteFile(filePath: string, data: string): Promise<void> {
 	const tmpPath = `${filePath}.tmp.${Date.now()}.${Math.random().toString(36).substring(7)}.json`
 	try {
-		// Write to temporary file first
-		await fs.writeFile(tmpPath, data, "utf8")
+		// Write to temporary file first — opening a handle to fsync before rename (#316):
+		// a crash/power-cut right after rename must never leave a target with lost content
+		const handle = await fs.open(tmpPath, "w")
+		try {
+			await handle.writeFile(data, "utf8")
+			await handle.sync()
+		} finally {
+			await handle.close()
+		}
 		// Rename temp file to target (atomic in most cases)
 		await fs.rename(tmpPath, filePath)
 	} catch (error) {

@@ -3,9 +3,10 @@
  * 每段都带读数时刻/来源注记；未稳定（settled=false）与旧读数都如实标注。
  */
 
-import { formatButtonsSummary, formatStateSummary } from "./clidebug-proto"
+import { formatButtonsSummary, formatStateSummary, formatWaitingDescription } from "./clidebug-proto"
+import type { EngineNotice } from "./driver-engine"
 import type { DriverSessionSummary, DriverStopResult } from "./driver-registry"
-import type { DriverActResult, DriverLogRead, DriverSyncResult, EngineNotice } from "./driver-session"
+import type { DriverActResult, DriverLogRead, DriverSyncResult } from "./driver-session"
 import { stampReading } from "./reading-stamp"
 import { formatWindowHideLine, type WindowHideResult } from "./window"
 
@@ -51,6 +52,9 @@ export function formatDriveSyncReport(result: DriverSyncResult): string {
 	lines.push(
 		`- 按钮（${result.buttons.length} 个）：${formatButtonsSummary(result.buttons)}${result.buttonsError ? `（读取失败：${result.buttonsError}）` : ""}`,
 	)
+	if (result.waiting) {
+		lines.push(`- 等待：${result.waiting}`)
+	}
 	const replayed = formatNotices(result.replayed)
 	if (replayed.length > 0) {
 		lines.push("- 回放上次未领取的事件：", ...replayed)
@@ -84,6 +88,9 @@ export function formatDriveActReport(result: DriverActResult): string {
 	} else {
 		lines.push(`- 动作后状态：读取失败（${result.stateError ?? "没有 state 读数"}）`)
 	}
+	if (result.waitsPassed > 0) {
+		lines.push(`- 连过纯 WAIT：${result.waitsPassed} 个（每个自动按 Enter 推进，不计入本次动作）`)
+	}
 	if (result.waitEvent) {
 		lines.push(`- 新 wait 事件：inputType=${result.waitEvent.inputType ?? "未知"}`)
 	}
@@ -98,6 +105,14 @@ export function formatDriveActReport(result: DriverActResult): string {
 		lines.push("- Notes：", ...result.notes.map((note) => `  - ${note}`))
 	}
 	const sections = [lines.join("\n")]
+	// 状态尾巴（报告 44 §2.1 B1）：「下一步在等什么 + 按钮」固定附在答案末尾，agent 不必再 sync 一次才知道怎么给
+	sections.push(
+		[
+			`### 下一步等待（动作后实时，buttons 读数时刻：${stampLine("buttons 命令（动作后尾巴）", result.buttonsAtMs, false)}）`,
+			`- waiting for: ${result.waiting ?? formatWaitingDescription(result.state)}`,
+			`- buttons（${result.buttons.length} 个）：${formatButtonsSummary(result.buttons)}${result.buttonsError ? `（读取失败：${result.buttonsError}）` : ""}`,
+		].join("\n"),
+	)
 	sections.push(
 		`### 此刻画面（screen，读数时刻：${stampLine("screen 命令（动作后实时复核）", result.screenAtMs, false)}；共 ${result.screen.lineCount} 行）\n\`\`\`\n${result.screen.text || "（空画面）"}\n\`\`\``,
 	)

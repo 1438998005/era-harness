@@ -195,7 +195,14 @@ async function writeVerifiedTaskHistory(items: HistoryItem[]): Promise<void> {
 	const payload = JSON.stringify(items)
 	const tmp = `${target}.tmp.${Date.now()}.json`
 	try {
-		await fs.writeFile(tmp, payload, "utf8")
+		// #316：rename 前 fsync（读回校验保留在 fsync 之后，双保险）
+		const handle = await fs.open(tmp, "w")
+		try {
+			await handle.writeFile(payload, "utf8")
+			await handle.sync()
+		} finally {
+			await handle.close()
+		}
 		const readBack = await fs.readFile(tmp, "utf8")
 		if (readBack !== payload) {
 			throw new Error("回读内容与写入内容不一致")

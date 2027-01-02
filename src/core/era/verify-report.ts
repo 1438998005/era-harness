@@ -251,7 +251,7 @@ export interface SelfTestEngineInfo {
 }
 
 function formatActionLine(action: SelfTestResult["actions"][number]): string {
-	const flags = `settled=${action.settled} moved=${action.moved ?? "未知"}${action.retried ? " retried" : ""}`
+	const flags = `settled=${action.settled} moved=${action.moved ?? "未知"}${action.retried ? " retried" : ""}${action.waitsPassed ? ` 连过WAIT×${action.waitsPassed}` : ""}`
 	const state = action.state ? `；此后状态：${action.state}` : ""
 	const notes = action.notes.length > 0 ? `；notes：${action.notes.join(" / ")}` : ""
 	return `${action.step}. ${action.detail} → ${flags}${state}${notes}`
@@ -290,6 +290,9 @@ export function formatSelfTestReport(engine: SelfTestEngineInfo, result: SelfTes
 	if (result.state) {
 		lines.push(`- 收尾实时状态（state 命令）：${formatStateSummary(result.state)}`)
 	}
+	if (result.waitsPassed && result.waitsPassed > 0) {
+		lines.push(`- 连过纯 WAIT：${result.waitsPassed} 个（各步自动按 Enter 推进）`)
+	}
 	sections.push(`## 结果\n${lines.join("\n")}`)
 
 	if (result.checks.length > 0) {
@@ -299,6 +302,12 @@ export function formatSelfTestReport(engine: SelfTestEngineInfo, result: SelfTes
 	}
 	if (result.actions.length > 0) {
 		sections.push(`## 动作（末 ${result.actions.length} 步）\n${result.actions.map(formatActionLine).join("\n")}`)
+	}
+	if (result.answers && result.answers.length > 0) {
+		// 答案序列（报告 44 §2.2 A1）：同 seed 重放法——BUG 报告把 seed 与它一起附上，按序重发即可复现同一路径
+		sections.push(
+			`## 答案序列（${result.answers.length} 条；复现 BUG 时把${result.scenario === "fuzz" ? ` seed 与` : ""}它一起附在报告里，按序重发给引擎即等价重放本场景）\n\`\`\`\n${result.answers.join("\n")}\n\`\`\``,
+		)
 	}
 	if (result.notes.length > 0) {
 		sections.push(`## Notes\n${result.notes.map((note) => `- ${note}`).join("\n")}`)

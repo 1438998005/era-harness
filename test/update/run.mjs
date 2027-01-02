@@ -195,6 +195,12 @@ const SPECS = [
 	"agent-play-boot-report.spec.ts",
 	"agent-play-wiring.spec.ts",
 	"agent-play-window.spec.ts",
+	// 报告 44：双语言 locale 键集合相等闸（漏译 / 多键在这里红）
+	"locales-keys.spec.ts",
+	// 报告 44：写盘原子替换前 fsync（08 #316 销项：磁盘级持久化与读回校验）
+	"safe-write-fsync.spec.ts",
+	// 报告 44：emuera-tty 借鉴落地（状态尾巴 / WAIT 连过 / 答案序列 / pass_waits 接线）
+	"emuera-tty-44.spec.ts",
 ]
 
 const aliasResolverPlugin = {

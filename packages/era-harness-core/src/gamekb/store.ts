@@ -39,6 +39,21 @@ function tmpNameFor(target: string): string {
 const RENAME_RETRIES = 3;
 
 /**
+ * 写临时文件并在 rename 前 fsync（#316，emuera-tty `savesafe.rs` 四步写的「写 → sync」步）：
+ * 断电/崩溃后 rename 已发生的窗口，目标文件不会是「名字换了、内容还在页缓存里」的半截。
+ * Windows 没有 comparable 的目录 fsync，只做文件级（与上游方案一致）。
+ */
+async function writeFileDurable(tmp: string, data: string): Promise<void> {
+  const handle = await fs.open(tmp, 'w');
+  try {
+    await handle.writeFile(data, 'utf8');
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
  * rename 小退避重试（#120 的 Windows 侧）。
  *
  * tmp 名唯一化之后，「两个写者 rename 到同一目标」仍可能瞬时 EPERM——
@@ -328,7 +343,7 @@ export async function writeBuildState(dir: string, build: GameKbBuildState): Pro
   await fs.mkdir(dir, { recursive: true });
   const target = path.join(dir, BUILD_STATE_FILE);
   const tmp = tmpNameFor(target);
-  await fs.writeFile(tmp, `${JSON.stringify(build, null, 2)}\n`, 'utf8');
+  await writeFileDurable(tmp, `${JSON.stringify(build, null, 2)}\n`);
   await renameWithRetry(tmp, target);
 }
 
@@ -354,7 +369,7 @@ export async function writeUiState(dir: string, ui: GameKbUiState): Promise<void
   await fs.mkdir(dir, { recursive: true });
   const target = path.join(dir, UI_STATE_FILE);
   const tmp = tmpNameFor(target);
-  await fs.writeFile(tmp, `${JSON.stringify(ui, null, 2)}\n`, 'utf8');
+  await writeFileDurable(tmp, `${JSON.stringify(ui, null, 2)}\n`);
   await renameWithRetry(tmp, target);
 }
 
@@ -442,7 +457,7 @@ export async function writeManifest(dir: string, manifest: GameKbManifest): Prom
   await fs.mkdir(dir, { recursive: true });
   const target = path.join(dir, 'kb.json');
   const tmp = tmpNameFor(target);
-  await fs.writeFile(tmp, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  await writeFileDurable(tmp, `${JSON.stringify(manifest, null, 2)}\n`);
   await renameWithRetry(tmp, target);
   if (manifest.build) {
     await writeBuildState(dir, manifest.build);

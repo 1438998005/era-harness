@@ -44,6 +44,11 @@ const INSTRUCTION_LINES_EN =
 	"act op=log: how many tail lines of the console buffer to fetch (default 500); only newly appended text is returned."
 const INSTRUCTION_LINES_ZH_CN = "act op=log：取控制台缓冲尾部多少行（默认 500）；只返回上次之后新增的内容。"
 
+const INSTRUCTION_PASS_WAITS_EN =
+	"act only (key/input/click). true = after the action, plain WAITs (no input type, no buttons) are passed automatically with Enter, up to 20, each reported in waits_passed. Default false = return after one action, even at a WAIT. Either way the act result ends with a status block (waiting for + buttons)."
+const INSTRUCTION_PASS_WAITS_ZH_CN =
+	"仅 act（key/input/click）。true = 动作后自动把「纯 WAIT」（无输入类型、无按钮）按 Enter 连过（至多 20 个，计入 waits_passed）。默认 false = 一个动作就返回，哪怕停在 WAIT。无论开关，act 结果末尾都附带状态块（waiting for + buttons）。"
+
 const INSTRUCTION_TIMEOUT_EN =
 	"Seconds to wait for the next input-wait signal after an action (3-120, default 15). On timeout the live state is returned with settled=false - do not treat it as a settled turn; sync again first."
 const INSTRUCTION_TIMEOUT_ZH_CN =
@@ -107,6 +112,13 @@ const generic: ClineToolSpec = {
 			instruction: (context: SystemPromptContext) =>
 				isZhCN(context.locale) ? INSTRUCTION_LINES_ZH_CN : INSTRUCTION_LINES_EN,
 			usage: "500",
+		},
+		{
+			name: "pass_waits",
+			required: false,
+			instruction: (context: SystemPromptContext) =>
+				isZhCN(context.locale) ? INSTRUCTION_PASS_WAITS_ZH_CN : INSTRUCTION_PASS_WAITS_EN,
+			usage: "true",
 		},
 		{
 			name: "timeout_seconds",

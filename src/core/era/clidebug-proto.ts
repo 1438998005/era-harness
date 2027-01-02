@@ -150,6 +150,35 @@ export function formatButtonsSummary(buttons: readonly CliButton[]): string {
 	return buttons.map((button) => `[${button.index}] ${button.text}`).join("；")
 }
 
+/**
+ * 「此刻在等什么」的一句话描述（报告 44 §2.1 B1，emuera-tty 状态尾巴同款语义）：
+ * 附在 era_drive act/sync 结果末尾，让 agent 不必再调一次 state 才知道下一步怎么给。
+ * `isWaitInput=false` 与缺读数都如实说，不猜测。
+ */
+export function formatWaitingDescription(state: CliState | undefined): string {
+	if (!state) {
+		return "未知（没有 state 读数）"
+	}
+	// 缺 isWaitInput 字段时如实说读数不完整——不能像 isWaitInput=true 那样当成「在等输入」
+	//（与 moved/screenChanged「缺一侧必须是 undefined 而不是 false」同款纪律，2027-01-02 审查批）
+	if (state.isWaitInput !== true) {
+		return state.isWaitInput === false
+			? "引擎处理中（不在输入等待；动作后可能仍在跑，先 sync 再看）"
+			: "未知（state 读数缺 isWaitInput 字段，不要当成已等待）"
+	}
+	const inputType = (state.inputType ?? "").trim()
+	if (/int/i.test(inputType)) {
+		return `一个数字（INPUT，inputType=${inputType}）`
+	}
+	if (/str/i.test(inputType)) {
+		return `文本（INPUTS，inputType=${inputType}）`
+	}
+	if (inputType) {
+		return `一次输入（inputType=${inputType}）`
+	}
+	return "任意输入继续（WAIT：按键 / 输入 / 点按钮都可以）"
+}
+
 export function describeAction(action: { kind: "click" | "input" | "key"; index?: number; text?: string; key?: string }): string {
 	switch (action.kind) {
 		case "click":

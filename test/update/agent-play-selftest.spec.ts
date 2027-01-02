@@ -7,6 +7,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import type { CliButton, CliDebugJson, CliState } from "../../src/core/era/clidebug-proto"
+import { MAX_AUTO_PASS_WAITS } from "../../src/core/era/driver-session"
 import { runCliDebugSelfTest, runSelfTest, type SelfTestSession } from "../../src/core/era/selftest"
 import { formatSelfTestReport } from "../../src/core/era/verify-report"
 import { FAKE_ENGINE_DRIVER, fakeSpawn, makeFakeExe } from "./clidebug-fake-engine"
@@ -142,7 +143,12 @@ test("smoke：没有按钮时按 inputType 输入 1 / a，否则按 Enter", asyn
 		},
 	})
 	const keyResult = await runSelfTest(anyKey.session, { scenario: "smoke", settleTimeoutMs: 1500 })
-	assert.deepEqual(anyKey.actions, ["key Enter"])
+	// B3 连过：inputType 为空即纯 WAIT，smoke 默认连过——主动作 1 次 + 连过至多 MAX_AUTO_PASS_WAITS 次 Enter
+	assert.equal(anyKey.actions.length, 1 + MAX_AUTO_PASS_WAITS)
+	assert.ok(
+		anyKey.actions.every((action) => action === "key Enter"),
+		"连过步骤与主动作一样都按 Enter",
+	)
 	assert.equal(keyResult.ok, true)
 })
 

@@ -12,13 +12,13 @@
 - [x] 日志解析器 `src/log/` + 诊断分类（15 类 + fatal + other）
 - [x] 项目画像提取器 `src/profile/`（config/DIM/CSV家族/目录/编码 → ProjectProfile）
 - [x] 编码安全读取 `src/encoding/`（UTF-8 BOM / CP932 自动探测 → 统一 UTF-8）
-- [x] **MCP server** `src/mcp/`（parse_emuera_log / profile_project / read_erb_file / lookup_reference / search_reference / lookup_knowledge / search_knowledge / setting_help，stdio，共 8 个只读工具）
+- [x] **MCP server** `src/mcp/`（parse_emuera_log / profile_project / read_erb_file / lookup_reference / search_reference / lookup_knowledge / search_knowledge / setting_help，stdio，共 8 个只读工具；initialize 响应自带 instructions：八工具用法与两个环境变量说明）
 - [x] **官方指令手册** `src/reference/`（emuera.sk.doc 内化：三目录 365 页 → 410 条 / 740 个可检索名字 / 318 条带签名表，规格页按小节切段；索引离线、正文在线优先失败回退内置快照）
 - [x] **内嵌知识库** `src/knowledge/`（8 条机制与纪律条目：编码、导入闸门、口上契约、工程结构、主流程、OBJ/qol、存档迁移、函数头指令）
 - [x] **设置目录** `src/settings/`（设置项自述数据，供 `setting_help` 与界面使用）
 - [ ] 项目函数索引（项目自身函数 + 口上标签）
 - [ ] harness 内核接入（MCP + rules 零 fork 验证优先；fork 决策晚绑定：中文版 Cline 为首选候选）
-- [x] 错误闭环（启动引擎 → 解析日志 → AI 修复 → 重启验证）——插件侧的 `run_game` + `log_diagnose` 已打通（实测基准 V19.0.1；上游已到 V21，待复跑）
+- [x] 错误闭环（启动引擎 → 解析日志 → AI 修复 → 重启验证）——插件侧的 `run_game` + `log_diagnose` 已打通（引擎侧行为的真机复跑止于 V17.2；V19.0.1 与上游 V21 待复跑）
 
 ## 目录
 

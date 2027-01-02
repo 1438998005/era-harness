@@ -66,7 +66,7 @@ eraTW 一类工程的源码是大量 `.ERB` / `.ERH` / `.CSV`，带有 UTF-8 BOM
 | **身份与写入范围** | 本体侧 / 口上·剧本侧 / 权限全开三种身份，按身份限制可写范围；跨范围或工作区外写入即使开了自动批准也会停下来确认。 |
 | **备份落点守卫** | 拒绝模型把 `.bak` / `.orig` / 「副本」写进脚本树（引擎会把脚本树里的 `.ERB` / `.ERH` 当源码加载）；要求写到工程根的 `_备份/` 等备份区。 |
 | **ERB 结构体检** | 写入与补丁后，相对修改前检查 `IF` / `FOR` / `SELECTCASE` 等块以及 `{}` 行连接、`NOSKIP`、`DATALIST` 是否新增不配平；只报「相对变坏」，不误伤上游既有文件。 |
-| **真实引擎验证** | `era_verify` 通过 Emuera 的 `--CliDebug` 协议（引擎 15.0.0+）无人值守编译/启动并收集警告，可与基线比对只报新增或消失项；`run_game` 启动真实引擎窗口，报告加载痕迹（`lazyloading` 索引是否重建）与本次新写出的日志诊断。两者都需要用户当场确认，且会短暂占用引擎。 |
+| **真实引擎验证** | `era_verify` 通过 Emuera 的 `--CliDebug` 协议（引擎 15.0.0+）提供四种模式：`parse` 全量编译并与基线比对只报新增/消失警告；`boot` 启动到标题画面并复核终态；`smoke`/`fuzz` 无人值守点按 / 随机输入自测（纯 WAIT 自动连过、报告带可复现的答案序列）——会推进剧情并可能写存档，必须显式确认。`era_drive` 保持引擎会话跨调用驱动，动作后固定回报「下一步在等什么 + 按钮清单」。`run_game` 启动真实引擎窗口，报告加载痕迹（`lazyloading` 索引是否重建）与本次新写出的日志诊断。以上都需要用户当场确认且会短暂占用引擎；`parse`/`boot`/`smoke`/`fuzz`/`era_drive` 默认隐藏引擎窗口（失败如实标注，不影响结果）。 |
 | **更新 eraTW** | 拉取社区版差异 → 扫描本地改动并生成计划 → 弹窗确认 → 备份到 `_备份/update_backup_*` → 落盘，可一键撤销；冲突支持窗口化 AI 合并（含 ERB 结构校验与编码/BOM 还原）。 |
 | **专属知识库** | 在设置页按游戏建立项目专属的函数/常量参考库：通过对话让 AI 读取工作区并写入 `.era-harness/knowledge/`，只注入索引；不内置任何游戏内容。 |
 | **全局记忆** | 可选开启的跨项目长期偏好（称呼、回答语言、工作习惯等），每轮注入；可随时开关或编辑。 |
@@ -128,7 +128,7 @@ code --install-extension era-harness-<版本>.vsix
 | macOS / Linux 桌面版 VS Code | **未实测** | 纯 Node 逻辑与宿主无关；终端与引擎运行相关能力依赖桌面宿主 |
 | 远程 / 无桌面（Remote-SSH、纯服务器、Web） | **不可用** | 引擎运行与终端交互需要桌面宿主 |
 
-**目标游戏与引擎**：以 **eraTW 4.981 画蛇添足版**为主要适配对象；上游当前引擎为 **Emuera Skia V21**（`Emuera_skiaV21_x64.exe`），本仓实测基准为 **V19.0.1**（2027-01-01 实测，`NOW_VERSION 20261220`；上游 `develop` 已更新到 `20261230` / V21，待本地更新后复核），同时兼容其他 Emuera 工程。`era_verify` 要求引擎版本 **15.0.0+**（`--CliDebug` 协议）；`run_game` 会在工作区中按版本号自动选择最新的引擎 exe。
+**目标游戏与引擎**：以 **eraTW 4.981 画蛇添足版**为主要适配对象；上游当前引擎为 **Emuera Skia V21**（`Emuera_skiaV21_x64.exe`），本仓环境基准为 **V19.0.1**（2027-01-01 复测，`NOW_VERSION 20261220`；`--CliDebug` 引擎侧行为的真机复跑止于 V17.2，V19.0.1 待复跑；上游 `develop` 已更新到 `20261230` / V21，待本地更新后复核），同时兼容其他 Emuera 工程。`era_verify` 要求引擎版本 **15.0.0+**（`--CliDebug` 协议）；`run_game` 会在工作区中按版本号自动选择最新的引擎 exe。
 
 ---
 
@@ -269,6 +269,7 @@ npm run mcp               # 以源码启动 MCP server（stdio，8 个只读工�
 | **erabasic-analyze** | udonko777 | ERB 结构检查规则码理念（MIT 或 Apache-2.0，原创实现） | [<kbd>前往仓库</kbd>](https://github.com/udonko777/erabasic-analyze) |
 | **MiniMax Code** | MiniMax-AI | 顾问（Advisor）机制设计参考（MIT） | [<kbd>前往仓库</kbd>](https://github.com/MiniMax-AI/minimax-code) |
 | **agent-play-plugin** | mrpopsalot | 驱动会话（`era_drive`）/ 自测模式 / 读数措辞设计参考（WTFPL，未复制代码） | [<kbd>前往仓库</kbd>](https://gitgud.io/mrpopsalot/agent-play-plugin) |
+| **emuera-tty** | astartes-gaming | MCP 驱动语义 / 测试方法论 / 存档安全写设计参考（MIT，未复制代码） | [<kbd>前往仓库</kbd>](https://github.com/astartes-gaming/emuera-tty) |
 | **MITNC 许可模板** | the-shop | 自有代码许可模板（MITNC v1.1） | [<kbd>前往仓库</kbd>](https://github.com/the-shop/mitnc) |
 
 以及所有提交 issue、参与测试与反馈的社区贡献者。

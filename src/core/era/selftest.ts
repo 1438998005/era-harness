@@ -27,13 +27,13 @@ import {
 	parseStateResult,
 	pickFuzzAction,
 } from "./clidebug-proto"
+import { type DriverEngine, type DriverMemory } from "./driver-engine"
 import {
 	actOnEngine,
 	DRIVER_REQUEST_TIMEOUT_MS,
 	DRIVER_SETTLE_TIMEOUT_MS,
-	type DriverEngine,
 	type DriverInputAction,
-	type DriverMemory,
+	MAX_AUTO_PASS_WAITS,
 	syncEngine,
 } from "./driver-session"
 import { clampContent, clampNote, OUTPUT_BUDGETS } from "./output-budget"
@@ -85,6 +85,8 @@ export interface SelfTestActionRecord {
 	moved?: boolean
 	screenChanged?: boolean
 	retried: boolean
+	/** 本步 act 内自动连过的纯 WAIT 数（0 = 没有连过） */
+	waitsPassed: number
 	stateBefore?: string
 	state?: string
 	inputType?: string
@@ -115,6 +117,14 @@ export interface SelfTestResult {
 	version?: string
 	checks: SelfTestCheck[]
 	actions: SelfTestActionRecord[]
+	/**
+	 * 答案序列（报告 44 §2.2 A1，emuera-tty 的 ANSWERS=FILE 重放语义）：每步按顺序一条
+	 * `describeAction` 纯动作文本（不含 reason）。BUG 报告把 seed（fuzz）与它一起附上，
+	 * 引擎/游戏版本一致时按序重发即可复现同一条路径。
+	 */
+	answers: string[]
+	/** 全部步骤自动连过的纯 WAIT 总数（smoke/fuzz 默认开启连过） */
+	waitsPassed: number
 	notes: string[]
 	state?: CliState
 	stateAtMs: number
@@ -244,6 +254,8 @@ export async function runSelfTest(session: SelfTestSession, options: SelfTestOpt
 	const startedAt = Date.now()
 	const checks: SelfTestCheck[] = []
 	const allActions: SelfTestActionRecord[] = []
+	const answers: string[] = []
+	let totalWaitsPassed = 0
 	const notes: string[] = []
 	const pushNote = (text: string) => {
 		if (notes.length < MAX_NOTES) {
@@ -305,8 +317,12 @@ export async function runSelfTest(session: SelfTestSession, options: SelfTestOpt
 			settleTimeoutMs: stepSettleTimeoutMs,
 			requestTimeoutMs,
 			screenLines,
+			// smoke/fuzz 的每步连过纯 WAIT（上限 MAX_AUTO_PASS_WAITS）：不把步数浪费在收尾提示上（报告 44 §2.1 B3）
+			autoPassWaits: MAX_AUTO_PASS_WAITS,
 		})
 		currentState = outcome.state ?? currentState
+		answers.push(describeAction(action))
+		totalWaitsPassed += outcome.waitsPassed
 		const record: SelfTestActionRecord = {
 			step,
 			kind: action.kind,
@@ -315,6 +331,7 @@ export async function runSelfTest(session: SelfTestSession, options: SelfTestOpt
 			moved: outcome.moved,
 			screenChanged: outcome.screenChanged,
 			retried: outcome.retried,
+			waitsPassed: outcome.waitsPassed,
 			stateBefore: outcome.stateBefore ? formatStateSummary(outcome.stateBefore) : undefined,
 			state: outcome.state ? formatStateSummary(outcome.state) : undefined,
 			inputType: outcome.waitEvent?.inputType ?? outcome.state?.inputType,
@@ -428,6 +445,8 @@ export async function runSelfTest(session: SelfTestSession, options: SelfTestOpt
 		version: hello?.version,
 		checks,
 		actions: allActions.slice(-MAX_ACTION_RECORDS),
+		answers,
+		waitsPassed: totalWaitsPassed,
 		notes,
 		state: currentState,
 		stateAtMs: final.atMs,
@@ -474,6 +493,8 @@ export async function runCliDebugSelfTest(options: CliDebugSelfTestOptions): Pro
 				},
 			],
 			actions: [],
+			answers: [],
+			waitsPassed: 0,
 			notes: ["未执行：allow_progress 不是 true"],
 			stateAtMs: now,
 			diagnosticsTotal: 0,

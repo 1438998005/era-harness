@@ -267,7 +267,14 @@ class Applier {
 	private async writeManifest(): Promise<void> {
 		const target = path.join(this.backupDir, "manifest.json")
 		const tmp = `${target}.tmp`
-		await fs.writeFile(tmp, JSON.stringify(this.manifest, null, 2), "utf8")
+		// #316：rename 前 fsync，断电窗口不留半截 manifest
+		const handle = await fs.open(tmp, "w")
+		try {
+			await handle.writeFile(JSON.stringify(this.manifest, null, 2), "utf8")
+			await handle.sync()
+		} finally {
+			await handle.close()
+		}
 		await fs.rename(tmp, target)
 	}
 
@@ -279,13 +286,19 @@ class Applier {
 		this.opts.onProgress?.(this.ops, this.actions.length, rel, action)
 	}
 
-	/** 原子写：同目录临时文件 + rename，避免半截文件 */
+	/** 原子写：同目录临时文件 + rename，避免半截文件；rename 前 fsync（#316） */
 	async writeFile(rel: RelPath, content: Buffer): Promise<void> {
 		const abs = toFsPath(this.opts.root, rel)
 		const dir = path.dirname(abs)
 		await fs.mkdir(winLongPath(dir), { recursive: true })
 		const tmp = path.join(dir, `${path.basename(abs)}.era-harness.tmp`)
-		await fs.writeFile(winLongPath(tmp), content)
+		const handle = await fs.open(winLongPath(tmp), "w")
+		try {
+			await handle.writeFile(content)
+			await handle.sync()
+		} finally {
+			await handle.close()
+		}
 		await fs.rename(winLongPath(tmp), winLongPath(abs))
 		this.written++
 		this.bytesWritten += content.length
@@ -324,6 +337,8 @@ class Applier {
 					return
 				}
 				closed = true
+				// #316：rename 前把流式写入的内容 fsync 到盘，再关闭句柄
+				await handle.sync()
 				await handle.close()
 				await fs.rename(winLongPath(tmp), winLongPath(abs))
 				this.written++

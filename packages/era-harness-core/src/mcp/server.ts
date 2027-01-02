@@ -62,7 +62,13 @@ import {
   searchSettings,
 } from '../settings/index.js';
 
-const server = new McpServer({ name: 'era-harness', version: '0.1.0' });
+/**
+ * MCP initialize 响应里的 `instructions`：常量在 `./instructions.js`（独立模块，
+ * server.ts 顶层 connect，测试不能直接 import 本文件）。
+ */
+import { MCP_SERVER_INSTRUCTIONS } from './instructions.js';
+
+const server = new McpServer({ name: 'era-harness', version: '0.1.0' }, { instructions: MCP_SERVER_INSTRUCTIONS });
 
 /**
  * 知识库目录的一行摘要：从条目表**现算**（⛔ 手写清单，新增条目时这里不会漏更新）。

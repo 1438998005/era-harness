@@ -383,7 +383,14 @@ export async function writeState(root: string, state: UpdateState): Promise<void
 	const target = statePath(root)
 	await fs.mkdir(path.dirname(target), { recursive: true })
 	const tmp = `${target}.tmp`
-	await fs.writeFile(tmp, JSON.stringify(state), "utf8")
+	// #316：rename 前 fsync，断电窗口不留半截更新状态
+	const handle = await fs.open(tmp, "w")
+	try {
+		await handle.writeFile(JSON.stringify(state), "utf8")
+		await handle.sync()
+	} finally {
+		await handle.close()
+	}
 	await fs.rename(tmp, target)
 }
 

@@ -3,6 +3,53 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 3.112.0 — 2027-01-02
+
+> 驱动语义增强版：借鉴 emuera-tty（MIT，未复制代码）落地 WAIT 连过、状态尾巴、
+> 答案序列与 fsync 安全写；并修复代码审查发现的 4 处缺陷。
+
+### 新增 · 驱动与自测语义（emuera-tty 借鉴）
+
+- **WAIT 连过**：动作后若停在「纯 WAIT」（`isWaitInput=true`、无输入类型、无按钮），自动按 Enter
+  连过至多 20 个并计入 `waits_passed`（emuera-tty `MAX_AUTO_WAITS` 的保守取值）。
+  `era_verify` 的 `smoke`/`fuzz` 默认开启；`era_drive` 新增 `pass_waits` 参数显式开启（默认 false）。
+  每一轮 Enter 都必须换来引擎的新 wait 事件才计入并继续——没换来就如实报告「连过停止」，
+  不在无响应的引擎上盲按烧满上限。
+- **状态尾巴**：`era_drive` 的 act 结果固定附「下一步等待」块（waiting for 一句话 + buttons 清单 +
+  读数时刻），sync 结果附 waiting 一句话——不必再调一次 `state` 才知道下一步怎么给；
+  缺 `isWaitInput` 字段的读数如实说，不当作已等待。
+- **答案序列**：`era_verify` smoke/fuzz 的结果新增 `answers`（每步 `describeAction` 动作文本，不含连过步骤），
+  报告新增「## 答案序列」段——BUG 报告把 seed（fuzz）与它一起附上，同引擎同游戏版本按序重发即等价重放本场景。
+- **MCP `instructions`**：核心库 MCP server 的 initialize 响应携带八工具一句话用法与两个环境变量
+  （`ERA_HARNESS_MCP_ROOTS` / `ERA_HARNESS_REFERENCE_ONLINE`）说明，任意 MCP 宿主开箱即会选工具。
+- **fsync 安全写**（待修复清单 #316 销项）：全仓 9 文件 11 处「写临时文件 → rename」在 rename 前对句柄
+  `fsync`（`storage/disk.ts`、更新器 `apply.ts`×3/`manifest.ts`、任务历史重建、vsix 下载器、
+  `ClineFileStorage` 同步链、核心库 `gamekb/store.ts`×3 走新 `writeFileDurable`）——断电窗口不留
+  「名字已换、内容还在页缓存里」的半截文件；配 `safe-write-fsync.spec.ts` 结构闸 + 行为闸双层防回归。
+
+### 新增 · 测试闸
+
+- `locales-keys.spec.ts`：双 locale 的 `common.json`/`common-misc.json`/`settings.json` 键路径集合相等闸（漏译/多键在这里红）。
+
+### 修复 · 代码审查 4 处缺陷
+
+- 连过判据收紧：`settled` 的 `state.isWaitInput` 兜底不能当连过依据（引擎卡住时会把
+  20×settle 上限烧满、变相架空总时长预算），改为以「新 wait 事件」为准（见上）；
+- `formatWaitingDescription` 对缺 `isWaitInput` 字段的读数不再误报为 WAIT；
+- `era_drive` `pass_waits` 提示词改为「状态尾巴无论开关都附带」（原文案写成开关附带，与行为不符）；
+- act 尾巴 buttons 补读数时刻 `buttonsAtMs`（读数纪律）。
+
+### 重构
+
+- `driver-session.ts` 超 20KB 源码闸 → 拆出引擎适配层 `driver-engine.ts`
+  （`DriverEngine`/`sessionEngine`/事件领取与回放/跨调用记忆），主文件回到 18.6KB。
+
+### 验证
+
+- 插件 `test:update` 1,478/1,478 过（新增 `emuera-tty-44.spec.ts` 10 例、`locales-keys.spec.ts`、
+  `safe-write-fsync.spec.ts` 8 例）；核心库 279 例 = 273 过/6 跳过/0 败（新增 `mcp-instructions.test.ts`）；
+  `npm run gate` / `lint` / `check-types` 全绿。改动与数字以 gate 输出为准。
+
 ## 3.111.0 — 2027-01-02
 
 > 交互驱动版：借鉴 agent-play-plugin（WTFPL，未复制代码）落地 `era_drive` 跨调用驱动会话、

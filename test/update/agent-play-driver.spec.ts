@@ -6,6 +6,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import type { CliButton, CliDebugJson, CliState } from "../../src/core/era/clidebug-proto"
+import { type DriverEngine, type DriverMemory } from "../../src/core/era/driver-engine"
 import {
 	abandonDriverSession,
 	findDriverSessionByCliSession,
@@ -18,8 +19,6 @@ import {
 } from "../../src/core/era/driver-registry"
 import {
 	actOnEngine,
-	type DriverEngine,
-	type DriverMemory,
 	MAX_DRIVER_SESSIONS_PER_OWNER,
 	MAX_DRIVER_SESSIONS_TOTAL,
 	readEngineLog,
@@ -86,7 +85,8 @@ test("actOnEngine：动作后实时 state 复核，报告 settled / moved / scre
 	assert.equal(typeof result.screenAtMs, "number", "画面读数必须带自己的读数时刻（不复用 stateAtMs）")
 	assert.deepEqual(
 		requests.map((cmd) => cmd.cmd),
-		["state", "screen", "key", "state", "screen"],
+		// B1 状态尾巴：act 末尾固定拉一次 buttons
+		["state", "screen", "key", "state", "screen", "buttons"],
 	)
 })
 

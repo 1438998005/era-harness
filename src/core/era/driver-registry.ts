@@ -8,13 +8,8 @@
 
 import path from "node:path"
 import { CliDebugSession, QUIT_GRACE_MS } from "./clidebug"
-import {
-	type DriverEngine,
-	type DriverMemory,
-	MAX_DRIVER_SESSIONS_PER_OWNER,
-	MAX_DRIVER_SESSIONS_TOTAL,
-	sessionEngine,
-} from "./driver-session"
+import { type DriverEngine, type DriverMemory, sessionEngine } from "./driver-engine"
+import { MAX_DRIVER_SESSIONS_PER_OWNER, MAX_DRIVER_SESSIONS_TOTAL } from "./driver-session"
 
 export interface DriverSession {
 	id: string
