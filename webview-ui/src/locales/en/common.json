@@ -345,6 +345,8 @@
 		"checkedGame": "era harness checked game processes:",
 		"wantsToVerifyGame": "era harness wants to verify the game for errors:",
 		"verifiedGame": "era harness verified the game:",
+		"wantsToDriveGame": "era harness wants to drive the game engine (advances the story and may write saves):",
+		"droveGame": "era harness drove the game engine:",
 		"ranGame": "era harness launched the game engine:",
 		"wantsToStopGame": "era harness wants to stop the game process:",
 		"stoppedGame": "era harness stopped the game process:",

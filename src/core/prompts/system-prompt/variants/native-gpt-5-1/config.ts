@@ -79,6 +79,7 @@ export const config = createVariant(ModelFamily.NATIVE_GPT_5_1)
 		ClineDefaultTool.SETTING_HELP,
 		ClineDefaultTool.RUN_GAME,
 		ClineDefaultTool.ERA_VERIFY,
+		ClineDefaultTool.ERA_DRIVE,
 	)
 	.placeholders({
 		MODEL_FAMILY: ModelFamily.NATIVE_GPT_5_1,

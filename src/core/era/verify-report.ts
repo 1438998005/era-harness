@@ -1,6 +1,10 @@
 import { formatBytes } from "@shared/content-limits"
+import { formatStateSummary } from "./clidebug-proto"
+import { stampReading } from "./reading-stamp"
+import type { SelfTestResult } from "./selftest"
 import type { BaselineComparison } from "./verify-baseline"
 import type { AggregatedDiagnostics, DiagnosticClassEntry, DiagnosticSourceKind } from "./verify-diagnostics"
+import { formatWindowHideLine } from "./window"
 
 /**
  * 解析验证的报告文本（纯 Node，不 import vscode）。
@@ -12,8 +16,8 @@ import type { AggregatedDiagnostics, DiagnosticClassEntry, DiagnosticSourceKind 
 
 export interface DiagnosticsReportInput {
 	source: { kind: DiagnosticSourceKind; diagnostics: AggregatedDiagnostics }
-	analysisLog?: { path: string; stale: boolean; truncated: boolean; byteLength: number }
-	consoleLog?: { path: string; stale: boolean; truncated: boolean }
+	analysisLog?: { path: string; stale: boolean; truncated: boolean; byteLength: number; mtimeMs?: number }
+	consoleLog?: { path: string; stale: boolean; truncated: boolean; mtimeMs?: number }
 	/** 后面是否会跟基线段（baseline=off 时为 false；undefined 视为有）——决定提示语措辞 */
 	baselineCompared?: boolean
 }
@@ -82,9 +86,17 @@ export function formatDiagnosticsSection(input: DiagnosticsReportInput): string 
 			"",
 			`Analysis.log：${displayPath(input.analysisLog.path)}（${formatBytes(input.analysisLog.byteLength)}${suffix}）`,
 		)
+		lines.push(
+			`- 读数时刻：${stampReading({ source: "Analysis.log 文件", atMs: input.analysisLog.mtimeMs, stale: input.analysisLog.stale }).label}`,
+		)
 	}
-	if (input.consoleLog?.stale) {
-		lines.push(`debug/console.log 是上一次运行留下的旧转储（引擎上次被强杀或崩溃时没写成新的），已按过期处理。`)
+	if (input.consoleLog) {
+		lines.push(
+			`debug/console.log 读数时刻：${stampReading({ source: "debug/console.log 文件", atMs: input.consoleLog.mtimeMs, stale: input.consoleLog.stale }).label}`,
+		)
+		if (input.consoleLog.stale) {
+			lines.push(`debug/console.log 是上一次运行留下的旧转储（引擎上次被强杀或崩溃时没写成新的），已按过期处理。`)
+		}
 	}
 
 	// baseline=off 时没有基线段，提示语不得指向不存在的新增项（#320）
@@ -230,4 +242,77 @@ export function describeBaselineForApproval(action: BaselineApprovalAction): str
 		case "off":
 			return "不读写基线，回显全量警告池"
 	}
+}
+
+export interface SelfTestEngineInfo {
+	fileName: string
+	filePath: string
+	sizeBytes: number
+}
+
+function formatActionLine(action: SelfTestResult["actions"][number]): string {
+	const flags = `settled=${action.settled} moved=${action.moved ?? "未知"}${action.retried ? " retried" : ""}`
+	const state = action.state ? `；此后状态：${action.state}` : ""
+	const notes = action.notes.length > 0 ? `；notes：${action.notes.join(" / ")}` : ""
+	return `${action.step}. ${action.detail} → ${flags}${state}${notes}`
+}
+
+/** smoke / fuzz 自测报告（字段对齐 KB 33 §33.3；未稳定读数明确标 settled=false）。 */
+export function formatSelfTestReport(engine: SelfTestEngineInfo, result: SelfTestResult): string {
+	const sections: string[] = []
+	const modeLabel =
+		result.scenario === "smoke"
+			? "smoke 自测（到达输入等待 → 有按钮点第一个，否则按 inputType 输入/按键）"
+			: "fuzz 自测（按 seed 随机点击/输入/按键 N 步）"
+	sections.push(
+		[
+			"## 引擎",
+			`${engine.fileName}（${formatBytes(engine.sizeBytes)}）`,
+			`路径：${engine.filePath.replace(/\\/g, "/")}`,
+			`模式：${modeLabel}（--CliDebug；会推进剧情并可能写 sav）`,
+			`耗时：${(result.durationMs / 1000).toFixed(1)} 秒`,
+			`会话：PID ${result.pid ?? "未知"} · protocol ${result.protocol ?? "?"} · version ${result.version ?? "未知"}`,
+		].join("\n"),
+	)
+
+	const verdict = result.ok
+		? "- 结论：✅ 通过（到达输入等待、无致命错误、各步 settled=true 且进程正常）。"
+		: "- 结论：⚠️ 未通过——看下面检查项里 FAIL 的条目；settled=false 是实时读而不是稳定回合，不能当成功。"
+	const lines = [
+		verdict,
+		`- 到达输入等待：${result.reachedInputWait ? "是" : "否"}`,
+		`- 致命错误：${result.fatal ?? "无"}`,
+		`- 诊断：${result.diagnosticsTotal} 条${result.diagnosticsTotal > 0 ? `（末 ${result.diagnostics.length} 条见下）` : ""}`,
+		`- 进程：${result.exited ? `已退出（退出码 ${result.exitCode ?? "无"}，killed=${result.killed}）` : "仍在运行"}`,
+		`- 按钮：${result.buttonsSummary}`,
+		formatWindowHideLine(result.windowHide),
+	]
+	if (result.state) {
+		lines.push(`- 收尾实时状态（state 命令）：${formatStateSummary(result.state)}`)
+	}
+	sections.push(`## 结果\n${lines.join("\n")}`)
+
+	if (result.checks.length > 0) {
+		sections.push(
+			`## 检查项\n${result.checks.map((check) => `- [${check.ok ? "ok" : "FAIL"}] ${check.name}：${check.detail}`).join("\n")}`,
+		)
+	}
+	if (result.actions.length > 0) {
+		sections.push(`## 动作（末 ${result.actions.length} 步）\n${result.actions.map(formatActionLine).join("\n")}`)
+	}
+	if (result.notes.length > 0) {
+		sections.push(`## Notes\n${result.notes.map((note) => `- ${note}`).join("\n")}`)
+	}
+	if (result.diagnostics.length > 0) {
+		sections.push(
+			`## 诊断样本（末 ${result.diagnostics.length} 条）\n${result.diagnostics.map((item) => `- ${item}`).join("\n")}`,
+		)
+	}
+	if (result.logTail.trim()) {
+		sections.push(`## 日志尾部（log 命令，读于本次运行收尾）\n\`\`\`\n${result.logTail}\n\`\`\``)
+	}
+	if (result.outTail.trim()) {
+		sections.push(`## 引擎输出尾部\n\`\`\`\n${result.outTail}\n\`\`\``)
+	}
+	return sections.join("\n\n")
 }

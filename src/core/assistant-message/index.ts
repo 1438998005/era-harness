@@ -71,6 +71,14 @@ export const toolParamNames = [
 	"entry_id",
 	"key",
 	"tags",
+	"op",
+	"session",
+	"index",
+	"lines",
+	"offset",
+	"allow_progress",
+	"steps",
+	"seed",
 ] as const
 
 export type ToolParamName = (typeof toolParamNames)[number]

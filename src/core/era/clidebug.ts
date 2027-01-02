@@ -2,6 +2,7 @@ import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { parseLog } from "@eraharness/log/parser"
+import { type CliState, parseStateResult, stateMoved } from "./clidebug-proto"
 import { listRunningGames, type RunningGame, sleep } from "./game-runner"
 import {
 	type BaselineComparison,
@@ -21,6 +22,7 @@ import {
 	createDiagnosticSink,
 	type DiagnosticSourceKind,
 } from "./verify-diagnostics"
+import { type HideWindowFn, runHideWindow, type WindowHideResult } from "./window"
 
 /**
  * Emuera `--CliDebug` 协议客户端（era_verify 的底座，KB 17 §17.6）。
@@ -558,6 +560,8 @@ export interface ParseVerificationResult {
 	diagnosticsSource: { kind: DiagnosticSourceKind; diagnostics: AggregatedDiagnostics }
 	/** 基线记录/比对结果（baseline=off 或未提供时 undefined；解析没跑完=skipped/incomplete，写盘失败=failed） */
 	baseline: BaselineComparison | undefined
+	/** 隐藏引擎 GUI 窗口的结果（未请求隐藏时 undefined） */
+	windowHide?: WindowHideResult
 }
 
 /** 解析模式默认总时长；全仓级实测 120 秒起步，超大工程给足余量 */
@@ -588,6 +592,10 @@ export async function runCliDebugParse(options: {
 	baseline?: { mode: BaselineMode; dir: string }
 	/** 测试注入点：quit 宽限（默认 15 秒，超时强杀），与 runCliDebugBootWatch 同名 */
 	quitGraceMs?: number
+	/** 是否启动后隐藏引擎 GUI 窗口（KB 33 §33.3 P0；默认 false，handler 显式传 true） */
+	hideWindow?: boolean
+	/** 测试注入点：默认 hideMainWindow */
+	hideWindowFn?: HideWindowFn
 }): Promise<ParseVerificationResult> {
 	const timeoutMs = Math.min(PARSE_MAX_TIMEOUT_MS, Math.max(10_000, options.timeoutMs ?? PARSE_DEFAULT_TIMEOUT_MS))
 	const startedAt = Date.now()
@@ -600,6 +608,10 @@ export async function runCliDebugParse(options: {
 		HANDSHAKE_TIMEOUT_MS,
 		(line) => sink.addLine(line),
 	)
+	let windowHide: WindowHideResult | undefined
+	if (options.hideWindow) {
+		windowHide = await runHideWindow(options.hideWindowFn, session.pid)
+	}
 
 	let completionSeen = false
 	let endedBy: ParseVerificationResult["endedBy"] = "killed"
@@ -699,6 +711,7 @@ export async function runCliDebugParse(options: {
 		analysisDiagnostics,
 		diagnosticsSource: selection,
 		baseline,
+		windowHide,
 	}
 }
 
@@ -710,14 +723,29 @@ export interface BootWatchResult {
 	reachedInputWait: boolean
 	/** 最后一次 state 事件的状态名 */
 	stateName: string | undefined
+	/**
+	 * 取完 log 之后实时 `state` 命令读到的终态（报告 43 P0-1 / A1：动作后实时态复核）。
+	 * undefined = 引擎在复核前已退出，或 state 请求失败/应答缺字段。
+	 */
+	finalState: (CliState & { atMs: number }) | undefined
+	/** 终态复核是否确认稳定在输入等待（finalState.isWaitInput === true） */
+	settled: boolean
+	/** 终态相对取 log 前最后一次已知状态是否已变；undefined = 缺少可比对的基线 */
+	moved: boolean | undefined
+	/** 终态复核没拿到结果的原因（引擎已退出 / 请求失败 / 应答缺字段） */
+	finalStateNote: string | undefined
 	/** 全部 stdout out 文本（调用方负责再截断） */
 	outText: string
 	/** log 命令取回的控制台缓冲全文（已按行截尾） */
 	logText: string | undefined
+	/** 取回 log 的时刻（读数产生时刻；早于终态复核） */
+	logAtMs?: number
 	/** 模态对话框事件——GUI 下会弹窗卡死的东西在这里，是最可靠的出错信号 */
 	dialogs: Array<{ dialog: string | undefined; title: string | undefined; text: string | undefined }>
 	endedBy: "quit" | "killed" | "exit" | "spawn-error"
 	exitCode: number | null | undefined
+	/** 隐藏引擎 GUI 窗口的结果（未请求隐藏时 undefined） */
+	windowHide?: WindowHideResult
 }
 
 /** 启动观察默认等待时长（等引擎走到输入等待；大工程首次建索引要 12 秒+） */
@@ -739,16 +767,40 @@ export async function runCliDebugBootWatch(options: {
 	spawnFn?: SpawnFn
 	/** 测试注入点：quit 宽限（默认 15 秒，超时强杀） */
 	quitGraceMs?: number
+	/** 是否启动后隐藏引擎 GUI 窗口（KB 33 §33.3 P0；默认 false，handler 显式传 true） */
+	hideWindow?: boolean
+	/** 测试注入点：默认 hideMainWindow */
+	hideWindowFn?: HideWindowFn
 }): Promise<BootWatchResult> {
 	const settleTimeoutMs = Math.min(BOOT_MAX_TIMEOUT_MS, Math.max(10_000, options.settleTimeoutMs ?? BOOT_DEFAULT_TIMEOUT_MS))
 	const startedAt = Date.now()
 	const session = await CliDebugSession.start(options.exePath, [], options.spawnFn)
+	let windowHide: WindowHideResult | undefined
+	if (options.hideWindow) {
+		windowHide = await runHideWindow(options.hideWindowFn, session.pid)
+	}
 
 	let endedBy: BootWatchResult["endedBy"] = "killed"
 	let logText: string | undefined
+	let logAtMs: number | undefined
+	let finalState: BootWatchResult["finalState"]
+	let finalStateNote: string | undefined
+	let beforeState: CliState | undefined
 	try {
 		// 等引擎走到输入等待（标题画面的按键等待/主菜单）或超时
 		await session.waitForEvent((event) => event.type === "wait", settleTimeoutMs)
+		// 取 log 前的最后已知状态（最后一次 state 事件 + wait 事件），用于终态复核的 moved 比较
+		const preEvents = session.getEvents()
+		const preStates = preEvents.filter((event) => event.type === "state")
+		const preLastState = preStates[preStates.length - 1] as { state?: string } | undefined
+		const preWait = preEvents.find((event) => event.type === "wait")
+		if (preLastState || preWait) {
+			beforeState = parseStateResult({
+				state: preLastState?.state,
+				isWaitInput: preWait ? true : undefined,
+				inputType: preWait?.inputType,
+			})
+		}
 		if (!session.isExited()) {
 			// 取控制台缓冲全文——报错行在缓冲里，不依赖日志文件。
 			// 超时/卡死的场景恰恰最需要看引擎停在哪、报了什么（review 修复批 #5）：
@@ -758,10 +810,29 @@ export async function runCliDebugBootWatch(options: {
 				const payload = result as { log?: unknown }
 				if (typeof payload.log === "string") {
 					logText = payload.log
+					logAtMs = Date.now()
 				}
 			} catch {
 				// log 失败不致命
 			}
+		}
+		// 终态复核（报告 43 P0-1 / A1、A2）：取完 log 后发一次 state，报告写「此刻状态 + 是否已移动」。
+		// 超时/还没到输入等待时也照读：读数按实时读展示并标 settled=false，不报错。
+		if (!session.isExited()) {
+			try {
+				const stateResult = await session.request({ cmd: "state" }, LOG_REQUEST_TIMEOUT_MS)
+				const parsed = parseStateResult(stateResult)
+				const atMs = Date.now()
+				if (parsed.state === undefined && parsed.isWaitInput === undefined && parsed.isInProcess === undefined) {
+					finalStateNote = "state 应答缺少协议字段"
+				} else {
+					finalState = { ...parsed, atMs }
+				}
+			} catch (error) {
+				finalStateNote = error instanceof Error ? error.message : String(error)
+			}
+		} else {
+			finalStateNote = session.getSpawnError() ? "引擎进程启动失败" : "引擎在终态复核前已退出"
 		}
 		if (!session.isExited()) {
 			await session.quit(options.quitGraceMs ?? QUIT_GRACE_MS)
@@ -779,6 +850,8 @@ export async function runCliDebugBootWatch(options: {
 		.map((event) => ({ dialog: event.dialog, title: event.title, text: event.text }))
 	const stateEvents = session.getEvents().filter((event) => event.type === "state")
 	const lastState = stateEvents[stateEvents.length - 1] as { state?: string } | undefined
+	const settled = finalState?.isWaitInput === true
+	const moved = stateMoved(beforeState, finalState)
 
 	return {
 		engineFile: path.basename(options.exePath),
@@ -786,11 +859,17 @@ export async function runCliDebugBootWatch(options: {
 		hello: session.getHello(),
 		reachedInputWait: session.hasEvent((event) => event.type === "wait"),
 		stateName: lastState?.state,
+		finalState,
+		settled,
+		moved,
+		finalStateNote,
 		outText: session.getOutText(),
 		logText,
+		logAtMs,
 		dialogs,
 		endedBy,
 		exitCode: session.getExitCode(),
+		windowHide,
 	}
 }
 

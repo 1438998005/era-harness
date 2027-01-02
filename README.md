@@ -223,14 +223,15 @@ npm run mcp               # 以源码启动 MCP server（stdio，8 个只读工�
 | 核心库 `packages/era-harness-core/src/erb/`（引擎口径的 ERB 读取器与词表） | **MIT（上游）** | 移植自 [emuera-lsp](https://github.com/Poboking/emuera-lsp)，词表单源为 [Kotera](https://github.com/Poboking/Kotera)（均 MIT）；era-core snake 方言差集表来源见 [`NOTICE/NOTICE-era-core-dialect.md`](NOTICE/NOTICE-era-core-dialect.md)（Emuera 式宽松许可）；本库修改以 MITNC-1.1 发布，见 [`NOTICE/NOTICE-emuera-lsp-port.md`](NOTICE/NOTICE-emuera-lsp-port.md) |
 | 内置指令数据 `packages/era-harness-core/src/reference/data/` | **CC BY-NC 4.0** | 派生自 [emuera.sk.doc](https://github.com/qirchen421/emuera.sk.doc)，**禁止商业使用**；见 [`NOTICE/NOTICE-emuera-sk-doc.md`](NOTICE/NOTICE-emuera-sk-doc.md) |
 | 内置知识条目 `packages/era-harness-core/src/knowledge/data/` | **A 类 MITNC-1.1 ／ B 类 CC BY-NC 4.0** | A 类为本集群自有知识的事实性提炼，与自有代码同许可；B 类随上游走 CC BY-NC，**禁止商业使用**；见 [`NOTICE/NOTICE-knowledge-sources.md`](NOTICE/NOTICE-knowledge-sources.md) |
+| 设计参考 `agent-play-plugin`（驱动会话 / 自测模式 / 读数措辞；**未复制代码**） | **WTFPL（上游）** | 无署名义务，按仓库惯例留档；见 [`NOTICE/NOTICE-agent-play.md`](NOTICE/NOTICE-agent-play.md) |
 
 > **MITNC-1.1 说明**：它沿用 MIT 式宽松条款（不限制商业使用），但把两类行为主体排除在授权之外——训练公开第三方作品的大模型，却对公众限制或降级合法科研（非对称研究限制）；或把前沿模型只开放给邀请制/VIP 小圈子而公众拿不到对等能力（非对称 VIP 门控）——并保留相应的文本与数据挖掘权利。公开无限权重、窄范围安全护栏、制裁/出口管制、90 天预发布测试窗等属于安全港；改正行为满 30 天可恢复授权。此前以 MITNC-1.0 发布的副本仍适用 MITNC-1.0。
 >
-> 上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.1，其原许可与版权声明继续适用；era-core snake 方言差集表沿用其上游 Emuera 式宽松许可的署名条件。内置指令数据**不是** MITNC-1.1 或 Apache-2.0，再分发时请原样保留四份 `NOTICE/` 文件、`LICENSE-APACHE` 以及每个数据文件顶部的声明。第三方依赖各自遵循其自身许可。
+> 上游 Cline / Cline Chinese（Apache-2.0）与 emuera-lsp / Kotera（MIT）**不能**被重许可为 MITNC-1.1，其原许可与版权声明继续适用；era-core snake 方言差集表沿用其上游 Emuera 式宽松许可的署名条件；agent-play-plugin 仅作设计参考（WTFPL，未复制代码）。内置指令数据**不是** MITNC-1.1 或 Apache-2.0，再分发时请原样保留五份 `NOTICE/` 文件、`LICENSE-APACHE` 以及每个数据文件顶部的声明。第三方依赖各自遵循其自身许可。
 
 **分发边界**：本插件不携带任何游戏内容——分发包里没有游戏脚本（ERB/ERH/CSV）、台词、图片或存档，只有程序代码、指令手册数据与机制知识条目。
 
-> 三份声明的事实源在 `packages/era-harness-core/`，该目录不进 vsix（源码被 esbuild 内联）。为保证安装扩展的人也能看到署名，`npm run package` / `npm run vsix` 会先执行 `npm run sync:notices` 把它们逐字节复制到仓库根 `NOTICE/`。
+> 五份声明的事实源在 `packages/era-harness-core/`，该目录不进 vsix（源码被 esbuild 内联）。为保证安装扩展的人也能看到署名，`npm run package` / `npm run vsix` 会先执行 `npm run sync:notices` 把它们逐字节复制到仓库根 `NOTICE/`。
 
 ---
 
@@ -267,6 +268,7 @@ npm run mcp               # 以源码启动 MCP server（stdio，8 个只读工�
 | **vscode-eraIndent** | lunany188 | ERB/ERH 缩进规则模型（CC0-1.0，已改编为纯 TS） | [<kbd>前往仓库</kbd>](https://github.com/lunany188/vscode-eraIndent) |
 | **erabasic-analyze** | udonko777 | ERB 结构检查规则码理念（MIT 或 Apache-2.0，原创实现） | [<kbd>前往仓库</kbd>](https://github.com/udonko777/erabasic-analyze) |
 | **MiniMax Code** | MiniMax-AI | 顾问（Advisor）机制设计参考（MIT） | [<kbd>前往仓库</kbd>](https://github.com/MiniMax-AI/minimax-code) |
+| **agent-play-plugin** | mrpopsalot | 驱动会话（`era_drive`）/ 自测模式 / 读数措辞设计参考（WTFPL，未复制代码） | [<kbd>前往仓库</kbd>](https://gitgud.io/mrpopsalot/agent-play-plugin) |
 | **MITNC 许可模板** | the-shop | 自有代码许可模板（MITNC v1.1） | [<kbd>前往仓库</kbd>](https://github.com/the-shop/mitnc) |
 
 以及所有提交 issue、参与测试与反馈的社区贡献者。

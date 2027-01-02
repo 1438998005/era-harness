@@ -39,6 +39,7 @@ export enum ClineDefaultTool {
 	SETTING_HELP = "setting_help",
 	RUN_GAME = "run_game",
 	ERA_VERIFY = "era_verify",
+	ERA_DRIVE = "era_drive",
 	GLOBAL_MEMORY = "global_memory",
 	ADVISOR = "advisor",
 }

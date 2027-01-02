@@ -6,6 +6,7 @@ import { advisor_variants } from "./advisor"
 import { apply_patch_variants } from "./apply_patch"
 import { ask_followup_question_variants } from "./ask_followup_question"
 import { attempt_completion_variants } from "./attempt_completion"
+import { era_drive_variants } from "./era_drive"
 import { era_knowledge_variants } from "./era_knowledge"
 import { era_reference_variants } from "./era_reference"
 import { era_symbols_variants } from "./era_symbols"
@@ -47,6 +48,7 @@ export function registerClineToolSets(): void {
 		...attempt_completion_variants,
 		...execute_command_variants,
 		...era_knowledge_variants,
+		...era_drive_variants,
 		...era_reference_variants,
 		...era_symbols_variants,
 		...era_verify_variants,

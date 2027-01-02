@@ -2,7 +2,9 @@ import type { Dirent } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 import type { ToolUse } from "@core/assistant-message"
+import { readLogIncrement } from "@core/era/log-incremental"
 import { type EraProjectProfile, getEraProjectProfile, getEraScanRoots } from "@core/era/project-profile"
+import { stampReading } from "@core/era/reading-stamp"
 import { getExtraWorkspaceRoots } from "@core/era/workspace-extra-roots"
 import { formatResponse } from "@core/prompts/responses"
 import { resolveWorkspacePath } from "@core/workspace"
@@ -246,6 +248,18 @@ export class LogDiagnoseToolHandler implements IFullyManagedTool {
 
 	async execute(config: TaskConfig, block: ToolUse): Promise<ToolResponse> {
 		const requestedPath = block.params.log_path
+		const rawOffset = (block.params.offset || "").trim()
+		let offset: number | undefined
+		if (rawOffset) {
+			const parsedOffset = /^\d+$/.test(rawOffset) ? Number.parseInt(rawOffset, 10) : Number.NaN
+			if (!Number.isSafeInteger(parsedOffset)) {
+				config.taskState.consecutiveMistakeCount++
+				return formatResponse.toolError(
+					`offset 参数无效：\`${rawOffset}\` 不是非负整数字节位置。省略 offset 表示读全文；也可以用上次结果给出的「下一次增量读的 offset」。`,
+				)
+			}
+			offset = parsedOffset
+		}
 
 		let absolutePath: string | undefined
 		let displayPath: string
@@ -281,16 +295,42 @@ export class LogDiagnoseToolHandler implements IFullyManagedTool {
 
 		try {
 			const fileStat = await fs.stat(absolutePath)
-			const readResult = await readTextFile(absolutePath, { maxBytes: MAX_LOG_READ_BYTES })
-			const session = parseLog(readResult.text)
-			const sizeNote = readResult.truncated ? `，已截断：只解析了开头 ${formatBytes(readResult.byteLength)}` : ""
-			const header = `## 日志\n${displayPath}（${formatBytes(fileStat.size)}${sizeNote}）`
+			let parsedText: string
+			let header: string
+			let truncationNote: string
+			let emptyNote = ""
+			if (offset !== undefined) {
+				const increment = await readLogIncrement({ filePath: absolutePath, offset, maxBytes: MAX_LOG_READ_BYTES })
+				parsedText = increment.text
+				const modeLabel = increment.restarted
+					? offset === 0
+						? "从头读（offset=0）"
+						: `文件被重写/缩短，已从头读（原 offset=${offset}）`
+					: `自字节 ${offset} 起增量读（新增 ${formatBytes(Buffer.byteLength(increment.text, "utf8"))}${increment.truncated ? "；单次上限截断" : ""}）`
+				header = `## 日志\n${displayPath}（共 ${formatBytes(increment.sizeBytes)}，${modeLabel}）\n- 下一次增量读的 offset：${increment.nextOffset}`
+				truncationNote = increment.truncated
+					? `\n\n> 本次增量读被单次上限截断，还有未读字节；下次传 offset=${increment.nextOffset} 继续读。`
+					: ""
+				if (parsedText.length === 0) {
+					emptyNote = "\n\n（自该 offset 起没有新增内容）"
+				}
+			} else {
+				const readResult = await readTextFile(absolutePath, { maxBytes: MAX_LOG_READ_BYTES })
+				parsedText = readResult.text
+				const sizeNote = readResult.truncated ? `，已截断：只解析了开头 ${formatBytes(readResult.byteLength)}` : ""
+				header = `## 日志\n${displayPath}（${formatBytes(fileStat.size)}${sizeNote}）`
+				truncationNote = readResult.truncated
+					? `\n\n> 这份日志共 ${formatBytes(readResult.totalBytes)}，只解析了开头 ${formatBytes(readResult.byteLength)}。` +
+						"较早的启动错误在开头，之后的运行期错误在尾部；需要尾部时请让用户新建会话或手动截取。"
+					: ""
+			}
+			const stamp = stampReading({ source: `日志文件 ${displayPath}（文件修改时间）`, atMs: fileStat.mtimeMs })
+			const session = parseLog(parsedText)
 			const body = formatSession(session)
-			const truncationNote = readResult.truncated
-				? `\n\n> 这份日志共 ${formatBytes(readResult.totalBytes)}，只解析了开头 ${formatBytes(readResult.byteLength)}。` +
-					"较早的启动错误在开头，之后的运行期错误在尾部；需要尾部时请让用户新建会话或手动截取。"
-				: ""
-			const result = truncateContent(`${header}\n\n${body}${truncationNote}`, MAX_OUTPUT_BYTES)
+			const result = truncateContent(
+				`${header}\n- 读数时刻：${stamp.label}${truncationNote}${emptyNote}\n\n${body}`,
+				MAX_OUTPUT_BYTES,
+			)
 
 			const sharedMessageProps = {
 				tool: "readFile",

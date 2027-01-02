@@ -91,6 +91,9 @@ ${rootLines}
 - 需要实测改动能否被引擎加载时用 run_game：它会启动真实引擎、等加载结束，并报告「加载痕迹」（lazyloading 索引有没有重建）与本次新写出的日志。只读代码判断不了语法层面的加载失败。
 - 引擎停在标题画面时**不会写游戏日志**，所以 run_game 说「日志没变」不等于加载失败 —— 是否加载成功要看「加载痕迹」那一节；要验证一次改动，先真的改至少一个 ERB 再跑。
 - run_game 会弹出游戏窗口，并让引擎重写游戏目录里它自己的文件（懒加载索引、全局存档），只应在用户明确要求实测时使用；默认报告完自动关闭（不保存进度），需要保留窗口才传 keep_alive=true。
+- 需要无人值守验证「能不能启动 / 会不会报错」时用 era_verify：mode=parse 只静态解析日志，mode=boot 启动到输入等待后取控制台报错再自动关闭（取完 log 后做一次终态 state 复核，报告里给「此刻状态 / 是否已移动 / settled」）；要跑真实操作（点按钮 / 输入 / 按键）用 mode=smoke 或 fuzz，它们会推进剧情并可能写 sav，必须显式 allow_progress=true 并等用户确认。
+- 需要在多轮调用里反复看同一局引擎的实时状态（画面、按钮、逐步输入、增量日志）时用 era_drive：action=start 启动会话，action=sync 只读，action=act 发送一次输入（op=key/input/click/log），action=stop 结束；会话按当前任务归属跨调用保活，与 run_game / era_verify 互斥，每次调用都要用户当面确认。
+- 读数纪律：报告里标了「读数时刻 / 来源 / ⚠️ 旧读数」的段（共享读数、上一次运行留下的日志、取 log 那一刻的控制台缓冲）都**不是此刻状态**；判断现在有没有走到输入等待要看本次 state 的「此刻状态」与 settled=true，settled=false 只是实时读，先再 sync / 再读一次，不要连续按键。
 
 ## EraBasic 语法要点
 - 分号开头是注释；#DIM / #DIMS / #DIMF 声明变量；#FUNCTION / #FUNCTIONS 表示带返回值的函数。

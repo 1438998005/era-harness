@@ -16,9 +16,10 @@ import {
 	stopEngine,
 	waitForSettle,
 } from "@core/era/game-runner"
+import { readLogIncrement } from "@core/era/log-incremental"
+import { stampReading } from "@core/era/reading-stamp"
 import { getExtraWorkspaceRoots } from "@core/era/workspace-extra-roots"
 import { formatResponse } from "@core/prompts/responses"
-import { readTextFile } from "@eraharness/encoding/encoding"
 import { parseLog } from "@eraharness/log/parser"
 import { showApprovalNotification } from "@integrations/notifications"
 import type { ClineSayTool } from "@shared/ExtensionMessage"
@@ -417,9 +418,17 @@ export class RunGameToolHandler implements IFullyManagedTool {
 		const { engine, candidates, args, waitSeconds, keepAlive } = plan
 		const extraRoots = await getExtraWorkspaceRoots(config.cwd)
 
-		// 启动前先记住当前最新日志，之后靠它区分「新写的」和「原本就有的」
+		// 启动前先记住当前最新日志的字节位置（offset），之后按增量读区分「新写入/本次新增」与「原本就有的」
 		const before = await findNewestLog(config.cwd, extraRoots)
 		const beforeMtime = before ? await mtimeOf(before.filePath) : 0
+		let beforeSize = 0
+		if (before) {
+			try {
+				beforeSize = (await fs.stat(before.filePath)).size
+			} catch {
+				beforeSize = 0
+			}
+		}
 
 		// 引擎产物记在 exe 目录（引擎的 cwd），不是工作区根
 		const engineDir = path.dirname(engine.filePath)
@@ -455,28 +464,48 @@ export class RunGameToolHandler implements IFullyManagedTool {
 		// 加载痕迹：这才是「能不能加载」的真判据，日志只在进入游戏后才有
 		sections.push(`## 加载痕迹\n${describeArtifacts(changedArtifacts)}`)
 
-		// 日志：优先用本次新写出来的那一份
+		// 日志：优先用本次新写出来的那一份；同一文件按启动前字节位置增量读
 		const after = await findNewestLog(config.cwd, extraRoots)
 		if (!after) {
 			sections.push("## 日志\n没有找到任何日志文件。引擎可能还没走到写日志的阶段，或者日志写在探测范围之外。")
 		} else {
 			const afterMtime = await mtimeOf(after.filePath)
-			const isFresh = before === undefined || after.filePath !== before.filePath || afterMtime > beforeMtime
+			let afterSize = 0
+			try {
+				afterSize = (await fs.stat(after.filePath)).size
+			} catch {
+				afterSize = 0
+			}
+			const sameFile = before !== undefined && after.filePath === before.filePath
+			const isFresh = before === undefined || !sameFile || afterMtime > beforeMtime || afterSize !== beforeSize
 			const relative = path.relative(config.cwd, after.filePath).replace(/\\/g, "/") || after.filePath
 			if (!isFresh) {
+				const stamp = stampReading({ source: `上一次运行留下的日志文件（${relative}）`, atMs: afterMtime, stale: true })
 				sections.push(
 					[
 						"## 日志",
 						`${relative} 没有变化。`,
+						`- 读数时刻：${stamp.label}`,
 						"Emuera 只在**进入游戏后**才写日志，停在标题画面时不会动——所以这一条不代表加载失败。加载结果看上面的「加载痕迹」。",
 					].join("\n"),
 				)
 			} else {
-				const stat = await fs.stat(after.filePath)
-				const readResult = await readTextFile(after.filePath, { maxBytes: MAX_LOG_READ_BYTES })
-				const session = parseLog(readResult.text)
-				const sizeNote = readResult.truncated ? `，已截断：只解析了开头 ${formatBytes(readResult.byteLength)}` : ""
-				sections.push(`## 日志\n${relative}（${formatBytes(stat.size)}${sizeNote}，本次启动新写入）`)
+				const offset = sameFile ? beforeSize : 0
+				const increment = await readLogIncrement({ filePath: after.filePath, offset, maxBytes: MAX_LOG_READ_BYTES })
+				const incremental = offset > 0 && !increment.restarted
+				const session = parseLog(increment.text)
+				const sizeNote = increment.truncated
+					? `，已截断：只读/解析了 ${formatBytes(Buffer.byteLength(increment.text, "utf8"))}，还有未读字节`
+					: ""
+				const readLabel = incremental
+					? `本次启动新增部分（自字节 ${offset} 起增量读，共 ${formatBytes(increment.sizeBytes)}${sizeNote}）`
+					: `本次启动新写入/重写（从头读 ${formatBytes(increment.sizeBytes)}${sizeNote}）`
+				const stamp = stampReading({
+					source: `引擎日志文件 ${relative}（本次启动期间写入）`,
+					atMs: afterMtime,
+					stale: false,
+				})
+				sections.push(`## 日志\n${relative}（${readLabel}）\n- 读数时刻：${stamp.label}`)
 				sections.push(formatSession(session))
 			}
 		}

@@ -18,6 +18,11 @@ const INSTRUCTION_LOG_PATH_EN =
 const INSTRUCTION_LOG_PATH_ZH_CN =
 	"可选：指定日志文件路径（相对 {{CWD}}，或工作区内的绝对路径）。省略时自动在工作区里查找最新的 .log。"
 
+const INSTRUCTION_OFFSET_EN =
+	"Optional byte offset for incremental reading: parse only the bytes appended after this offset (the previous result reports the next offset). Omit to parse the whole file."
+const INSTRUCTION_OFFSET_ZH_CN =
+	"可选：增量读的字节位置 offset。只解析该位置之后新增的字节（上次结果会给出下一次应传的 offset）；省略则解析全文。"
+
 const generic: ClineToolSpec = {
 	variant: ModelFamily.GENERIC,
 	id,
@@ -30,6 +35,13 @@ const generic: ClineToolSpec = {
 			instruction: (context: SystemPromptContext) =>
 				isZhCN(context.locale) ? INSTRUCTION_LOG_PATH_ZH_CN : INSTRUCTION_LOG_PATH_EN,
 			usage: "(optional) path/to/file.log",
+		},
+		{
+			name: "offset",
+			required: false,
+			instruction: (context: SystemPromptContext) =>
+				isZhCN(context.locale) ? INSTRUCTION_OFFSET_ZH_CN : INSTRUCTION_OFFSET_EN,
+			usage: "12345",
 		},
 		TASK_PROGRESS_PARAMETER,
 	],

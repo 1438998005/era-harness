@@ -5,6 +5,7 @@ import { HostProvider } from "@/hosts/host-provider"
 import { Logger } from "@/shared/services/Logger"
 import type { StorageContext } from "@/shared/storage/storage-context"
 import { FileContextTracker } from "./core/context/context-tracking/FileContextTracker"
+import { stopAllDriverSessions } from "./core/era/driver-registry"
 import { HookDiscoveryCache } from "./core/hooks/HookDiscoveryCache"
 import { HookProcessRegistry } from "./core/hooks/HookProcessRegistry"
 import { StateManager } from "./core/storage/StateManager"
@@ -159,4 +160,6 @@ export async function tearDown(): Promise<void> {
 	HookDiscoveryCache.getInstance().dispose()
 	// Stop periodic temp file cleanup
 	ClineTempManager.stopPeriodicCleanup()
+	// Kill any driver sessions kept alive across tool calls (era_drive)
+	stopAllDriverSessions()
 }

@@ -758,6 +758,7 @@ export const ChatRowContent = memo(
 					const isStatus = tool.action === "status"
 					const isStop = tool.action === "stop"
 					const isVerify = tool.action === "verify"
+					const isDrive = tool.action === "drive"
 					const verbKey = isStatus
 						? isAsk
 							? "chatRow.wantsToCheckGame"
@@ -770,9 +771,13 @@ export const ChatRowContent = memo(
 								? isAsk
 									? "chatRow.wantsToVerifyGame"
 									: "chatRow.verifiedGame"
-								: isAsk
-									? "chatRow.wantsToRunGame"
-									: "chatRow.ranGame"
+								: isDrive
+									? isAsk
+										? "chatRow.wantsToDriveGame"
+										: "chatRow.droveGame"
+									: isAsk
+										? "chatRow.wantsToRunGame"
+										: "chatRow.ranGame"
 					return (
 						<div>
 							<div className={cn(HEADER_CLASSNAMES, isAsk ? "era-tool-header--pending" : "era-tool-header--exec")}>

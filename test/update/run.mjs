@@ -188,6 +188,13 @@ const SPECS = [
 	"b2-terminal-bytes.spec.ts",
 	// KB 08 #311 R6/R7：注销后不再落盘 + 历史锁 60s 陈旧与 token 释放
 	"b4-lifecycle-locks.spec.ts",
+	// 报告 43：agent-play-plugin 借鉴落地（读数三件套 / 输出预算 / 增量日志 / 驱动会话 / smoke·fuzz / 接线）
+	"agent-play-foundation.spec.ts",
+	"agent-play-driver.spec.ts",
+	"agent-play-selftest.spec.ts",
+	"agent-play-boot-report.spec.ts",
+	"agent-play-wiring.spec.ts",
+	"agent-play-window.spec.ts",
 ]
 
 const aliasResolverPlugin = {

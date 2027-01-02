@@ -83,6 +83,7 @@ export const config = createVariant(ModelFamily.GENERIC)
 		ClineDefaultTool.SETTING_HELP,
 		ClineDefaultTool.RUN_GAME,
 		ClineDefaultTool.ERA_VERIFY,
+		ClineDefaultTool.ERA_DRIVE,
 	)
 	.placeholders({
 		MODEL_FAMILY: "generic",

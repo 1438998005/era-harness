@@ -40,12 +40,14 @@ const SUBAGENT_FORBIDDEN_TOOLS = new Set<ClineDefaultTool>([
 	// - NEW_TASK / ASK：会向真实用户弹窗（新建任务 / 追问），子代理没有这个通道
 	// - RUN_GAME：拉起 GUI 进程并重写游戏目录引擎产物（handler 里另有硬拒兜底）
 	// - ERA_VERIFY：同 RUN_GAME（--CliDebug 驱动引擎进程，handler 里另有硬拒兜底）
+	// - ERA_DRIVE：同 RUN_GAME（跨调用保持引擎进程并推进剧情，handler 里另有硬拒兜底）
 	ClineDefaultTool.MCP_USE,
 	ClineDefaultTool.MCP_ACCESS,
 	ClineDefaultTool.NEW_TASK,
 	ClineDefaultTool.ASK,
 	ClineDefaultTool.RUN_GAME,
 	ClineDefaultTool.ERA_VERIFY,
+	ClineDefaultTool.ERA_DRIVE,
 ])
 
 export const SUBAGENT_SYSTEM_SUFFIX = `\n\n# Subagent Execution Mode

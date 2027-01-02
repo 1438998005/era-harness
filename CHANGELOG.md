@@ -3,6 +3,60 @@
 本文件记录 era harness（Cline Chinese 减法改造版）的版本变更。
 上游 Cline / Cline Chinese 的历史变更见其各自仓库。
 
+## 3.111.0 — 2027-01-02
+
+> 交互驱动版：借鉴 agent-play-plugin（WTFPL，未复制代码）落地 `era_drive` 跨调用驱动会话、
+> `era_verify` 的 `smoke`/`fuzz` 自测、启动观察终态复核、隐藏引擎窗口、共享读数措辞与输出预算/增量日志；
+> 并修复代码审查发现的 7 处缺陷。
+
+### 新增 · `era_drive` 跨调用驱动会话
+
+- 新工具 `era_drive`（`action=start|act|sync|stop|status`，`act op=key|input|click|log`）：
+  通过 `--CliDebug` 启动并保持引擎会话，动作后自动实时 `state` 复核并报告 `moved`/`settled`
+  （未稳定标 `settled=false`，不当作成功回合），状态与画面双未变时按丢键重试一次；
+  `sync` 只读不消耗回合；`log` 只返回自上次之后的差量。
+- 会话按任务属主登记（每属主上限 2、全局上限 4），启动失败即放弃，任务中止/扩展卸载时清理；
+  与 `run_game`/`era_verify` 经 `findBlockingRun` 双向互斥；子代理禁用；
+  autoApprove 双函数硬闸（在 yolo 早退之前），审批卡片复用 `runGame` 的 `drive` 动作分支与中英文案。
+
+### 新增 · `era_verify` 四模式与隐藏窗口
+
+- `era_verify` 扩为 `parse | boot | smoke | fuzz`：
+  - `boot` 取完 `log` 后再发一次实时 `state` 做终态复核，报告写「此刻状态 + 是否已移动」，
+    未稳定按实时读措辞并提示先再读一次；`log` 读数单独记取回时刻。
+  - `smoke` 到输入等待后按按钮/`inputType` 发一步动作；`fuzz` 按 `seed`（`mulberry32`）
+    随机执行 `steps` 步（1–200，默认 12）。两者必须显式 `allow_progress=true`（会推进剧情并可能写 sav），
+    审批文案写明；`timeout_seconds` 作为整次自测总时长预算，到点不再开新步骤并记 `time-budget` FAIL。
+- 隐藏引擎窗口（`window.ts`）：按 PID 用 `EnumWindows` 枚举并隐藏全部可见顶层窗口（不依赖
+  `MainWindowHandle`），`powershell.exe`→`pwsh.exe` 回退、`-EncodedCommand` UTF-16LE；
+  隐藏失败只如实标注不影响结果；`parse`/`boot`/`smoke`/`fuzz`/`era_drive start` 均接入
+  （`runHideWindow` 吞掉异常，避免跳过会话清理）。
+
+### 新增 · 读数纪律、输出预算与增量日志
+
+- 共享读数三件套（`reading-stamp.ts`）：非本次实时产生的读数必须注明来源、产生时刻与年龄，
+  超过 15 秒判旧并显式警告；`Analysis.log`/`debug/console.log`/`run_game` 日志/`log_diagnose` 已接入。
+- 输出预算（`output-budget.ts`）常量化画面/日志/note/输出尾上限，截断时如实标注省略的字符数与行数。
+- 增量日志（`log-incremental.ts`）：`log_diagnose` 新增 `offset` 参数，与 `run_game` 日志段共用
+  按字节 offset 的增量读（文件重写/缩短时自动从头读），并对齐 UTF-8 字符边界避免切开多字节字符。
+- `NOTICE/NOTICE-agent-play.md`（WTFPL，来源与 commit 注明，未复制代码），`sync:notices`/`gate`/打包校验同步为五份声明；
+  12 个提示词变体、`toolParamNames` 与领域提示同步登记 `era_drive`、smoke/fuzz 参数与读数纪律。
+
+### 修复 · 代码审查 7 处缺陷
+
+- `smoke`/`fuzz` 的 `timeout_seconds` 原先只约束启动等待，现以 `totalTimeoutMs` 约束全程；
+- 隐藏窗口异常路径原先会跳过 `dispose` 或在启动后留下孤儿驱动会话，现统一走 `runHideWindow` 降级；
+- 按字节 offset 增量读日志时可能切开 UTF-8 多字节字符并产生替换符，现回退到字符边界；
+- `era_verify`/`era_drive` 互斥文案按底层会话区分（驱动会话不会自动关闭）；
+- `boot` 报告 `log` 读数时刻不再借用终态复核时间；动作报告画面读数时刻独立于 `state`；
+- `log_diagnose` 的 `offset` 只接受纯数字（不再被 `parseInt` 静默放宽）。
+
+### 验证
+
+- `npm run test:update` 1,457/1,457 过（75 suites，新增 6 个 agent-play 相关 spec）；
+  `npm run gate` 全绿（核心库 277 例 = 271 过 / 6 跳过 / 0 败、工具登记 12 变体、5 份 NOTICE）；
+  `npm run lint`、`npm run check-types` 0 错。
+
 ## 3.110.2 — 2027-01-01
 
 > 数据增强版：内置指令手册多签名表解析（KB 08 #331）与 era-core snake 方言差集词表（KB 08 #332），

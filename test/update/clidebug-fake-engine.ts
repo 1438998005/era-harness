@@ -60,6 +60,172 @@ export const FAKE_ENGINE_STUBBORN = `
 	});
 `
 
+/**
+ * 可驱动的假引擎（报告 43 落地测试用）：完整处理 state / screen / buttons /
+ * input / click / key / log / quit。每次收到动作会推进一次画面与状态（moved=true），
+ * 并补发一个 wait 事件（settled=true）。
+ */
+export const FAKE_ENGINE_DRIVER = `
+	const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\\n");
+	send({ type: "hello", protocol: 1, version: "19.0.1", pid: process.pid });
+	send({ type: "ready" });
+	let taps = 0;
+	let inputType = "AnyKey";
+	const logs = ["boot log"];
+	const buttons = [
+		{ index: 0, text: "开始游戏", value: "1", isInteger: true },
+		{ index: 1, text: "读取存档", value: "2", isInteger: true },
+	];
+	const screenLines = () => ["第 " + taps + " 回合", "输入类型：" + inputType];
+	send({ type: "wait", inputType });
+	let buf = "";
+	process.stdin.setEncoding("utf8");
+	process.stdin.on("data", (d) => {
+		buf += d;
+		let i;
+		while ((i = buf.indexOf("\\n")) >= 0) {
+			const line = buf.slice(0, i);
+			buf = buf.slice(i + 1);
+			if (!line.trim()) continue;
+			let cmd;
+			try { cmd = JSON.parse(line) } catch { continue }
+			const reply = (payload) => send({ type: "result", id: cmd.id, ok: true, ...(payload || {}) });
+			if (cmd.cmd === "state") {
+				reply({ state: "Main", isInProcess: false, isWaitInput: true, inputType });
+			} else if (cmd.cmd === "screen") {
+				reply({ lines: screenLines() });
+			} else if (cmd.cmd === "buttons") {
+				reply({ buttons });
+			} else if (cmd.cmd === "key" || cmd.cmd === "input" || cmd.cmd === "click") {
+				taps += 1;
+				inputType = taps % 2 === 0 ? "AnyKey" : "Enter";
+				logs.push("tap " + taps + " " + cmd.cmd + " " + (cmd.key || cmd.text || cmd.index));
+				reply({});
+				send({ type: "wait", inputType });
+			} else if (cmd.cmd === "log") {
+				reply({ log: logs.join("\\n") });
+			} else if (cmd.cmd === "quit") {
+				reply({});
+				send({ type: "exit" });
+				process.exit(0);
+			} else {
+				send({ type: "result", id: cmd.id, ok: false, error: "unknown cmd: " + cmd.cmd });
+			}
+		}
+	});
+`
+
+/** 丢键版可驱动假引擎：动作会回 result 并补发 wait，但状态与画面纹丝不动（触发双未变重试） */
+export const FAKE_ENGINE_DRIVER_STUBBORN = `
+	const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\\n");
+	send({ type: "hello", protocol: 1, version: "19.0.1", pid: process.pid });
+	send({ type: "ready" });
+	let taps = 0;
+	const buttons = [{ index: 0, text: "开始游戏", value: "1", isInteger: true }];
+	send({ type: "wait", inputType: "AnyKey" });
+	let buf = "";
+	process.stdin.setEncoding("utf8");
+	process.stdin.on("data", (d) => {
+		buf += d;
+		let i;
+		while ((i = buf.indexOf("\\n")) >= 0) {
+			const line = buf.slice(0, i);
+			buf = buf.slice(i + 1);
+			if (!line.trim()) continue;
+			let cmd;
+			try { cmd = JSON.parse(line) } catch { continue }
+			const reply = (payload) => send({ type: "result", id: cmd.id, ok: true, ...(payload || {}) });
+			if (cmd.cmd === "state") {
+				reply({ state: "Main", isInProcess: false, isWaitInput: true, inputType: "AnyKey" });
+			} else if (cmd.cmd === "screen") {
+				reply({ lines: ["静止画面"] });
+			} else if (cmd.cmd === "buttons") {
+				reply({ buttons });
+			} else if (cmd.cmd === "key" || cmd.cmd === "input" || cmd.cmd === "click") {
+				taps += 1;
+				reply({});
+				send({ type: "wait", inputType: "AnyKey" });
+			} else if (cmd.cmd === "log") {
+				reply({ log: "ignored taps: " + taps });
+			} else if (cmd.cmd === "quit") {
+				reply({});
+				send({ type: "exit" });
+				process.exit(0);
+			} else {
+				send({ type: "result", id: cmd.id, ok: false, error: "unknown cmd: " + cmd.cmd });
+			}
+		}
+	});
+`
+
+/** boot 终态复核假引擎：先报 Title，走到 wait 后 state 命令返回 Main / isWaitInput=true */
+export const FAKE_ENGINE_BOOT_FINAL_STATE = `
+	const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\\n");
+	send({ type: "hello", protocol: 1, version: "19.0.1", pid: process.pid });
+	send({ type: "ready" });
+	send({ type: "state", state: "Title" });
+	setTimeout(() => send({ type: "wait", inputType: "AnyKey" }), 80);
+	let buf = "";
+	process.stdin.setEncoding("utf8");
+	process.stdin.on("data", (d) => {
+		buf += d;
+		let i;
+		while ((i = buf.indexOf("\\n")) >= 0) {
+			const line = buf.slice(0, i);
+			buf = buf.slice(i + 1);
+			if (!line.trim()) continue;
+			let cmd;
+			try { cmd = JSON.parse(line) } catch { continue }
+			const reply = (payload) => send({ type: "result", id: cmd.id, ok: true, ...(payload || {}) });
+			if (cmd.cmd === "state") {
+				reply({ state: "Main", isInProcess: false, isWaitInput: true, inputType: "AnyKey" });
+			} else if (cmd.cmd === "log") {
+				reply({ log: "console-ok" });
+			} else if (cmd.cmd === "quit") {
+				reply({});
+				send({ type: "exit" });
+				process.exit(0);
+			} else {
+				reply({});
+			}
+		}
+	});
+`
+
+/** boot 未稳定假引擎：wait 事件到达过，但终态 state 显示 isWaitInput=false（settled=false） */
+export const FAKE_ENGINE_BOOT_NOT_SETTLED = `
+	const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\\n");
+	send({ type: "hello", protocol: 1, version: "19.0.1", pid: process.pid });
+	send({ type: "ready" });
+	send({ type: "state", state: "Title" });
+	setTimeout(() => send({ type: "wait", inputType: "AnyKey" }), 80);
+	let buf = "";
+	process.stdin.setEncoding("utf8");
+	process.stdin.on("data", (d) => {
+		buf += d;
+		let i;
+		while ((i = buf.indexOf("\\n")) >= 0) {
+			const line = buf.slice(0, i);
+			buf = buf.slice(i + 1);
+			if (!line.trim()) continue;
+			let cmd;
+			try { cmd = JSON.parse(line) } catch { continue }
+			const reply = (payload) => send({ type: "result", id: cmd.id, ok: true, ...(payload || {}) });
+			if (cmd.cmd === "state") {
+				reply({ state: "Loading", isInProcess: true, isWaitInput: false });
+			} else if (cmd.cmd === "log") {
+				reply({ log: "still-loading" });
+			} else if (cmd.cmd === "quit") {
+				reply({});
+				send({ type: "exit" });
+				process.exit(0);
+			} else {
+				reply({});
+			}
+		}
+	});
+`
+
 /** 把 `--CliDebug` 滤掉再交给 node（node 不认这个参数） */
 export function fakeSpawn(script: string) {
 	return (exePath: string, args: readonly string[], options: Parameters<typeof spawn>[2]) =>

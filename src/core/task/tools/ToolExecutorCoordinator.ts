@@ -9,6 +9,7 @@ import { ApplyPatchHandler } from "./handlers/ApplyPatchHandler"
 import { AskFollowupQuestionToolHandler } from "./handlers/AskFollowupQuestionToolHandler"
 import { AttemptCompletionHandler } from "./handlers/AttemptCompletionHandler"
 import { CondenseHandler } from "./handlers/CondenseHandler"
+import { EraDriveToolHandler } from "./handlers/EraDriveToolHandler"
 import { EraKnowledgeToolHandler } from "./handlers/EraKnowledgeToolHandler"
 import { EraReferenceToolHandler } from "./handlers/EraReferenceToolHandler"
 import { EraSymbolsToolHandler } from "./handlers/EraSymbolsToolHandler"
@@ -120,6 +121,7 @@ export class ToolExecutorCoordinator {
 		[ClineDefaultTool.SETTING_HELP]: (v: ToolValidator) => new SettingHelpToolHandler(v),
 		[ClineDefaultTool.RUN_GAME]: (v: ToolValidator) => new RunGameToolHandler(v),
 		[ClineDefaultTool.ERA_VERIFY]: (v: ToolValidator) => new EraVerifyToolHandler(v),
+		[ClineDefaultTool.ERA_DRIVE]: (v: ToolValidator) => new EraDriveToolHandler(v),
 		[ClineDefaultTool.GLOBAL_MEMORY]: (v: ToolValidator) => new GlobalMemoryToolHandler(v),
 		[ClineDefaultTool.ADVISOR]: (_v: ToolValidator) => new AdvisorToolHandler(),
 	}

@@ -25,6 +25,7 @@ const FILES = [
 	"NOTICE-knowledge-sources.md",
 	"NOTICE-emuera-lsp-port.md",
 	"NOTICE-era-core-dialect.md",
+	"NOTICE-agent-play.md",
 ]
 
 fs.mkdirSync(TARGET_DIR, { recursive: true })

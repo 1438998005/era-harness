@@ -306,6 +306,7 @@ function push(name, detail, status, problems) {
 		"NOTICE-knowledge-sources.md",
 		"NOTICE-emuera-lsp-port.md",
 		"NOTICE-era-core-dialect.md",
+		"NOTICE-agent-play.md",
 	]
 	for (const name of NOTICE_FILES) {
 		const source = path.join(ROOT, "packages", "era-harness-core", name)
